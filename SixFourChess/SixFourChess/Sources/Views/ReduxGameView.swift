@@ -62,14 +62,14 @@ struct ReduxGameView: View {
                             .multilineTextAlignment(.center)
                         }
 
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            NavigationLink {
-                                ReduxSettingsView()
-                            } label: {
-                                Image(systemName: "gear")
+                        if #available(iOS 27, *) {
+                            ToolbarItem(placement: .topBarPinnedTrailing) {
+                                settingsNavigationLink
                             }
-                            .accessibilityIdentifier("settingsButton")
-                            .accessibilityLabel("a11y.toolbar.settings".localized)
+                        } else {
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                settingsNavigationLink
+                            }
                         }
                     }
             }
@@ -106,6 +106,16 @@ struct ReduxGameView: View {
             guard newValue != nil else { return }
             appStore.dispatch(AppAction.ui(.showAlert(.gameResult)))
         }
+    }
+
+    private var settingsNavigationLink: some View {
+        NavigationLink {
+            ReduxSettingsView()
+        } label: {
+            Image(systemName: "gear")
+        }
+        .accessibilityIdentifier("settingsButton")
+        .accessibilityLabel("a11y.toolbar.settings".localized)
     }
 
     @ViewBuilder

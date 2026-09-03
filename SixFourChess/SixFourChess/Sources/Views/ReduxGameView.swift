@@ -23,7 +23,10 @@ struct ReduxGameView: View {
 
     private var activeAlertBinding: Binding<GameAlert?> {
         Binding(
-            get: { appStore.state.uiState.activeAlert },
+            get: {
+                let alert = appStore.state.uiState.activeAlert
+                return alert == .promotion ? nil : alert
+            },
             set: { if $0 == nil { appStore.dispatch(AppAction.ui(.dismissAlert)) } }
         )
     }
@@ -39,7 +42,7 @@ struct ReduxGameView: View {
         let gameState = appStore.state.gameState
         let uiState = appStore.state.uiState
 
-        NavigationStack {
+        let content = NavigationStack {
             ZStack {
                 GameBackgroundView()
 
@@ -96,17 +99,8 @@ struct ReduxGameView: View {
                 CurrentGameHistoryView(moveHistory: gameState.board.moveHistory)
             }
         }
-        .alert(
-            alertTitle(for: uiState.activeAlert),
-            isPresented: .init(
-                get: { uiState.activeAlert != nil && uiState.activeAlert != .promotion },
-                set: { if !$0 { appStore.dispatch(AppAction.ui(.dismissAlert)) } }
-            )
-        ) {
-            alertActions(for: uiState.activeAlert, gameState: gameState, uiState: uiState)
-        } message: {
-            alertMessage(for: uiState.activeAlert, gameState: gameState, uiState: uiState)
-        }
+
+        presentingGameAlert(on: content, gameState: gameState, uiState: uiState)
         .focusedSceneValue(\.appReduxStore, appStore)
         .onChange(of: gameState.gameResult) { _, newValue in
             guard newValue != nil else { return }
@@ -114,8 +108,37 @@ struct ReduxGameView: View {
         }
     }
 
-    private func alertTitle(for alert: GameAlert?) -> String {
-        guard let alert else { return "" }
+    @ViewBuilder
+    private func presentingGameAlert<Content: View>(
+        on content: Content,
+        gameState: GameState,
+        uiState: UIState
+    ) -> some View {
+        let title = activeAlertBinding.wrappedValue.map(alertTitle(for:)) ?? ""
+
+        if #available(iOS 27, *) {
+            content.alert(title, item: activeAlertBinding) { alert in
+                alertActions(for: alert, gameState: gameState, uiState: uiState)
+            } message: { alert in
+                alertMessage(for: alert, gameState: gameState, uiState: uiState)
+            }
+        } else {
+            content.alert(
+                title,
+                isPresented: Binding(
+                    get: { activeAlertBinding.wrappedValue != nil },
+                    set: { if !$0 { activeAlertBinding.wrappedValue = nil } }
+                ),
+                presenting: activeAlertBinding.wrappedValue
+            ) { alert in
+                alertActions(for: alert, gameState: gameState, uiState: uiState)
+            } message: { alert in
+                alertMessage(for: alert, gameState: gameState, uiState: uiState)
+            }
+        }
+    }
+
+    private func alertTitle(for alert: GameAlert) -> String {
         switch alert {
         case .gameResult:
             return "game.result.title".localized
@@ -131,7 +154,7 @@ struct ReduxGameView: View {
     }
 
     @ViewBuilder
-    private func alertActions(for alert: GameAlert?, gameState: GameState, uiState: UIState) -> some View {
+    private func alertActions(for alert: GameAlert, gameState: GameState, uiState: UIState) -> some View {
         switch alert {
         case .gameResult:
             Button("action.newGame".localized) {
@@ -161,13 +184,11 @@ struct ReduxGameView: View {
                 appStore.dispatch(AppAction.game(.resetGame))
             }
 
-        case nil:
-            EmptyView()
         }
     }
 
     @ViewBuilder
-    private func alertMessage(for alert: GameAlert?, gameState: GameState, uiState: UIState) -> some View {
+    private func alertMessage(for alert: GameAlert, gameState: GameState, uiState: UIState) -> some View {
         switch alert {
         case .gameResult:
             Text(gameState.gameResult?.description ?? "")
@@ -181,8 +202,6 @@ struct ReduxGameView: View {
             Text(uiState.errorAlertMessage)
         case .newGameConfirmation:
             Text("alert.newGame.message".localized)
-        case nil:
-            EmptyView()
         }
     }
 

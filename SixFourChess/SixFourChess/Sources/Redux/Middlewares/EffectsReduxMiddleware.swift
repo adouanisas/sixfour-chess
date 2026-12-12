@@ -8,29 +8,17 @@
 import Foundation
 import UIKit
 
-// MARK: - EffectsReduxMiddleware
-//
-// ROLE: Handles post-action effects: auto-trigger AI, undo, persistence.
-//        Runs last in the chain (position 10/10).
-//
-// ACTIONS INTERCEPTEES :
-//   .game(.makeMove/.newGame/.resetGame/.restoreSnapshot) -> autoTriggerAIEffect()
-//     If it is the AI's turn after the action, dispatch .triggerAIMove
-// SIDE EFFECTS:
-//   - Persistence: save game state after each significant action
-//
-// ACTIONS DISPATCHEES :
-//   .game(.triggerAIMove)    -> triggers AI calculation
-
-/// Middleware for post-action effects (auto-trigger AI, undo, persistence).
+/// Triggers AI turns and persists the game after the reducer has applied each action.
 final class EffectsReduxMiddleware: ReduxMiddleware {
-    
-    @Dependency(\.persistence) var persistence
-    
+    private let persistence: GamePersistenceProtocol
     private let dispatchContext: DispatchContext
 
-    init(dispatchContext: DispatchContext) {
+    init(
+        dispatchContext: DispatchContext,
+        persistence: GamePersistenceProtocol = DependencyValues.current.persistence
+    ) {
         self.dispatchContext = dispatchContext
+        self.persistence = persistence
     }
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
@@ -77,55 +65,25 @@ final class EffectsReduxMiddleware: ReduxMiddleware {
     // MARK: - Persistence Effect
 
     private func persistenceEffect(gameAction: GameAction, gameState: GameState) {
-        let shouldPersist: Bool = {
-            switch gameAction {
-            case .makeMove,
-                 .resetGame,
-                 .newGame,
-                 .changeGameMode,
-                 .changeDifficulty,
-                 .endGame,
-                 .restoreSnapshot:
-                return true
-            default:
-                return false
-            }
-        }()
-
-        guard shouldPersist else { return }
-
-        Task { @MainActor in
+        switch gameAction {
+        case .makeMove, .resetGame, .newGame, .changeGameMode, .changeDifficulty,
+             .endGame, .setHint, .setArchivedInHistory, .restoreSnapshot:
+            // Snapshot now, while the shared board still belongs to this action.
             persistence.save(gameState: gameState)
+        default:
+            break
         }
     }
 
     private func playedGamesHistoryEffect(gameAction: GameAction, gameState: GameState) {
-        guard !gameState.isArchivedInHistory else { return }
-
-        let gameToArchive: GameState? = {
-            switch gameAction {
-            case .endGame:
-                return gameState
-            case .makeMove(let move):
-                var archivedState = gameState
-                archivedState.board.makeMove(move)
-                guard let result = archivedState.board.checkGameEnd() else { return nil }
-                archivedState.gameResult = result
-                archivedState.isActive = false
-                archivedState.selectedPosition = nil
-                archivedState.availableMoves = []
-                archivedState.suggestedMove = nil
-                return archivedState
-            default:
-                return nil
-            }
-        }()
-
-        guard let gameToArchive else { return }
-
-        Task { @MainActor in
-            persistence.archivePlayedGame(gameToArchive)
+        guard !gameState.isArchivedInHistory, gameState.gameResult != nil else { return }
+        switch gameAction {
+        case .makeMove, .endGame:
+            // Use the finished game as reduced, including its final move and result.
+            persistence.archivePlayedGame(gameState)
             dispatchContext.dispatch(AppAction.game(.setArchivedInHistory(true)))
+        default:
+            break
         }
     }
 }

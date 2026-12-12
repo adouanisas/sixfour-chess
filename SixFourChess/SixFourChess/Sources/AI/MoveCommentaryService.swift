@@ -17,21 +17,22 @@ struct MoveCommentaryService {
     /// - Parameters:
     ///   - move: The move that was just played.
     ///   - stateAfter: `ChessState` **after** the move was applied.
-    func analyze(move: Move, stateAfter: ChessState) -> MoveComment {
-        let boardAfter = ChessBoard(state: stateAfter)
+    ///   - result: The result computed by the game reducer for this position.
+    func analyze(move: Move, stateAfter: ChessState, result: GameResult?) -> MoveComment {
         let opponent = stateAfter.currentPlayer // opponent to move after the move
 
         // -- 1. Game end --
-        if let result = boardAfter.checkGameEnd() {
+        if let result {
             return endGameComment(for: result)
         }
 
         // -- 2. Check --
         if stateAfter.isInCheck(color: opponent) {
-            let capture = move.capturedPiece != nil ? " (prise)" : ""
             return MoveComment(
                 quality: .good,
-                message: "moveComment.check".localized + capture,
+                message: move.capturedPiece == nil
+                    ? "moveComment.check".localized
+                    : "moveComment.checkCapture".localized,
                 icon: "exclamationmark.triangle.fill",
                 accentColor: "#FF9800"
             )

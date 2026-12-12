@@ -221,6 +221,7 @@
 
 // MARK: - Move Commentary
 "moveComment.check" = "Scacco!";
+"moveComment.checkCapture" = "Scacco con cattura!";
 "moveComment.castling" = "Arrocco eseguito!";
 "moveComment.enPassant" = "En passant!";
 "moveComment.promotion" = "Promozione a %@!";

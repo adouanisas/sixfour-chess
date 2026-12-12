@@ -221,6 +221,7 @@
 
 // MARK: - Move Commentary
 "moveComment.check" = "Check!";
+"moveComment.checkCapture" = "Check with capture!";
 "moveComment.castling" = "Castling played!";
 "moveComment.enPassant" = "En passant!";
 "moveComment.promotion" = "Promotion to %@!";

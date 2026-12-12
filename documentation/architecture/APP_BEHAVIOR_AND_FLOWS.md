@@ -6,8 +6,8 @@ This document reflects runtime behavior of the current branch.
 
 - App launches with splash.
 - If CMP choice is missing, consent banner is shown.
-- Without consent, analytics/crash uploads are blocked.
-- With consent, consented services run behind normal App lifecycle.
+- Consent enables optional local usage logs in debug builds.
+- Choosing Master separately enables remote position analysis for AI moves and hints.
 
 ## 2. Gameplay loop
 

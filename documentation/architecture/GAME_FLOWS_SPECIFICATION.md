@@ -59,7 +59,7 @@ The AI turn is activated automatically when:
 - Invalid move commands are ignored by rule engine logic (`makeMove` checks legality).
 - AI/hints failures:
   - UI surfaces error state via `UIState.showCloudError`.
-- Crash and async failures are logged through instrumentation paths behind consent.
+- Optional usage events are logged locally in debug builds with consent. The app does not upload crash reports.
 
 ## 7) Replay and History
 

@@ -11,7 +11,7 @@ Thank you for your interest in this project.
 ## Getting started
 
 ```bash
-git clone https://github.com/adouaniahm/sixfour-chess.git
+git clone https://github.com/adouanisas/sixfour-chess.git
 cd sixfour-chess
 ```
 

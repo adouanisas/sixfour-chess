@@ -35,7 +35,7 @@ jobs:
           bundle exec fastlane ios ci_unit_tests \
             scheme:SixFourChessTests "destination:platform=iOS Simulator,id=$SIMULATOR_UDID"
 
-      - name: Test new game confirmation, hint playback and settings
+      - name: Test new game confirmation, hint playback, settings and guided replay
         run: |
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcodebuild test \
@@ -46,4 +46,5 @@ jobs:
             -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testNewGameConfirmation \
             -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testPlaySuggestedCastleWithAndWithoutSelectingKing \
             -only-testing:SixFourChessAppUITests/ScreenshotTests/testSettings \
+            -only-testing:SixFourChessAppUITests/ScreenshotTests/testGuidedReplay \
             CODE_SIGN_IDENTITY=-

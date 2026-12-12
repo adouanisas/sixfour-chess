@@ -121,20 +121,24 @@ final class ScreenshotTests: XCTestCase {
         let blackWin: String
         let draw: String
         let replayProgress: String
+        let replayExplanation: String
     }
 
     private let historyLabels = [
         "en": HistoryLabels(
             whiteWin: "Checkmate! White won", blackWin: "Checkmate! Black won",
-            draw: "Draw! Threefold repetition", replayProgress: "Move 2 of 13"
+            draw: "Draw! Threefold repetition", replayProgress: "Move 11 of 13",
+            replayExplanation: "The white bishop captures the pawn on f7 and gives check. Black must get out of check."
         ),
         "fr": HistoryLabels(
             whiteWin: "Échec et mat ! Les blancs ont gagné", blackWin: "Échec et mat ! Les noirs ont gagné",
-            draw: "Match nul ! Répétition triple de la position", replayProgress: "Coup 2 sur 13"
+            draw: "Match nul ! Répétition triple de la position", replayProgress: "Coup 11 sur 13",
+            replayExplanation: "Le fou blanc prend le pion en f7 et donne échec. Les Noirs doivent parer l’échec."
         ),
         "it": HistoryLabels(
             whiteWin: "Scacco matto! Il bianco ha vinto", blackWin: "Scacco matto! Il nero ha vinto",
-            draw: "Patta! Ripetizione tripla della posizione", replayProgress: "Mossa 2 di 13"
+            draw: "Patta! Ripetizione tripla della posizione", replayProgress: "Mossa 11 di 13",
+            replayExplanation: "L’alfiere bianco cattura il pedone in f7 e dà scacco. Il Nero deve parare lo scacco."
         )
     ]
 
@@ -166,36 +170,91 @@ final class ScreenshotTests: XCTestCase {
     // MARK: - Screenshot 5: Replay
 
     @MainActor
+    private func openReplay(language: String, locale: String) -> XCUIApplication {
+        let app = launchApp(language: language, locale: locale, scenario: "replay")
+        XCTAssertTrue(app.otherElements["chessBoardView"].waitForExistence(timeout: 10))
+        tapSettingsButton(app)
+        let history = app.descendants(matching: .any)["playedGamesHistoryLink"]
+        XCTAssertTrue(history.waitForExistence(timeout: 5))
+        history.tap()
+        let game = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "playedGameRow_")).firstMatch
+        XCTAssertTrue(game.waitForExistence(timeout: 5))
+        game.tap()
+        XCTAssertTrue(app.buttons["replay_moments"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    @MainActor
+    private func showCheck(_ app: XCUIApplication, labels: HistoryLabels) {
+        let check = app.buttons["replay_moment_11"]
+        XCTAssertTrue(check.waitForExistence(timeout: 5))
+        check.tap()
+        let progress = app.staticTexts[labels.replayProgress]
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        let explanation = app.staticTexts["replay_explanation"]
+        XCTAssertEqual(app.staticTexts["replay_notation"].label, "Bxf7+")
+        XCTAssertEqual(explanation.label, labels.replayExplanation)
+        XCTAssertTrue(progress.isHittable && explanation.isHittable)
+    }
+
+    @MainActor
     func testReplay() throws {
         for lang in languages {
-            let app = launchApp(language: lang.code, locale: lang.locale, scenario: "replay")
-
-            let board = app.otherElements["chessBoardView"]
-            XCTAssertTrue(board.waitForExistence(timeout: 10), "Chess board should appear for \(lang.code)")
-
-            tapSettingsButton(app)
-            let historyLink = app.descendants(matching: .any)["playedGamesHistoryLink"]
-            XCTAssertTrue(historyLink.waitForExistence(timeout: 5), "Played games history link should exist for \(lang.code)")
-            historyLink.tap()
-
-            let firstGame = app.descendants(matching: .any)
-                .matching(NSPredicate(format: "identifier BEGINSWITH %@", "playedGameRow_"))
-                .firstMatch
-            XCTAssertTrue(firstGame.waitForExistence(timeout: 5), "At least one played game should exist for \(lang.code)")
-            firstGame.tap()
-
-            let labels = try XCTUnwrap(historyLabels[lang.code])
-            XCTAssertTrue(app.staticTexts[labels.whiteWin].waitForExistence(timeout: 5))
-            let nextButton = app.buttons["replay_chevron.forward"]
-            XCTAssertTrue(nextButton.waitForExistence(timeout: 5), "Replay next button should exist for \(lang.code)")
-            nextButton.tap()
-            nextButton.tap()
-
-            let progress = app.staticTexts[labels.replayProgress]
-            XCTAssertTrue(progress.waitForExistence(timeout: 5), "Missing second move for \(lang.code)")
-            XCTAssertTrue(progress.isHittable, "Replay position is offscreen for \(lang.code)")
+            let app = openReplay(language: lang.code, locale: lang.locale)
+            app.buttons["replay_moments"].tap()
+            showCheck(app, labels: try XCTUnwrap(historyLabels[lang.code]))
             takeScreenshot(app, name: "\(lang.code)_05_Replay")
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testGuidedReplay() throws {
+        let app = openReplay(language: "fr", locale: "fr_FR")
+        defer { app.terminate() }
+        let labels = try XCTUnwrap(historyLabels["fr"])
+        let list = app.buttons["replay_moments"]
+        let start = app.buttons["replay_backward.end.fill"]
+        let previous = app.buttons["replay_chevron.backward"]
+        let next = app.buttons["replay_chevron.forward"]
+        let end = app.buttons["replay_forward.end.fill"]
+        let explanation = app.staticTexts["replay_explanation"]
+        let notation = app.staticTexts["replay_notation"]
+
+        XCTAssertTrue(app.staticTexts["Coup 0 sur 13"].exists)
+        XCTAssertFalse(start.isEnabled || previous.isEnabled || explanation.exists)
+        list.tap()
+        XCTAssertTrue(app.buttons["replay_moment_13"].waitForExistence(timeout: 5))
+        let entries = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "replay_moment_"))
+        XCTAssertEqual(entries.allElementsBoundByIndex.map(\.identifier), ["replay_moment_11", "replay_moment_13"])
+        XCTAssertEqual(app.buttons["replay_moment_11"].label, "Coup 11, Blancs, Fou de c4 à f7, Échec avec prise")
+        app.buttons["replay_close"].tap()
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        XCTAssertFalse(explanation.exists)
+        list.tap()
+        showCheck(app, labels: labels)
+        previous.tap()
+        XCTAssertTrue(app.staticTexts["Coup 10 sur 13"].exists)
+        XCTAssertFalse(explanation.exists)
+        next.tap()
+        XCTAssertEqual(explanation.label, labels.replayExplanation)
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Coup 12 sur 13"].exists)
+        XCTAssertEqual(notation.label, "Ke7")
+        XCTAssertTrue(app.descendants(matching: .any)["Case e7, Noirs Roi"].exists)
+        XCTAssertFalse(explanation.exists)
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Coup 13 sur 13"].exists)
+        XCTAssertEqual(notation.label, "Nd5#")
+        XCTAssertEqual(explanation.label, "Le roi noir est en échec et aucun coup légal ne peut le sauver. C’est mat.")
+        XCTAssertFalse(next.isEnabled || end.isEnabled)
+        previous.tap()
+        XCTAssertFalse(explanation.exists)
+        previous.tap()
+        XCTAssertEqual(explanation.label, labels.replayExplanation)
+        start.tap()
+        XCTAssertTrue(app.staticTexts["Coup 0 sur 13"].exists)
+        XCTAssertFalse(explanation.exists)
     }
 }

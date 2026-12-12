@@ -80,6 +80,29 @@ import Testing
         #expect(kingsideCastling == nil)
     }
 
+    @Test(arguments: [
+        // The e-pawn attacks both empty transit squares (d and f).
+        ("4k3/8/8/8/8/8/4p3/R3K2R w KQ - 0 42", [String]()),
+        ("r3k2r/4P3/8/8/8/8/8/4K3 b kq - 0 42", [String]()),
+        // The c- and g-pawns each attack only one of the two king paths.
+        ("4k3/8/8/8/8/8/2p5/R3K2R w KQ - 0 42", ["g1"]),
+        ("r3k2r/2P5/8/8/8/8/8/4K3 b kq - 0 42", ["g8"]),
+        ("4k3/8/8/8/8/8/6p1/R3K2R w KQ - 0 42", ["c1"]),
+        ("r3k2r/6P1/8/8/8/8/8/4K3 b kq - 0 42", ["c8"]),
+        // The a-pawn attacks b, which only the rook crosses.
+        ("4k3/8/8/8/8/8/p7/R3K2R w KQ - 0 42", ["c1", "g1"]),
+        ("r3k2r/P7/8/8/8/8/8/4K3 b kq - 0 42", ["c8", "g8"])
+    ])
+    func castlingRespectsPawnAttacks(fen: String, expectedDestinations: [String]) throws {
+        let board = try ChessBoard(fen: fen)
+        #expect(!board.isInCheck(color: board.currentPlayer))
+        let destinations = board.getAllLegalMoves(for: board.currentPlayer)
+            .filter(\.isCastling)
+            .map { $0.to.notation }
+            .sorted()
+        #expect(destinations == expectedDestinations)
+    }
+
     @Test func castlingBlockedWhileInCheck() throws {
         let board = try ChessBoard(fen: TestFEN.castlingWhileInCheck)
         #expect(board.isInCheck(color: .white))

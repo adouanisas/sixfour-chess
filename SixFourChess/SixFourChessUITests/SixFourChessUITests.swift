@@ -31,6 +31,29 @@ final class SixFourChessAppUITests: XCTestCase {
     }
 
     @MainActor
+    func testPlaySuggestedCastleWithAndWithoutSelectingKing() {
+        continueAfterFailure = false
+        for preselect in [false, true] {
+            let app = XCUIApplication()
+            app.launchArguments = ["--uitesting", "--screenshot-scenario", "hint",
+                                   "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            if preselect { app.launchArguments.append("--preselect-hint") }
+            app.launch()
+
+            let play = app.buttons["Play this move"]
+            XCTAssertTrue(play.waitForExistence(timeout: 10))
+            play.tap()
+            for label in ["Square g1, White King", "Square f1, White Rook"] {
+                let piece = app.descendants(matching: .any)
+                    .matching(NSPredicate(format: "label == %@", label)).firstMatch
+                XCTAssertTrue(piece.waitForExistence(timeout: 5), "Missing \(label), preselected: \(preselect)")
+            }
+            XCTAssertEqual(app.buttons["hintButton"].label, "Hint (2)")
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {

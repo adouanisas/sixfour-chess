@@ -91,6 +91,9 @@ final class AppReduxStore: ReduxStore<AppState> {
                 "help.castles".localized,
                 "help.activatesRook".localized
             ].joined(separator: "\n")
+            if ProcessInfo.processInfo.arguments.contains("--preselect-hint") {
+                dispatch(AppAction.game(.selectSquare(position: hintMove.from)))
+            }
             dispatch(AppAction.game(.setHint(move: hintMove)))
             dispatch(AppAction.ui(.setHintAlert(hint: hintText)))
         }

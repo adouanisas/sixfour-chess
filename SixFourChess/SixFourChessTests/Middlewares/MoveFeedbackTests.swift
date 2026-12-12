@@ -87,6 +87,27 @@ import Testing
         #expect(persistence.archivedGames.count == 1)
     }
 
+    @Test func failedHistoryWriteIsRetriedWhenRestoringTheFinishedGame() throws {
+        let persistence = MockPersistence()
+        persistence.failArchive = true
+        let store = try makeStore(moves: ["f3", "e5", "g4"], persistence: persistence)
+        try play("d8", "h4", in: store)
+        let pending = try #require(persistence.savedSnapshot)
+        #expect(persistence.archivedGames.isEmpty)
+        #expect(!pending.isArchivedInHistory)
+        #expect(!store.state.gameState.isArchivedInHistory)
+
+        persistence.failArchive = false
+        let restored = try makeStore(persistence: persistence)
+        restored.dispatch(AppAction.game(.restoreSnapshot(snapshot: pending)))
+        #expect(persistence.archivedGames.count == 1)
+        #expect(persistence.archivedGames.first?.moveHistory == pending.board.moveHistory)
+        let saved = try #require(persistence.savedSnapshot)
+        #expect(saved.isArchivedInHistory)
+        restored.dispatch(AppAction.game(.restoreSnapshot(snapshot: saved)))
+        #expect(persistence.archivedGames.count == 1)
+    }
+
     @Test func commentsRespectSettings() throws {
         let store = try makeStore(commentsEnabled: false)
         try play("e2", "e4", in: store)

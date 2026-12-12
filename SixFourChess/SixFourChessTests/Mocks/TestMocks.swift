@@ -26,6 +26,7 @@ class MockAnalyticsService: AnalyticsServiceProtocol {
 class MockPersistence: GamePersistenceProtocol {
     var savedSnapshot: GameStateSnapshot?
     var archivedGames: [PlayedGameRecord] = []
+    var failArchive = false
 
     func save(gameState: GameState) {
         savedSnapshot = gameState.snapshot()
@@ -41,7 +42,8 @@ class MockPersistence: GamePersistenceProtocol {
         savedSnapshot = nil
     }
 
-    func archivePlayedGame(_ gameState: GameState) {
+    func archivePlayedGame(_ gameState: GameState) -> Bool {
+        guard !failArchive else { return false }
         let record = PlayedGameRecord(
             id: UUID().uuidString,
             startedAt: gameState.startedAt,
@@ -53,6 +55,7 @@ class MockPersistence: GamePersistenceProtocol {
             difficulty: gameState.difficulty
         )
         archivedGames.append(record)
+        return true
     }
 
     func loadPlayedGames() -> [PlayedGameRecord] {

@@ -246,8 +246,7 @@ struct ReduxGameView: View {
                                     isFlipped: flipBoard,
                                     animatingMove: uiState.animatingMove,
                                     onAnimationCompleted: { move in
-                                        appStore.dispatch(AppAction.game(.makeMove(move: move)))
-                                        appStore.dispatch(AppAction.ui(.completeAnimatedMove))
+                                        appStore.dispatch(appStore.state.animationCompletionActions(for: move))
                                     },
                                     accessibilityMode: gameState.gameResult == nil && uiState.cloudError == nil ? .interactive : .disabled
                                 )

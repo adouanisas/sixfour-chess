@@ -63,15 +63,12 @@ struct GameControlBar: View {
             icon: "arrow.clockwise",
             label: "control.new".localized,
             color: AppTheme.accentColor(for: colorScheme),
-            disabled: gameState.isThinking,
+            disabled: appStore.state.newGameAction == nil,
             accessibilityHint: "a11y.hint.newGame".localized,
             identifier: "newGameButton"
         ) {
-            if gameState.gameResult != nil || gameState.board.moveHistory.isEmpty {
-                appStore.dispatch(AppAction.game(.resetGame))
-            } else {
-                appStore.dispatch(AppAction.ui(.showAlert(.newGameConfirmation)))
-            }
+            guard let action = appStore.state.newGameAction else { return }
+            appStore.dispatch(action)
         }
 
         historyButton(gameState: gameState)

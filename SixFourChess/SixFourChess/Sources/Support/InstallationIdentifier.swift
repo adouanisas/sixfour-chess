@@ -19,9 +19,9 @@ final class InstallationIdentifier: InstallationIdentifierProtocol {
     let isFreshInstall: Bool
 
     private init() {
-        let defaults = UserDefaults.standard
+        let defaults = AppStorageConfiguration.current.preferences
 
-        if let existingID = defaults.string(forKey: idKey) {
+        if let existingID = defaults.object(forKey: idKey) as? String {
             value = existingID
         } else {
             let newID = UUID().uuidString
@@ -29,7 +29,7 @@ final class InstallationIdentifier: InstallationIdentifierProtocol {
             value = newID
         }
 
-        if defaults.bool(forKey: hasRunKey) {
+        if defaults.object(forKey: hasRunKey) as? Bool == true {
             isFreshInstall = false
         } else {
             isFreshInstall = true

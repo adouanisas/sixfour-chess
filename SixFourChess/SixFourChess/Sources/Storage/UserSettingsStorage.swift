@@ -13,9 +13,9 @@ protocol UserSettingsStorageProtocol {
 struct UserSettingsStorage: UserSettingsStorageProtocol {
     static let shared = UserSettingsStorage()
 
-    private let defaults: UserDefaults
+    private let defaults: any PreferenceStore
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: any PreferenceStore = AppStorageConfiguration.current.preferences) {
         self.defaults = defaults
     }
 
@@ -33,8 +33,8 @@ struct UserSettingsStorage: UserSettingsStorageProtocol {
 
     func load() -> (gameMode: GameMode, difficulty: AIDifficulty)? {
         guard
-            let modeRawValue = defaults.string(forKey: Keys.gameMode),
-            let difficultyRawValue = defaults.string(forKey: Keys.difficulty),
+            let modeRawValue = defaults.object(forKey: Keys.gameMode) as? String,
+            let difficultyRawValue = defaults.object(forKey: Keys.difficulty) as? String,
             let mode = GameMode(rawValue: modeRawValue),
             let difficulty = AIDifficulty(rawValue: difficultyRawValue)
         else {

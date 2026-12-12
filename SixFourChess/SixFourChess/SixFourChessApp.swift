@@ -44,16 +44,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 struct SixFourChessAppApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
-    private static var isUITesting: Bool {
-        CommandLine.arguments.contains("--uitesting")
-    }
-
-    // In UI testing mode, reset game settings to AI mode for a clean slate
-    private static let _uiTestingSetup: Void = {
-        if isUITesting {
-            UserSettingsStorage.shared.save(gameMode: .playerVsAI, difficulty: .medium)
-        }
-    }()
+    private static let isUITesting = AppStorageConfiguration.current.isUITesting
 
     @State private var showSplash = !SixFourChessAppApp.isUITesting
     @State private var showConsentBanner = false
@@ -63,7 +54,6 @@ struct SixFourChessAppApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
-        let _ = Self._uiTestingSetup
         WindowGroup {
             Group {
                 if showSplash {

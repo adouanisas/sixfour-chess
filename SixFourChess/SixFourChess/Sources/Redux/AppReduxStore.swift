@@ -44,7 +44,7 @@ final class AppReduxStore: ReduxStore<AppState> {
         // Set weak reference to self in dispatch context (breaks circular dependency)
         dispatchContext.dispatcher = self
 
-        if ProcessInfo.processInfo.arguments.contains("--uitesting") {
+        if AppStorageConfiguration.current.isUITesting {
             applyUITestingLaunchConfiguration()
         } else {
             do {
@@ -65,8 +65,6 @@ final class AppReduxStore: ReduxStore<AppState> {
 
     private func applyUITestingLaunchConfiguration() {
         let persistence = GamePersistenceController.shared
-        persistence.clearSnapshot(for: nil)
-        persistence.clearPlayedGames()
 
         let scenario = ScreenshotScenario.current
 

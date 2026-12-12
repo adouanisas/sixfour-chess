@@ -2,14 +2,14 @@
   "$schema": "https://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:1a456590-e3d2-4d0c-ae10-1136cfcc4841",
+  "serialNumber": "urn:uuid:cdff0e97-2eff-4429-8295-b0c5f9053245",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-08-16T00:00:00Z",
+    "timestamp": "2026-12-12T14:04:51Z",
     "component": {
       "type": "application",
       "name": "SixFour",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "licenses": [{ "license": { "id": "MIT" } }]
     }
   },

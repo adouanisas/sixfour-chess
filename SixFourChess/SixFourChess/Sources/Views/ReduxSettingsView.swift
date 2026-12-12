@@ -41,9 +41,6 @@ struct ReduxSettingsView: View {
             soundEnabled = UserSettingsStorage.shared.loadSoundEnabled()
             moveCommentsEnabled = UserSettingsStorage.shared.loadMoveCommentsEnabled()
         }
-        .onChange(of: selectedDifficulty) { _, newDifficulty in
-            applyDifficultyChange(to: newDifficulty)
-        }
         .sheet(isPresented: $showConsentBanner) {
             ConsentModule.makeSimpleConsentBannerView(
                 onConsentGiven: {
@@ -65,7 +62,6 @@ struct ReduxSettingsView: View {
     @ViewBuilder
     private var settingsContent: some View {
         let gameState = appStore.state.gameState
-        let isDifficultyLocked = !gameState.board.moveHistory.isEmpty && gameState.gameResult == nil
 
         Section("settings.gameMode".localized) {
             GameModeSummaryCard(
@@ -82,17 +78,22 @@ struct ReduxSettingsView: View {
                     isSelected: selectedDifficulty == difficulty,
                     colorScheme: colorScheme
                 ) {
-                    guard !isDifficultyLocked else {
+                    guard !appStore.state.gameState.isDifficultyLocked else {
                         showDifficultyLockedAlert = true
                         return
                     }
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedDifficulty = difficulty
                     }
+                    applyDifficultyChange(to: difficulty)
                 }
             }
         } header: {
             Text("settings.difficulty".localized)
+        } footer: {
+            if gameState.mode.aiConfig?.nextGameDifficulty != nil {
+                Text("settings.difficulty.offline".localized)
+            }
         }
 
         Section("ui.history".localized) {
@@ -171,7 +172,8 @@ struct ReduxSettingsView: View {
 
     /// Applies the difficulty change immediately.
     private func applyDifficultyChange(to newDifficulty: AIDifficulty) {
-        guard newDifficulty != appStore.state.gameState.difficulty else { return }
+        let game = appStore.state.gameState
+        guard newDifficulty != game.difficulty || game.mode.aiConfig?.nextGameDifficulty != nil else { return }
         appStore.dispatch(AppAction.game(.changeDifficulty(difficulty: newDifficulty)))
     }
 }

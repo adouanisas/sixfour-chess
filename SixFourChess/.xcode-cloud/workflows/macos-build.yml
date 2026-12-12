@@ -1,34 +1,4 @@
-name: macOS Build and Test
-description: Build and test FreeChess for macOS (Catalyst)
-
-trigger:
-  branches:
-    - main
-    - develop
-  pull_requests:
-    - main
-
-environment:
-  xcode: 16.0
-
-platform: macOS
-
-destinations:
-  - platform: macOS
-    os: latest
-
-actions:
-  build:
-    scheme: FreeChessApp
-    configuration: Debug
-
-  archive:
-    scheme: FreeChessApp
-    configuration: Release
-    export_method: mac-catalyst
-
-post_actions:
-  notifications:
-    email:
-      on_success: false
-      on_failure: true
+# The current project targets iPhone and explicitly disables Mac Catalyst.
+# Keep this historical template inactive until a macOS scheme exists.
+name: macOS Build
+enabled: false

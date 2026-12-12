@@ -45,7 +45,7 @@ struct CloudAIFailure: Equatable {
     func recoveryActions(offline: Bool) -> [AppAction] {
         var actions: [AppAction] = [.ui(.setCloudError(nil))]
         if offline {
-            actions.append(.game(.changeDifficulty(difficulty: .expert)))
+            actions.append(.game(.continueOffline))
         }
         actions.append(.game(operation == .hint ? .requestHint : .triggerAIMove))
         return actions
@@ -116,7 +116,7 @@ enum UIAction: ReduxAction {
 let uiReducer: ReduxReducer<UIState> = { state, action in
     if let gameAction = (action as? AppAction)?.gameAction {
         switch gameAction {
-        case .newGame, .resetGame, .restoreSnapshot, .endGame, .makeMove, .changeDifficulty:
+        case .newGame, .resetGame, .restoreSnapshot, .endGame, .makeMove, .changeDifficulty, .continueOffline:
             state.cloudError = nil
         default:
             break

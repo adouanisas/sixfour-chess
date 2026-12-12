@@ -29,6 +29,8 @@ struct AIConfig: Equatable, Codable {
     let whiteEnabled: Bool
     let blackEnabled: Bool
     let difficulty: AIDifficulty
+    /// Only set when a Master game continues offline. Older snapshots omit this field.
+    var nextGameDifficulty: AIDifficulty?
 
     func isAIEnabled(for color: PieceColor) -> Bool {
         switch color {

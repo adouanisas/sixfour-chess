@@ -352,7 +352,8 @@
 "cloud.error.title" = "Servizio Maestro non disponibile";
 "cloud.error.network" = "Controlla la tua connessione internet";
 "cloud.error.api" = "Il servizio Stockfish è temporaneamente non disponibile";
-"cloud.error.local" = "Continua offline a livello Esperto";
+"cloud.error.local" = "Gioca questa partita offline a livello Esperto";
+"settings.difficulty.offline" = "La prossima partita inizierà a livello Maestro.";
 "cloud.error.retry" = "Riprova";
 
 "loading.game" = "Caricamento partita...";

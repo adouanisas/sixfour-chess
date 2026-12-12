@@ -124,75 +124,27 @@ final class AIReduxMiddleware: ReduxMiddleware {
         }
         guard case .game(let gameAction) = appAction else { return emptyFlow() }
 
-        // A search result belongs only to the position and difficulty that requested it.
+        // A pending operation and its engines belong to the previous position or configuration.
         switch gameAction {
-        case .newGame, .resetGame, .restoreSnapshot, .endGame, .makeMove, .changeDifficulty:
+        case .newGame, .resetGame, .restoreSnapshot, .changeDifficulty, .continueOffline, .changeGameMode:
             guard !gameState.isThinking else { return emptyFlow() }
+            cancelSearch()
+            // Keep the shared model and book. Recreate players lazily with the new color and level.
+            aiManager.whiteAI = nil
+            aiManager.blackAI = nil
+            aiManager.whiteRAGAI = nil
+            aiManager.blackRAGAI = nil
+            aiManager.whiteCloudAI = nil
+            aiManager.blackCloudAI = nil
+        case .endGame, .makeMove:
             cancelSearch()
         default:
             break
         }
 
-        // Lazy init de l'infrastructure RAG au premier besoin
-        // (ne bloque pas — s'exécute en background)
         initializeRAGInfrastructureIfNeeded()
 
-        // Initialize legacy AI if needed (toujours créée comme fallback)
-        if aiManager.whiteAI == nil && gameState.whiteAIEnabled {
-            aiManager.whiteAI = ChessAI(depth: gameState.difficulty.depth, color: .white)
-        }
-        if aiManager.blackAI == nil && gameState.blackAIEnabled {
-            aiManager.blackAI = ChessAI(depth: gameState.difficulty.depth, color: .black)
-        }
-
         switch gameAction {
-        case .newGame(let mode, let difficulty):
-            // Recréer les instances IA (legacy + RAG + cloud) avec la nouvelle difficulté
-            if mode == .playerVsAI {
-                // Legacy AI : noir uniquement (l'humain joue les blancs)
-                aiManager.whiteAI = nil
-                aiManager.blackAI = ChessAI(depth: difficulty.depth, color: .black)
-
-                // Cloud AI : uniquement pour .master
-                aiManager.whiteCloudAI = nil
-                if difficulty == .master {
-                    aiManager.blackCloudAI = StockfishCloudAI(color: .black)
-                    Logger.info("New game vs Stockfish Cloud AI - Master difficulty", subsystem: .game)
-                } else {
-                    aiManager.blackCloudAI = nil
-                }
-
-                // RAG AI : créer si infrastructure disponible (sert aussi de fallback pour .master)
-                aiManager.whiteRAGAI = nil
-                if let infra = aiManager.ragInfrastructure {
-                    aiManager.blackRAGAI = RAGChessAI(
-                        difficulty: difficulty,
-                        color: .black,
-                        encoder: infra.encoder,
-                        openingBook: infra.openingBook,
-                        nnueEvaluator: infra.nnueEvaluator,
-                        vectorStore: infra.vectorStore
-                    )
-                    if difficulty != .master {
-                        Logger.info("New game vs RAG AI - difficulty: \(difficulty)", subsystem: .game)
-                    }
-                } else {
-                    aiManager.blackRAGAI = nil
-                    if difficulty != .master {
-                        Logger.info("New game vs legacy AI - difficulty: \(difficulty) (RAG not ready)", subsystem: .game)
-                    }
-                }
-            } else {
-                aiManager.whiteAI = nil
-                aiManager.blackAI = nil
-                aiManager.whiteRAGAI = nil
-                aiManager.blackRAGAI = nil
-                aiManager.whiteCloudAI = nil
-                aiManager.blackCloudAI = nil
-                Logger.info("New game - mode: \(mode)", subsystem: .game)
-            }
-            return emptyFlow()
-
         case .triggerAIMove:
             guard gameState.isActive, gameState.isCurrentPlayerAI, !gameState.isThinking,
                   searchTask == nil, state.uiState.animatingMove == nil,
@@ -214,54 +166,6 @@ final class AIReduxMiddleware: ReduxMiddleware {
                 return emptyFlow()
             }
             calculateHint(gameState: gameState)
-            return emptyFlow()
-
-        case .changeDifficulty(let difficulty):
-            Logger.info("Difficulty changed to \(difficulty)", subsystem: .game)
-            // Recréer les instances legacy
-            if gameState.whiteAIEnabled {
-                aiManager.whiteAI = ChessAI(depth: difficulty.depth, color: .white)
-            }
-            if gameState.blackAIEnabled {
-                aiManager.blackAI = ChessAI(depth: difficulty.depth, color: .black)
-            }
-
-            // Cloud AI : uniquement pour .master
-            if difficulty == .master {
-                if gameState.whiteAIEnabled {
-                    aiManager.whiteCloudAI = StockfishCloudAI(color: .white)
-                }
-                if gameState.blackAIEnabled {
-                    aiManager.blackCloudAI = StockfishCloudAI(color: .black)
-                }
-            } else {
-                aiManager.whiteCloudAI = nil
-                aiManager.blackCloudAI = nil
-            }
-
-            // Recréer les instances RAG si infrastructure disponible
-            if let infra = aiManager.ragInfrastructure {
-                if gameState.whiteAIEnabled {
-                    aiManager.whiteRAGAI = RAGChessAI(
-                        difficulty: difficulty,
-                        color: .white,
-                        encoder: infra.encoder,
-                        openingBook: infra.openingBook,
-                        nnueEvaluator: infra.nnueEvaluator,
-                        vectorStore: infra.vectorStore
-                    )
-                }
-                if gameState.blackAIEnabled {
-                    aiManager.blackRAGAI = RAGChessAI(
-                        difficulty: difficulty,
-                        color: .black,
-                        encoder: infra.encoder,
-                        openingBook: infra.openingBook,
-                        nnueEvaluator: infra.nnueEvaluator,
-                        vectorStore: infra.vectorStore
-                    )
-                }
-            }
             return emptyFlow()
 
         default:
@@ -385,6 +289,12 @@ final class AIReduxMiddleware: ReduxMiddleware {
     /// 3. Si aucune instance IA → log warning
     private func calculateAIMove(gameState: GameState) {
         let currentPlayer = gameState.board.currentPlayer
+
+        if currentPlayer == .white && aiManager.whiteAI == nil {
+            aiManager.whiteAI = ChessAI(depth: gameState.difficulty.depth, color: .white)
+        } else if currentPlayer == .black && aiManager.blackAI == nil {
+            aiManager.blackAI = ChessAI(depth: gameState.difficulty.depth, color: .black)
+        }
 
         // If the RAG infrastructure is ready but the AI instance does not exist yet
         // (the async init finished after .newGame), create it on demand.

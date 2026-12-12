@@ -352,7 +352,8 @@
 "cloud.error.title" = "Master service unavailable";
 "cloud.error.network" = "Check your internet connection";
 "cloud.error.api" = "Stockfish service is temporarily unavailable";
-"cloud.error.local" = "Continue offline on Expert";
+"cloud.error.local" = "Play this game offline on Expert";
+"settings.difficulty.offline" = "The next game will start on Master.";
 "cloud.error.retry" = "Retry";
 
 "loading.game" = "Loading game...";

@@ -35,9 +35,6 @@ struct MoveCommentToastView: View {
                 .stroke(accentColor.opacity(0.5), lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
-        .onAppear {
-            AccessibilityService.shared.enqueue(comment.message)
-        }
     }
 
     private var accentColor: Color {

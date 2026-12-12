@@ -25,6 +25,9 @@ final class AccessibilityReduxMiddleware: ReduxMiddleware {
         switch appAction {
         case .game(let gameAction):
             handleGameAction(gameAction, state: state)
+        case .ui(.showMoveComment(let comment)) where comment.kind == .positionalAdvice:
+            // Game events already have dedicated announcements on the move itself.
+            accessibility.enqueue(comment.message)
         case .ui:
             break
         }

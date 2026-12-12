@@ -43,7 +43,7 @@ xcodebuild -project SixFourChess/SixFourChess.xcodeproj \
   test
 ```
 
-For UI tests, use the `SixFourChessUITests` scheme on a dedicated simulator. The `--uitesting` launch argument resets saved games in that simulator’s app.
+For UI tests, use the `SixFourChessUITests` scheme on a dedicated simulator. The `--uitesting` launch argument supplies an in-memory game store, preferences and screenshot fixtures. Launch measurements use `--isolated-storage` to exercise normal startup with empty, disposable storage.
 
 ## Notes
 

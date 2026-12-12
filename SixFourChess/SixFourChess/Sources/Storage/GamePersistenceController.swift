@@ -24,7 +24,7 @@ final class GamePersistenceController: GamePersistenceProtocol {
 
     private init() {
         do {
-            container = try ModelContainer(for: SavedGameEntity.self, PlayedGameEntity.self)
+            container = try AppStorageConfiguration.current.makeContainer()
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
         }

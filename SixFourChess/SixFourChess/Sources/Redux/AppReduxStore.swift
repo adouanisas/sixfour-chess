@@ -68,14 +68,14 @@ final class AppReduxStore: ReduxStore<AppState> {
 
         let scenario = ScreenshotScenario.current
 
-        if let snapshot = scenario.currentGameSnapshot {
+        do {
+            let snapshot = try scenario.currentGameSnapshot()
             dispatch(AppAction.game(.restoreSnapshot(snapshot: snapshot)))
-        } else {
-            dispatch(AppAction.game(.resetGame))
-        }
-
-        for finishedGame in scenario.playedGames {
-            persistence.archivePlayedGame(finishedGame)
+            for game in try scenario.playedGames() {
+                try persistence.insertPlayedGame(game)
+            }
+        } catch {
+            preconditionFailure("Cannot prepare screenshot scenario \(scenario.rawValue): \(error)")
         }
 
         // Use the restored position so the suggested move and its explanation agree.
@@ -98,7 +98,7 @@ final class AppReduxStore: ReduxStore<AppState> {
 }
 
 @MainActor
-private enum ScreenshotScenario: String {
+enum ScreenshotScenario: String {
     case board
     case hint
     case settings
@@ -107,57 +107,57 @@ private enum ScreenshotScenario: String {
 
     static var current: ScreenshotScenario {
         let args = ProcessInfo.processInfo.arguments
-        guard let index = args.firstIndex(of: "--screenshot-scenario"),
-              args.indices.contains(index + 1),
+        guard let index = args.firstIndex(of: "--screenshot-scenario") else { return .board }
+        guard args.indices.contains(index + 1),
               let scenario = ScreenshotScenario(rawValue: args[index + 1]) else {
-            return .board
+            preconditionFailure("Missing or unknown --screenshot-scenario value")
         }
         return scenario
     }
 
-    var currentGameSnapshot: GameStateSnapshot? {
-        switch self {
-        case .board, .settings, .history, .replay:
-            return makeOngoingGameSnapshot()
-        case .hint:
-            return makeHintGameSnapshot()
+    func currentGameSnapshot() throws -> GameStateSnapshot {
+        var moves = ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6"]
+        if self != .hint {
+            moves += ["O-O", "Be7"]
         }
+        return snapshot(from: try ChessBoard.fromMoveHistory(moves), difficulty: .expert)
     }
 
-    var playedGames: [GameState] {
+    func playedGames() throws -> [PlayedGameRecord] {
         switch self {
         case .history, .replay:
-            return [
-                makeFinishedGame(
-                    moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nd4", "Nxe5", "Qg5", "Bxf7+", "Ke7", "O-O", "Qxe5", "Bxg8", "Rxg8", "c3", "Ne6", "d4", "Qxe4", "Re1", "Qh4", "d5"],
-                    difficulty: .expert
+            // Both launches must show the same games, including the displayed finish time.
+            return try [
+                Self.finishedGame(
+                    moves: [
+                        "e4", "e5", "Nf3", "Nc6", "Bc4", "d6", "Nc3", "Bg4",
+                        "Nxe5", "Bxd1", "Bxf7+", "Ke7", "Nd5#"
+                    ],
+                    difficulty: .medium,
+                    finishedAt: Date("2026-04-30T12:15:00Z", strategy: .iso8601)
                 ),
-                makeFinishedGame(
-                    moves: ["f3", "e5", "g4", "Qh4#"],
-                    difficulty: .hard
+                Self.finishedGame(
+                    moves: [
+                        "e4", "e5", "Nf3", "Nc6", "Bc4", "Nd4", "Nxe5", "Qg5",
+                        "Nxf7", "Qxg2", "Rf1", "Qxe4+", "Be2", "Nf3#"
+                    ],
+                    difficulty: .hard,
+                    finishedAt: Date("2026-04-29T16:42:00Z", strategy: .iso8601)
                 ),
-                makeFinishedGame(
-                    moves: ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "e3", "O-O", "Bd3", "d5", "Nf3", "c5", "O-O", "Nc6", "a3", "Bxc3", "bxc3", "dxc4", "Bxc4", "Qc7", "Bb2", "e5", "d5", "Na5", "Ba2", "c4", "e4", "Nb3", "Bxb3", "cxb3"],
-                    difficulty: .medium
+                Self.finishedGame(
+                    moves: [
+                        "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Nf3", "O-O",
+                        "Bg5", "h6", "Bh4", "d5", "e3", "c5", "Bd3", "Nc6",
+                        "O-O", "Bxc3", "bxc3", "dxc4", "Bxc4",
+                        "Na5", "Bd3", "Nc6", "Bc4", "Na5", "Bd3", "Nc6", "Bc4"
+                    ],
+                    difficulty: .expert,
+                    finishedAt: Date("2026-04-27T09:30:00Z", strategy: .iso8601)
                 )
             ]
         case .board, .hint, .settings:
             return []
         }
-    }
-
-    private func makeOngoingGameSnapshot() -> GameStateSnapshot {
-        snapshot(
-            from: makeBoard(from: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7"]),
-            difficulty: .expert
-        )
-    }
-
-    private func makeHintGameSnapshot() -> GameStateSnapshot {
-        snapshot(
-            from: makeBoard(from: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6"]),
-            difficulty: .expert
-        )
     }
 
     private func snapshot(from board: ChessBoard, difficulty: AIDifficulty) -> GameStateSnapshot {
@@ -178,26 +178,21 @@ private enum ScreenshotScenario: String {
         )
     }
 
-    private func makeFinishedGame(moves: [String], difficulty: AIDifficulty) -> GameState {
-        let board = makeBoard(from: moves)
-        return GameState(
-            board: board,
+    static func finishedGame(moves: [String], difficulty: AIDifficulty, finishedAt: Date) throws -> PlayedGameRecord {
+        let board = try ChessBoard.fromMoveHistory(moves)
+        guard let result = board.checkGameEnd() else {
+            throw ChessError.corruptedMatch("Unfinished screenshot game at \(difficulty.rawValue) difficulty")
+        }
+        return PlayedGameRecord(
+            id: "screenshot-\(difficulty.rawValue)",
+            startedAt: finishedAt.addingTimeInterval(-900),
+            finishedAt: finishedAt,
+            result: result,
+            moveHistory: board.moveHistory,
+            moveHistoryDetailed: board.moveHistoryDetailed,
             mode: .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: difficulty)),
-            isActive: false,
-            gameResult: board.checkGameEnd(),
-            isThinking: false,
-            isCalculatingHint: false,
-            selectedPosition: nil,
-            availableMoves: [],
-            suggestedMove: nil,
-            startedAt: Date().addingTimeInterval(-7200),
-            isArchivedInHistory: false,
-            hintsRemaining: 3
+            difficulty: difficulty
         )
-    }
-
-    private func makeBoard(from moves: [String]) -> ChessBoard {
-        (try? ChessBoard.fromMoveHistory(moves)) ?? ChessBoard()
     }
 }
 

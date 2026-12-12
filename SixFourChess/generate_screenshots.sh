@@ -15,7 +15,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
-SCHEME="SixFourChessApp Dev"
+SCHEME="SixFourChessUITests"
 DESTINATION="platform=iOS Simulator,name=iPhone 14 Plus,OS=18.5"
 TEST_TARGET="SixFourChessAppUITests/ScreenshotTests"
 RESULT_BUNDLE="screenshots.xcresult"
@@ -33,7 +33,7 @@ echo "[2/4] Running screenshot tests on iPhone 14 Plus (6.5-inch screenshots)...
 echo "       This takes ~3 minutes."
 echo ""
 if ! xcodebuild test \
-  -project SixFourChessApp.xcodeproj \
+  -project SixFourChess.xcodeproj \
   -scheme "$SCHEME" \
   -destination "$DESTINATION" \
   -only-testing:"$TEST_TARGET" \

@@ -7,8 +7,8 @@
 //
 //  Usage:
 //    xcodebuild test \
-//      -project SixFourChessApp.xcodeproj \
-//      -scheme "SixFourChessApp Dev" \
+//      -project SixFourChess.xcodeproj \
+//      -scheme SixFourChessUITests \
 //      -destination "platform=iOS Simulator,name=iPhone 16 Pro Max,OS=18.5" \
 //      -only-testing:SixFourChessAppUITests/ScreenshotTests \
 //      -resultBundlePath ./screenshots.xcresult
@@ -30,6 +30,7 @@ final class ScreenshotTests: XCTestCase {
 
     // MARK: - Helpers
 
+    @MainActor
     private func launchApp(language: String, locale: String, scenario: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["--uitesting"]
@@ -40,6 +41,7 @@ final class ScreenshotTests: XCTestCase {
         return app
     }
 
+    @MainActor
     private func takeScreenshot(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -48,6 +50,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Find the settings button in the navigation bar.
+    @MainActor
     private func tapSettingsButton(_ app: XCUIApplication) {
         let settingsButton = app.navigationBars.buttons["settingsButton"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5), "Settings button should exist")

@@ -86,7 +86,11 @@ struct GameStateSnapshot: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         board = try container.decode(ChessBoardSnapshot.self, forKey: .board)
-        mode = try container.decode(GameModeState.self, forKey: .mode)
+        guard board.board.count == 8, board.board.allSatisfy({ $0.count == 8 }) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .board, in: container, debugDescription: "Expected an 8 × 8 board"
+            )
+        }
         isActive = try container.decode(Bool.self, forKey: .isActive)
         gameResult = try container.decodeIfPresent(GameResult.self, forKey: .gameResult)
         suggestedMove = try container.decodeIfPresent(Move.self, forKey: .suggestedMove)
@@ -98,6 +102,11 @@ struct GameStateSnapshot: Codable {
         difficulty = try container.decodeIfPresent(AIDifficulty.self, forKey: .difficulty)
         whiteAIEnabled = try container.decodeIfPresent(Bool.self, forKey: .whiteAIEnabled)
         blackAIEnabled = try container.decodeIfPresent(Bool.self, forKey: .blackAIEnabled)
+        if let gameMode, !container.contains(.mode) {
+            mode = .from(legacyMode: gameMode, difficulty: difficulty ?? .medium)
+        } else {
+            mode = try container.decode(GameModeState.self, forKey: .mode)
+        }
     }
 }
 
@@ -172,16 +181,7 @@ extension GameState {
         let newBoard = ChessBoard(snapshot: snapshot.board)
         board.state = newBoard.state
 
-        // Use new mode if available, otherwise convert from legacy fields
-        if let legacyMode = snapshot.gameMode {
-            // Legacy snapshot: convert to new GameModeState
-            let legacyDifficulty = snapshot.difficulty ?? .medium
-            mode = GameModeState.from(legacyMode: legacyMode, difficulty: legacyDifficulty)
-        } else {
-            // New snapshot: use GameModeState directly
-            mode = snapshot.mode
-        }
-
+        mode = snapshot.mode
         isActive = snapshot.isActive
         gameResult = snapshot.gameResult
         suggestedMove = snapshot.suggestedMove

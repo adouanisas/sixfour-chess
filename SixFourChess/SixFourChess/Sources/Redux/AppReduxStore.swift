@@ -44,15 +44,17 @@ final class AppReduxStore: ReduxStore<AppState> {
         // Set weak reference to self in dispatch context (breaks circular dependency)
         dispatchContext.dispatcher = self
 
-        // Restore previously saved game for current mode if available
-        let currentMode = state.gameState.mode
-        if let snapshot = GamePersistenceController.shared.loadSnapshot(for: currentMode) {
-            dispatch(AppAction.game(.restoreSnapshot(snapshot: snapshot)))
+        if ProcessInfo.processInfo.arguments.contains("--uitesting") {
+            applyUITestingLaunchConfiguration()
+        } else {
+            do {
+                if let snapshot = try GamePersistenceController.shared.loadOrCreateSnapshot(for: state.gameState) {
+                    dispatch(AppAction.game(.restoreSnapshot(snapshot: snapshot)))
+                }
+            } catch {
+                Logger.warning("Could not resume game, preserving saved data: \(error)", subsystem: .persistence)
+            }
         }
-
-        applyUITestingLaunchConfiguration()
-
-        GamePersistenceController.shared.save(gameState: state.gameState)
         Logger.success("Redux Store initialized", subsystem: .redux)
     }
 
@@ -62,8 +64,6 @@ final class AppReduxStore: ReduxStore<AppState> {
     }
 
     private func applyUITestingLaunchConfiguration() {
-        guard ProcessInfo.processInfo.arguments.contains("--uitesting") else { return }
-
         let persistence = GamePersistenceController.shared
         persistence.clearSnapshot(for: nil)
         persistence.clearPlayedGames()

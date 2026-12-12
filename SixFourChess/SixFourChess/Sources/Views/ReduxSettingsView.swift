@@ -147,7 +147,7 @@ struct ReduxSettingsView: View {
                 Label("settings.info".localized, systemImage: "cpu")
             }
 
-            Link(destination: URL(string: "https://github.com/adouaniahm/six-four-chess/issues")!) {
+            Link(destination: AppLinks.support) {
                 HStack {
                     Label("settings.support".localized, systemImage: "envelope")
                     Spacer()
@@ -245,15 +245,23 @@ private struct DifficultyRow: View {
                     .frame(width: 28)
                     .accessibilityHidden(true)
 
-                // Name
-                Text(difficulty.localizedName)
-                    .font(.subheadline)
-                    .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundStyle(
-                        isSelected
-                            ? AppTheme.primaryTextColor(for: colorScheme)
-                            : AppTheme.secondaryTextColor(for: colorScheme)
-                    )
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(difficulty.localizedName)
+                        .font(.subheadline)
+                        .fontWeight(isSelected ? .semibold : .regular)
+                        .foregroundStyle(
+                            isSelected
+                                ? AppTheme.primaryTextColor(for: colorScheme)
+                                : AppTheme.secondaryTextColor(for: colorScheme)
+                        )
+                    if difficulty == .master {
+                        Text(difficulty.localizedDescription)
+                            .font(.caption)
+                            .foregroundStyle(.primary.opacity(0.78))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
 
                 Spacer()
 
@@ -272,6 +280,7 @@ private struct DifficultyRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(difficulty.localizedName)
+        .accessibilityHint(difficulty == .master ? difficulty.localizedDescription : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

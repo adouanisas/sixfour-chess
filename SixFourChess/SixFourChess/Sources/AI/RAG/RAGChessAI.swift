@@ -330,8 +330,10 @@ actor RAGChessAI {
         // ── Emprunter le modèle NNUE pour inférence locale synchrone ──
         // 1 seul await vers NNUEEvaluator, puis TOUT le negamax est synchrone.
         await setupLocalNNUE()
+        #if DEBUG
         print("[RAGChessAI] NNUE model: \(searchModel != nil ? "✅ loaded" : "❌ NOT available → heuristic fallback")")
         print("[RAGChessAI] Config: depth=\(config.searchDepth) timeBudget=\(config.timeBudget)s noise=\(config.evaluationNoise) legalMoves=\(legalMoves.count)")
+        #endif
 
         // ── Étape 1 : Détection de phase ──
         let phase = detectPhase(state: state)
@@ -429,11 +431,13 @@ actor RAGChessAI {
                 }
             }
 
+            #if DEBUG
             // ── Log de fin d'itération ──
             let elapsed = timeProvider.now() - searchStartTime
             if let move = bestMoveInIteration {
                 print("[RAGChessAI] depth=\(currentDepth) best=\(move.notation) score=\(bestScore) nodes=\(searchNodeCount) time=\(String(format: "%.2f", elapsed))s\(searchTimedOut ? " ⏱️TIMEOUT" : "")")
             }
+            #endif
 
             // Ne mettre à jour que si l'itération a pu se terminer
             if let move = bestMoveInIteration, !searchTimedOut {
@@ -442,10 +446,12 @@ actor RAGChessAI {
             if searchTimedOut { break }
         }
 
+        #if DEBUG
         let totalTime = timeProvider.now() - searchStartTime
         if let move = bestMoveSoFar {
             print("[RAGChessAI] ✅ Selected: \(move.notation) (nodes=\(searchNodeCount) time=\(String(format: "%.2f", totalTime))s)")
         }
+        #endif
 
         return bestMoveSoFar
     }

@@ -34,7 +34,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                 try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
                 try session.setActive(true, options: [])
             } catch {
-                print("⚠️ [AppDelegate] Failed to configure audio session: \(error.localizedDescription)")
+                Logger.warning("Failed to configure audio session: \(error.localizedDescription)", subsystem: .audio)
             }
         }
     }
@@ -68,14 +68,12 @@ struct SixFourChessAppApp: App {
                     // Afficher la bannière CMP en plein écran (sans bouton fermer)
                     ConsentModule.makeSimpleConsentBannerView(
                         onConsentGiven: {
-                            print("✅ [App] Initial consent given")
                             withAnimation {
                                 showConsentBanner = false
                                 consentCompleted = true
                             }
                         },
                         onConsentDenied: {
-                            print("ℹ️ [App] Consent banner dismissed")
                             withAnimation {
                                 showConsentBanner = false
                                 consentCompleted = true
@@ -100,12 +98,10 @@ struct SixFourChessAppApp: App {
 
         if hasAnyConsent {
             // L'utilisateur a déjà vu la bannière CMP
-            print("ℹ️ [App] Consent already given, skipping banner")
             consentCompleted = true
             showConsentBanner = false
         } else {
             // Première utilisation, afficher la bannière
-            print("ℹ️ [App] First launch, showing consent banner")
             showConsentBanner = true
         }
     }

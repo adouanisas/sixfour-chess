@@ -228,11 +228,13 @@ struct ReduxGameView: View {
                                         appStore.dispatch(AppAction.game(.makeMove(move: move)))
                                         appStore.dispatch(AppAction.ui(.completeAnimatedMove))
                                     },
-                                    accessibilityMode: gameState.gameResult == nil ? .interactive : .disabled
+                                    accessibilityMode: gameState.gameResult == nil && uiState.cloudError == nil ? .interactive : .disabled
                                 )
+                                .allowsHitTesting(uiState.cloudError == nil)
+                                .accessibilityHidden(uiState.cloudError != nil)
 
-                                if uiState.showCloudError {
-                                    cloudErrorOverlay(isNetwork: uiState.cloudErrorIsNetwork)
+                                if let failure = uiState.cloudError {
+                                    cloudErrorOverlay(failure)
                                 }
 
                                 if uiState.activeAlert == .promotion {
@@ -398,40 +400,30 @@ struct ReduxGameView: View {
     }
 
     @ViewBuilder
-    private func cloudErrorOverlay(isNetwork: Bool) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: isNetwork ? "wifi.slash" : "exclamationmark.icloud")
-                .font(.system(size: 36))
-                .foregroundColor(.white)
-
-            Text("cloud.error.title".localized)
+    private func cloudErrorOverlay(_ failure: CloudAIFailure) -> some View {
+        VStack(spacing: 12) {
+            Label("cloud.error.title".localized, systemImage: failure.isNetwork ? "wifi.slash" : "exclamationmark.icloud")
                 .font(.headline)
-                .foregroundColor(.white)
 
-            Text(isNetwork ? "cloud.error.network".localized : "cloud.error.api".localized)
+            Text(failure.isNetwork ? "cloud.error.network".localized : "cloud.error.api".localized)
                 .font(.subheadline)
-                .foregroundColor(.white.opacity(0.85))
-                .multilineTextAlignment(.center)
-
-            Text("cloud.error.suggestion".localized)
-                .font(.caption)
-                .foregroundColor(.white.opacity(0.7))
-                .multilineTextAlignment(.center)
 
             Button {
-                appStore.dispatch(AppAction.game(.retryCloudAI))
+                appStore.dispatch(failure.recoveryActions(offline: false))
             } label: {
                 Label("cloud.error.retry".localized, systemImage: "arrow.clockwise")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(.white.opacity(0.2), in: Capsule())
-                    .foregroundColor(.white)
             }
+            .buttonStyle(.borderedProminent)
+
+            Button("cloud.error.local".localized) {
+                appStore.dispatch(failure.recoveryActions(offline: true))
+            }
+            .buttonStyle(.bordered)
         }
-        .padding(24)
+        .multilineTextAlignment(.center)
+        .padding(16)
         .frame(maxWidth: 300)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         .shadow(color: .black.opacity(0.3), radius: 12)
     }
 

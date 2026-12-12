@@ -21,7 +21,7 @@
 
 import SwiftUI
 
-struct ChessPieceShape: Shape {
+nonisolated struct ChessPieceShape: Shape {
     let type: PieceType
 
     func path(in rect: CGRect) -> Path {

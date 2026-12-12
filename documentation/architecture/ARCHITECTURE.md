@@ -9,9 +9,9 @@ SixFourChess is a local-first SwiftUI chess app on iOS with a Redux-style state 
 Current shipped behavior:
 - Single gameplay loop: player vs AI.
 - AI opponent can be configured by difficulty and color.
-- Optional cloud AI execution for Master mode via `stockfish.online`.
+- Optional Master analysis through Lichess Cloud Eval, with Stockfish Online as a fallback.
 - Move history, replay, and board persistence are local-first (SwiftData + `UserDefaults`).
-- Analytics and crash reporting are enabled only with user consent through CMP.
+- In debug builds, local usage logs require consent.
 
 ## Core Architecture
 
@@ -94,18 +94,18 @@ Middleware executes side effects (move generation, async AI, persistence, analyt
 - `AccessibilityReduxMiddleware` and `AudioHapticReduxMiddleware` provide:
   - VoiceOver announcements
   - Haptic and sound feedback
-- Consent controls are centralized in `ConsentModule`; analytics and crash capture are consent-gated.
+- `ConsentModule` controls optional usage logs. The selected difficulty controls remote analysis.
 
 ## Security and Privacy Boundaries
 
 What is still remote:
-- Cloud AI requests in Master mode (stockfish.online).
-- App lifecycle analytics and crash telemetry (only after consent).
+- Master can send a FEN position to Lichess Cloud Eval and then Stockfish Online for moves and hints.
 
 What is local:
 - Chess engine and game state transitions.
 - Match history and replay data.
 - UI state and user settings.
+- Optional usage logs in debug builds. The app has no analytics or crash upload service.
 
 ## Notes for Open Source Review
 

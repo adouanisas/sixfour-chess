@@ -61,7 +61,7 @@
 "settings.title" = "Settings";
 "settings.gameMode" = "Game Mode";
 "settings.gameMode.singleMode" = "Local game against the AI";
-"settings.gameMode.masterModeSummary" = "Online analysis against Master AI";
+"settings.gameMode.masterModeSummary" = "Master moves and hints online";
 "settings.difficulty" = "Bot Difficulty";
 "settings.difficulty.locked.title" = "Game in progress";
 "settings.difficulty.locked.message" = "Difficulty can only be changed for a game that has not started yet.";
@@ -90,7 +90,7 @@
 "help.whyGood" = "Why this move?";
 "help.noMoves" = "No move available to analyze.";
 "help.capturesPiece" = "Captures a piece worth %d";
-"help.castles" = "Puts the king to safety";
+"help.castles" = "Moves the king to safety";
 "help.activatesRook" = "Activates the rook";
 "help.promotion" = "Promotes the pawn to a queen";
 "help.controlsCenter" = "Controls the center";
@@ -265,7 +265,7 @@
 "ui.good.practice" = "Good for practice, 3 moves ahead";
 "ui.challenge.experienced" = "Challenge for experienced players, 4 moves ahead";
 "ui.very.hard" = "Very hard, calculates up to 5 moves ahead";
-"ui.master.cloud" = "Stockfish 18 cloud engine, strongest available";
+"ui.master.cloud" = "Sends the board position online for AI moves and hints.";
 "ui.search.depth" = "Search depth: %d";
 
 // MARK: - Accessibility Labels
@@ -373,15 +373,15 @@
 "privacy.data" = "Privacy & Data";
 
 // Consent Banner
-"consent.banner.headline.simple" = "Your Privacy Choices";
-"consent.banner.message.simple" = "We only use the data required to run the app and, if you allow it, anonymous usage metrics and optional cloud analysis. You can manage your preferences below.";
+"consent.banner.headline.simple" = "Your privacy choices";
+"consent.banner.message.simple" = "Choose whether to enable local usage statistics. You select Master separately in Settings. At that level, SixFour sends the board position online for AI moves and hints.";
 "consent.banner.accept" = "Accept All";
 "consent.banner.refuse" = "Refuse All";
 "consent.banner.continue" = "Continue without accepting";
 "consent.banner.save" = "Save My Choices"; // NEW
 "consent.banner.savePreferences" = "Save My Preferences";
-"consent.banner.accept_all" = "Accept All";
-"consent.banner.refuse_non_essential" = "Refuse Non-Essential";
+"consent.banner.accept_all" = "Enable statistics";
+"consent.banner.refuse_non_essential" = "Disable statistics";
 "consent.banner.footer.info" = "You can change your preferences at any time from the Settings.";
 
 // Consent Categories
@@ -389,19 +389,17 @@
 "consent.category.footer" = "Tap 'Modify Preferences' to adjust your privacy choices.";
 "consent.category.always.active" = "Always Active";
 
-"consent.category.necessary.name" = "Strictly Necessary";
-"consent.category.necessary.desc" = "Essential for the app to function properly. This data enables core functionality such as local saves, security, and accessibility.";
+"consent.category.necessary.name" = "Local storage";
+"consent.category.necessary.desc" = "SixFour saves your games, history and preferences on this device.";
 
-"consent.category.performance.name" = "Performance & Analytics";
-"consent.category.performance.desc" = "Help us understand how you use the app so we can improve your experience. This data collects anonymous usage statistics.";
+"consent.category.performance.name" = "Local usage statistics";
+"consent.category.performance.desc" = "If enabled, only debug builds log usage events on this device. SixFour does not upload these logs.";
 
 // Consent Permissions
 "consent.permission.storage.name" = "Game Data Storage";
 "consent.permission.storage.desc" = "Save your game progress and preferences";
-"consent.permission.analytics.name" = "Usage Analytics";
-"consent.permission.analytics.desc" = "Anonymous analytics to improve the app";
-"consent.permission.cloudai.name" = "Cloud AI Analysis (Master Mode)";
-"consent.permission.cloudai.desc" = "In Master mode, chess positions (FEN) are sent to lichess.org and stockfish.online for computation. No personal data is transmitted.";
+"consent.permission.analytics.name" = "Local usage statistics";
+"consent.permission.analytics.desc" = "Allow debug builds to log usage events on this device.";
 
 // Consent Settings
 "consent.settings.title" = "Privacy & Data";
@@ -423,14 +421,14 @@
 
 // Privacy Policy - Summary View
 "privacy.policy.summary.title" = "Summary";
-"privacy.policy.summary.content" = "SixFour prioritizes your privacy. Local play stays on your device, and optional analytics are controlled by your consent choices.";
+"privacy.policy.summary.content" = "You can play offline or select Master for online analysis. Your choice of difficulty is independent of the local statistics setting.";
 
 "privacy.policy.key.points" = "Key Points";
-"privacy.policy.point.offline" = "Offline mode: no data collection";
-"privacy.policy.point.cloudai" = "Cloud analysis: chess positions are sent only with your permission";
-"privacy.policy.point.consent" = "Explicit consent required";
+"privacy.policy.point.offline" = "From Easy through Expert, SixFour calculates AI moves and hints on your device.";
+"privacy.policy.point.cloudai" = "At Master level, SixFour sends the board position in FEN format to lichess.org and, if needed, to stockfish.online for AI moves and hints.";
+"privacy.policy.point.consent" = "Only debug builds log usage statistics, and only if you enable them. These logs stay on your device.";
 "privacy.policy.point.no.ads" = "No advertising or tracking";
-"privacy.policy.point.gdpr" = "GDPR and CNIL compliant";
+"privacy.policy.point.localStorage" = "Your games, history and preferences are saved on this device.";
 
 "privacy.policy.read.full" = "Read Full Policy";
 "privacy.policy.external.link" = "Opens in browser";
@@ -516,8 +514,8 @@
 
 // Consent
 "a11y.consent.save" = "Save my choices";
-"a11y.consent.acceptAll" = "Accept all";
-"a11y.consent.refuse" = "Refuse non-essential";
+"a11y.consent.acceptAll" = "Enable statistics";
+"a11y.consent.refuse" = "Disable statistics";
 
 // Settings
 "a11y.settings.currentDifficulty" = "Current difficulty: %@";

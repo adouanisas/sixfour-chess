@@ -9,14 +9,14 @@ struct ConsentCategory: Identifiable, Equatable, Hashable {
     let isRequired: Bool
     let permissions: [ConsentPermission]
 
-    /// Strictly necessary cookies, always enabled.
+    /// Local game storage is always enabled. Master analysis follows the chosen difficulty.
     static let strictlyNecessary = ConsentCategory(
         id: "strictly_necessary",
         nameKey: "consent.category.necessary.name",
         descriptionKey: "consent.category.necessary.desc",
         iconName: "shield.checkered",
         isRequired: true,
-        permissions: [.gameDataStorage, .cloudAI]
+        permissions: [.gameDataStorage]
     )
 
     /// Performance and analytics, optional.

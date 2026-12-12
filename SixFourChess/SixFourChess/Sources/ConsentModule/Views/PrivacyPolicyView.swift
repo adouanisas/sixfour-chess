@@ -5,20 +5,7 @@ import SwiftUI
 struct PrivacyPolicyView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
-
-    // Privacy policy URL hosted on GitHub Pages (v2).
-    private var privacyPolicyURL: URL {
-        let baseURL = "https://adouaniahm.github.io/six-four-chess-site/privacy/v2.3/"
-        let languageCode = Locale.current.language.languageCode?.identifier ?? "en"
-        switch languageCode {
-        case "fr":
-            return URL(string: baseURL + "privacy-fr.html")!
-        case "it":
-            return URL(string: baseURL + "privacy-it.html")!
-        default:
-            return URL(string: baseURL)!
-        }
-    }
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollView {
@@ -129,8 +116,8 @@ struct PrivacyPolicyView: View {
             )
 
             KeyPointRow(
-                icon: "checkmark.seal.fill",
-                text: "privacy.policy.point.gdpr",
+                icon: "internaldrive.fill",
+                text: "privacy.policy.point.localStorage",
                 color: .purple
             )
         }
@@ -138,7 +125,7 @@ struct PrivacyPolicyView: View {
 
     private var fullPolicyButton: some View {
         Button {
-            openURL(privacyPolicyURL)
+            openURL(AppLinks.privacyPolicy(for: locale))
         } label: {
             HStack {
                 Image(systemName: "doc.text.fill")

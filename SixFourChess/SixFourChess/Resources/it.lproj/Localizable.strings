@@ -61,7 +61,7 @@
 "settings.title" = "Impostazioni";
 "settings.gameMode" = "Modalità di gioco";
 "settings.gameMode.singleMode" = "Partita locale contro l'IA";
-"settings.gameMode.masterModeSummary" = "Analisi online contro l'IA Maestro";
+"settings.gameMode.masterModeSummary" = "Maestro · Mosse e aiuti online";
 "settings.difficulty" = "Difficoltà avversario";
 "settings.difficulty.locked.title" = "Partita in corso";
 "settings.difficulty.locked.message" = "La difficoltà può essere modificata solo per una partita non ancora iniziata.";
@@ -265,7 +265,7 @@
 "ui.good.practice" = "Buon livello per esercitarsi, 3 mosse in anticipo";
 "ui.challenge.experienced" = "Sfida per giocatori esperti, 4 mosse in anticipo";
 "ui.very.hard" = "Molto difficile, calcola fino a 5 mosse in anticipo";
-"ui.master.cloud" = "Motore cloud Stockfish 18, il più forte disponibile";
+"ui.master.cloud" = "Invia la posizione online per le mosse dell’IA e gli aiuti.";
 "ui.search.depth" = "Profondità di ricerca: %d";
 
 // MARK: - Etichette di Accessibilità
@@ -373,15 +373,15 @@
 "privacy.data" = "Privacy & Dati";
 
 // Banner del consenso
-"consent.banner.headline.simple" = "Le Tue Scelte sulla Privacy";
-"consent.banner.message.simple" = "Utilizziamo solo i dati necessari al funzionamento dell'app e, se lo consenti, metriche anonime e analisi cloud opzionali. Puoi gestire le tue preferenze qui sotto.";
+"consent.banner.headline.simple" = "Le tue scelte sulla privacy";
+"consent.banner.message.simple" = "Scegli se attivare le statistiche locali. Il livello Maestro si seleziona separatamente nelle impostazioni. A quel livello, SixFour invia la posizione online per calcolare le mosse dell’IA e gli aiuti.";
 "consent.banner.accept" = "Accetta Tutto";
 "consent.banner.refuse" = "Rifiuta Tutto";
 "consent.banner.continue" = "Continua senza accettare";
 "consent.banner.save" = "Salva le Mie Scelte"; // NUOVO
 "consent.banner.savePreferences" = "Salva le Mie Preferenze";
-"consent.banner.accept_all" = "Accetta Tutto";
-"consent.banner.refuse_non_essential" = "Rifiuta Non Essenziali";
+"consent.banner.accept_all" = "Attiva le statistiche";
+"consent.banner.refuse_non_essential" = "Disattiva le statistiche";
 "consent.banner.footer.info" = "Puoi modificare le tue preferenze in qualsiasi momento dalle Impostazioni.";
 
 // Categorie di consenso
@@ -389,19 +389,17 @@
 "consent.category.footer" = "Tocca 'Modifica Preferenze' per aggiornare le tue scelte sulla privacy.";
 "consent.category.always.active" = "Sempre Attivo";
 
-"consent.category.necessary.name" = "Strettamente Necessari";
-"consent.category.necessary.desc" = "Essenziali per il corretto funzionamento dell'app. Questi dati abilitano funzionalità di base come salvataggi locali, sicurezza e accessibilità.";
+"consent.category.necessary.name" = "Salvataggio locale";
+"consent.category.necessary.desc" = "SixFour salva le partite, la cronologia e le preferenze su questo dispositivo.";
 
-"consent.category.performance.name" = "Prestazioni & Analitiche";
-"consent.category.performance.desc" = "Ci aiutano a capire come utilizzi l'app per migliorare la tua esperienza. Questi dati raccolgono statistiche di utilizzo anonime.";
+"consent.category.performance.name" = "Statistiche locali";
+"consent.category.performance.desc" = "Se attivi questa opzione, solo le versioni di sviluppo registrano gli eventi di utilizzo su questo dispositivo. SixFour non invia questi dati a un server.";
 
 // Permessi di consenso
 "consent.permission.storage.name" = "Archiviazione Dati di Gioco";
 "consent.permission.storage.desc" = "Salvare i tuoi progressi e preferenze";
-"consent.permission.analytics.name" = "Analitiche di Utilizzo";
-"consent.permission.analytics.desc" = "Analitiche anonime per migliorare l'app";
-"consent.permission.cloudai.name" = "Analisi IA Cloud (Modalità Maestro)";
-"consent.permission.cloudai.desc" = "In modalità Maestro, le posizioni scacchistiche (FEN) vengono inviate a lichess.org e stockfish.online per il calcolo. Nessun dato personale viene trasmesso.";
+"consent.permission.analytics.name" = "Statistiche locali";
+"consent.permission.analytics.desc" = "Consenti alle versioni di sviluppo di registrare gli eventi di utilizzo su questo dispositivo.";
 
 // Impostazioni del consenso
 "consent.settings.title" = "Privacy & Dati";
@@ -423,14 +421,14 @@
 
 // Privacy Policy - Summary View
 "privacy.policy.summary.title" = "Riepilogo";
-"privacy.policy.summary.content" = "SixFour dà priorità alla tua privacy. Il gioco locale resta sul tuo dispositivo e le analisi opzionali dipendono dalle tue scelte di consenso.";
+"privacy.policy.summary.content" = "Puoi giocare offline o scegliere il livello Maestro per l’analisi online. La scelta del livello è indipendente dalle impostazioni delle statistiche locali.";
 
 "privacy.policy.key.points" = "Punti Chiave";
-"privacy.policy.point.offline" = "Modalità offline: nessuna raccolta dati";
-"privacy.policy.point.cloudai" = "Analisi cloud: le posizioni scacchistiche vengono inviate solo con il tuo consenso";
-"privacy.policy.point.consent" = "Consenso esplicito richiesto";
+"privacy.policy.point.offline" = "Da Facile a Esperto, SixFour calcola le mosse dell’IA e gli aiuti sul dispositivo.";
+"privacy.policy.point.cloudai" = "Al livello Maestro, SixFour invia la posizione in formato FEN a lichess.org e, se necessario, a stockfish.online per calcolare le mosse dell’IA e gli aiuti.";
+"privacy.policy.point.consent" = "Solo le versioni di sviluppo registrano statistiche di utilizzo e solo se le attivi. Le statistiche restano sul dispositivo.";
 "privacy.policy.point.no.ads" = "Nessuna pubblicità o tracciamento";
-"privacy.policy.point.gdpr" = "Conforme a GDPR e CNIL";
+"privacy.policy.point.localStorage" = "Le partite, la cronologia e le preferenze vengono salvate su questo dispositivo.";
 
 "privacy.policy.read.full" = "Leggi l'informativa completa";
 "privacy.policy.external.link" = "Apre nel browser";
@@ -516,8 +514,8 @@
 
 // Consent
 "a11y.consent.save" = "Salva le mie scelte";
-"a11y.consent.acceptAll" = "Accetta tutto";
-"a11y.consent.refuse" = "Rifiuta i non essenziali";
+"a11y.consent.acceptAll" = "Attiva le statistiche";
+"a11y.consent.refuse" = "Disattiva le statistiche";
 
 // Settings
 "a11y.settings.currentDifficulty" = "Difficoltà attuale: %@";

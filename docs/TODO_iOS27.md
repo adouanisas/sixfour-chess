@@ -44,8 +44,8 @@ This document tracks the work needed to keep the app polished and credible once 
 
 ## Privacy and publication
 
-- Keep `privacy/v2.3` as the single public privacy policy version.
-- Update linked URLs only if the public repo structure changes.
+- Preserve the policy URL for each release line. Keep 2.2.x on `privacy/v2.2/` in every language.
+- Check the app, GitHub Pages and App Store Connect links separately when shipping a new policy.
 - Verify `SECURITY.md`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, and `sbom.cdx.json` before each public release.
 - Keep the open-source README focused and current.
 

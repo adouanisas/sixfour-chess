@@ -104,7 +104,8 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(board.waitForExistence(timeout: 10), "Chess board should appear for \(lang.code)")
 
             tapSettingsButton(app)
-            Thread.sleep(forTimeInterval: 1.0)
+            let historyLink = app.descendants(matching: .any)["playedGamesHistoryLink"]
+            XCTAssertTrue(historyLink.waitForExistence(timeout: 5), "Settings should open for \(lang.code)")
 
             takeScreenshot(app, name: "\(lang.code)_03_Settings")
 

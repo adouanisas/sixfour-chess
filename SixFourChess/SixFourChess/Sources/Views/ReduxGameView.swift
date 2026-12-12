@@ -222,8 +222,9 @@ struct ReduxGameView: View {
         let bottomColor: PieceColor = flipBoard ? .black : .white
 
         GeometryReader { geometry in
-            let contentWidth = min(geometry.size.width - 28, 760)
-            let boardWidth = min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32)
+            // Navigation transitions can briefly propose a zero-width container.
+            let contentWidth = max(0, min(geometry.size.width - 28, 760))
+            let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
 
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
@@ -448,6 +449,12 @@ struct ReduxGameView: View {
                 appStore.dispatch(failure.recoveryActions(offline: true))
             }
             .buttonStyle(.bordered)
+
+            if failure.operation == .hint {
+                Button("action.cancel".localized, role: .cancel) {
+                    appStore.dispatch(AppAction.ui(.setCloudError(nil)))
+                }
+            }
         }
         .multilineTextAlignment(.center)
         .padding(16)

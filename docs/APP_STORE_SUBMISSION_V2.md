@@ -1,11 +1,13 @@
 # SixFour 2.2.2 submission checklist
 
+The [2.2.2 listing draft](releases/2.2.2.md) contains release notes, promotional text, descriptions, keywords and URLs in French, US English and Italian, plus App Review notes.
+
 ## Verify the source before starting a build
 
-- [ ] In App Store Connect, open SixFour → Xcode Cloud → Workflows → Soumission Prod. Check the primary repository and start conditions before pushing a branch or tag. The last confirmed 2.2.1 archive used the former private repository and the old FreeChessApp project.
+- [ ] In App Store Connect, open SixFour → Xcode Cloud → Workflows → Soumission Prod. Confirm the public repository and manual start on branches before pushing. The 2.2.1 archive used the former private repository and FreeChessApp project.
 - [ ] Verify access to [the public repository](https://github.com/adouanisas/sixfour-chess). Check that the selected branch and exact commit contain 2.2.2 and all approved changes.
 - [ ] Select `SixFourChess/SixFourChess.xcodeproj`, shared scheme `SixFourChess Prod`, configuration `Release Prod` and Xcode 27 or later. Verify the signing team and bundle identifier `com.adsas.sixfour`.
-- [ ] Inspect the iOS Archive action and [distribution settings](https://developer.apple.com/documentation/xcode/configuring-your-xcode-cloud-workflow-s-actions). For an App Store submission use TestFlight and App Store. Check all post-actions, internal groups and notifications. The files under `SixFourChess/.xcode-cloud/workflows` are examples. Confirm the live configuration in App Store Connect.
+- [ ] Inspect the iOS Archive action and [distribution settings](https://developer.apple.com/documentation/xcode/configuring-your-xcode-cloud-workflow-s-actions). Confirm that the archive is prepared for App Store Connect distribution. Check all post-actions, internal groups and notifications. The files under `SixFourChess/.xcode-cloud/workflows` are examples. Confirm the live configuration in App Store Connect.
 - [ ] Under Xcode Cloud → Settings → Build Number, record the next number. The last confirmed production build was 2.2.1 (10). The local project uses build 1. [Xcode Cloud assigns its own number](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds/) and increments it across builds. Check the actual number again after processing.
 
 ## Privacy and support
@@ -28,6 +30,7 @@ Use the versioned policy for the 2.2.x release line. Keep earlier policies acces
 - [ ] Confirm the history shows completed games and that replay matches the newest game. Check hint text, settings and VoiceOver on a device.
 - [ ] Once a release has been authorized and processed, verify the build number, product, commit and version in App Store Connect before attaching the build for review.
 
-## Suggested review notes
+## Localized listing
 
-SixFour supports local play against the AI without an account. Game history, replays and preferences stay on the device. Selecting Master allows SixFour to send the current board position in FEN format to Lichess Cloud Eval and, if needed, Stockfish Online for an AI move or a hint. Other difficulty levels use local evaluation. Players can decline optional usage logging and continue playing.
+- [ ] Once authorized, prepare version 2.2.2 in App Store Connect. Check the [release notes and product page text](releases/2.2.2.md) in French, US English and Italian against the corresponding screenshot sets.
+- [ ] Check the [App Review notes](releases/2.2.2.md#app-review-notes) against the signed build, including offline play, Master mode and playing a hint with a piece already selected.

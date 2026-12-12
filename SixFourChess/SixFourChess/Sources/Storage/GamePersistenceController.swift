@@ -6,7 +6,7 @@ protocol GamePersistenceProtocol {
     func save(gameState: GameState)
     func loadSnapshot(for mode: GameModeState) throws -> GameStateSnapshot?
     func clearSnapshot(for mode: GameModeState?)
-    func archivePlayedGame(_ gameState: GameState)
+    @discardableResult func archivePlayedGame(_ gameState: GameState) -> Bool
     func loadPlayedGames() -> [PlayedGameRecord]
     func clearPlayedGames()
 }
@@ -106,10 +106,24 @@ final class GamePersistenceController: GamePersistenceProtocol {
         }
     }
 
-    func archivePlayedGame(_ gameState: GameState) {
-        guard !gameState.board.moveHistory.isEmpty else { return }
+    @discardableResult
+    func archivePlayedGame(_ gameState: GameState) -> Bool {
+        guard !gameState.board.moveHistory.isEmpty else { return false }
 
         do {
+            // Older saves and interrupted writes can lack the flag for an existing record.
+            let startedAt = gameState.startedAt
+            let descriptor = FetchDescriptor<PlayedGameEntity>(
+                predicate: #Predicate { $0.startedAt == startedAt }
+            )
+            let matches = try container.mainContext.fetch(descriptor)
+            if matches.contains(where: { entity in
+                let record = try? JSONDecoder().decode(PlayedGameRecord.self, from: entity.data)
+                return record?.moveHistory == gameState.board.moveHistory
+            }) {
+                return true
+            }
+
             let record = PlayedGameRecord(
                 id: UUID().uuidString,
                 startedAt: gameState.startedAt,
@@ -121,13 +135,16 @@ final class GamePersistenceController: GamePersistenceProtocol {
                 difficulty: gameState.difficulty
             )
             try insertPlayedGame(record)
+            return true
         } catch {
             Logger.warning("Failed to archive played game: \(error.localizedDescription)", subsystem: .persistence)
+            return false
         }
     }
 
     func insertPlayedGame(_ record: PlayedGameRecord) throws {
-        let context = container.mainContext
+        // Never leave an unsaved history row in the context used by the next snapshot.
+        let context = ModelContext(container)
         let entity = PlayedGameEntity(
             id: record.id,
             data: try JSONEncoder().encode(record),

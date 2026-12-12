@@ -78,10 +78,10 @@ final class EffectsReduxMiddleware: ReduxMiddleware {
     private func playedGamesHistoryEffect(gameAction: GameAction, gameState: GameState) {
         guard !gameState.isArchivedInHistory, gameState.gameResult != nil else { return }
         switch gameAction {
-        case .makeMove, .endGame:
-            // Use the finished game as reduced, including its final move and result.
-            persistence.archivePlayedGame(gameState)
-            dispatchContext.dispatch(AppAction.game(.setArchivedInHistory(true)))
+        case .makeMove, .endGame, .restoreSnapshot:
+            // A failed write must remain retryable. Mark this game before any reset can run.
+            guard persistence.archivePlayedGame(gameState) else { return }
+            dispatchContext.dispatchNow(AppAction.game(.setArchivedInHistory(true)))
         default:
             break
         }

@@ -113,10 +113,29 @@ enum UIAction: ReduxAction {
     case clearMoveComment
 }
 
+extension AppState {
+    var newGameAction: AppAction? {
+        guard !gameState.isThinking, uiState.animatingMove == nil else { return nil }
+        if gameState.gameResult != nil || gameState.board.moveHistory.isEmpty {
+            return .game(.resetGame)
+        }
+        return .ui(.showAlert(.newGameConfirmation))
+    }
+
+    func animationCompletionActions(for move: Move) -> [AppAction] {
+        // A reset or a replacement animation may have overtaken the callback.
+        guard uiState.animatingMove == move else { return [] }
+        return [.game(.makeMove(move: move)), .ui(.completeAnimatedMove)]
+    }
+}
+
 let uiReducer: ReduxReducer<UIState> = { state, action in
     if let gameAction = (action as? AppAction)?.gameAction {
         switch gameAction {
-        case .newGame, .resetGame, .restoreSnapshot, .endGame, .makeMove, .changeDifficulty, .continueOffline:
+        case .newGame, .resetGame, .restoreSnapshot, .endGame:
+            state.animatingMove = nil
+            state.cloudError = nil
+        case .makeMove, .changeDifficulty, .continueOffline:
             state.cloudError = nil
         default:
             break

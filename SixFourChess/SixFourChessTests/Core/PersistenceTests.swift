@@ -32,6 +32,29 @@ import SwiftData
         #expect(loaded?.hintsRemaining == 1)
     }
 
+    @Test func replayingAnArchiveWritePreservesTheExistingHistoryEntry() throws {
+        let persistence = try makePersistence()
+        var game = GameState.initial
+        game.board = try ChessBoard.fromMoveHistory(["f3", "e5", "g4", "Qh4#"])
+        game.gameResult = .checkmate(winner: .black)
+        game.isActive = false
+        // A crash between saving the record and saving the flag leaves an unmarked snapshot.
+        persistence.save(gameState: game)
+        persistence.archivePlayedGame(game)
+        let original = try #require(persistence.loadPlayedGames().first)
+        let loaded = try persistence.loadSnapshot(for: game.mode)
+        let snapshot = try #require(loaded)
+        var restored = GameState.initial
+        restored.applySnapshot(snapshot)
+        persistence.archivePlayedGame(restored)
+        #expect(persistence.loadPlayedGames().map(\.id) == [original.id])
+
+        // Two separate games can end with exactly the same moves.
+        restored.startedAt = original.startedAt.addingTimeInterval(60)
+        persistence.archivePlayedGame(restored)
+        #expect(persistence.loadPlayedGames().count == 2)
+    }
+
     @Test func firstLaunchCreatesInitialSnapshot() throws {
         let persistence = try makePersistence()
         let loaded = try persistence.loadOrCreateSnapshot(for: .initial)

@@ -8,7 +8,7 @@ Input:
 Output:
   screenshots_store_ready/<lang>/*.png
 
-The script exports fixed 6.5-inch App Store dimensions (1284x2778) and adds:
+The script preserves the requested native dimensions and adds:
   - warm editorial background
   - localized title
   - localized subtitle
@@ -21,12 +21,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Tuple
 
+from screenshots import STORE_FOR_RAW, settings, stage, validate
+
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
-
-
-ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = ROOT / "screenshots_export"
-OUTPUT_DIR = ROOT / "screenshots_store_ready"
 
 TITLE_FONT = "/Library/Fonts/SF-Pro-Display-Bold.otf"
 SUBTITLE_FONT = "/Library/Fonts/SF-Pro-Text-Medium.otf"
@@ -40,7 +37,6 @@ BADGE_FILL = "#F7F2EA"
 BADGE_STROKE = "#CFB89E"
 CARD_FILL = "#FFF9F2"
 CARD_STROKE = "#E3D0BC"
-CANVAS_SIZE = (1284, 2778)
 
 
 @dataclass(frozen=True)
@@ -76,6 +72,8 @@ COPY: Dict[str, Dict[str, CopyBlock]] = {
 
 
 def load_font(path: str, size: int) -> ImageFont.FreeTypeFont:
+    if not Path(path).is_file():
+        raise ValueError(f"Missing SF Pro font: {path}")
     return ImageFont.truetype(path, size)
 
 
@@ -105,7 +103,7 @@ def fit_text(draw: ImageDraw.ImageDraw, text: str, font_path: str, max_size: int
         bbox = draw.textbbox((0, 0), text, font=font)
         if bbox[2] - bbox[0] <= max_width:
             return font
-    return load_font(font_path, min_size)
+    raise ValueError(f"Text does not fit: {text!r}")
 
 
 def add_badge(draw: ImageDraw.ImageDraw, text: str, x: int, y: int, width: int) -> int:
@@ -122,14 +120,15 @@ def add_badge(draw: ImageDraw.ImageDraw, text: str, x: int, y: int, width: int) 
     return y + badge_h
 
 
-def compose(raw_path: Path) -> Path:
+def render(raw_path: Path, size: Tuple[int, int]) -> Image.Image:
     lang, screen_id = raw_path.stem.split("_", 1)
     if lang not in COPY or screen_id not in COPY[lang]:
         raise ValueError(f"Unsupported screenshot name: {raw_path.name}")
 
     copy = COPY[lang][screen_id]
-    screenshot = Image.open(raw_path).convert("RGB")
-    width, height = CANVAS_SIZE
+    with Image.open(raw_path) as source:
+        screenshot = source.convert("RGB")
+    width, height = size
 
     canvas = vertical_gradient((width, height), BACKGROUND_TOP, BACKGROUND_BOTTOM)
     draw = ImageDraw.Draw(canvas)
@@ -181,29 +180,22 @@ def compose(raw_path: Path) -> Path:
     card.paste(resized, (image_x, image_y), screenshot_mask)
 
     canvas.paste(card, (card_x, card_y), card)
-
-    out_dir = OUTPUT_DIR / lang
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"{raw_path.stem}_store.png"
-    canvas.save(out_path, format="PNG")
-    return out_path
+    return canvas
 
 
 def main() -> None:
-    if not RAW_DIR.exists():
-        raise SystemExit(f"Input directory not found: {RAW_DIR}")
-
-    pngs = sorted(RAW_DIR.glob("*.png"))
-    if not pngs:
-        raise SystemExit(f"No PNG screenshots found in: {RAW_DIR}")
-
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    generated = [compose(path) for path in pngs]
-
-    print(f"Generated {len(generated)} composed screenshots:")
-    for path in generated:
-        print(path)
+    size, raw, store = settings()
+    validate(raw, size)
+    with stage(store, size, store=True) as output:
+        for name, store_name in sorted(STORE_FOR_RAW.items()):
+            target = output / store_name
+            target.parent.mkdir(exist_ok=True)
+            with render(raw / name, size) as canvas:
+                canvas.save(target, format="PNG")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Composition error: {error}") from error

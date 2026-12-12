@@ -10,19 +10,10 @@ import Foundation
 extension ChessBoard {
     /// Check if the game has ended and return the result
     func checkGameEnd() -> GameResult? {
-        if isCheckmate(for: currentPlayer) {
-            return .checkmate(winner: currentPlayer.opposite)
-        }
-        if isStalemate(for: currentPlayer) {
-            return .stalemate
-        }
-        if isThreefoldRepetition() {
-            return .drawByRepetition
-        }
-        if isFiftyMoveRule() {
-            return .drawByFiftyMoves
-        }
-        return nil
+        state.gameResult(
+            inCheck: state.isInCheck(color: currentPlayer),
+            hasLegalMoves: !state.getAllLegalMoves(for: currentPlayer).isEmpty
+        )
     }
 
     /// Check if king is in check

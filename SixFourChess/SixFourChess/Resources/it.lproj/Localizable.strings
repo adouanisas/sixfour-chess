@@ -225,10 +225,7 @@
 "moveComment.castling" = "Arrocco eseguito!";
 "moveComment.enPassant" = "En passant!";
 "moveComment.promotion" = "Promozione a %@!";
-"moveComment.winningCapture" = "Cattura vincente!";
-"moveComment.goodCapture" = "Buona cattura!";
-"moveComment.equalTrade" = "Scambio pari";
-"moveComment.badCapture" = "Cattura sfavorevole";
+"moveComment.capture" = "%@ cattura %@ in %@";
 "moveComment.checkmate" = "Scacco matto!";
 "moveComment.stalemate" = "Stallo";
 "moveComment.drawRepetition" = "Patta per ripetizione";

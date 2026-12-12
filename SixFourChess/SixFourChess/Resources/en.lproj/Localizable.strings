@@ -225,10 +225,7 @@
 "moveComment.castling" = "Castling played!";
 "moveComment.enPassant" = "En passant!";
 "moveComment.promotion" = "Promotion to %@!";
-"moveComment.winningCapture" = "Winning capture!";
-"moveComment.goodCapture" = "Good capture!";
-"moveComment.equalTrade" = "Equal trade";
-"moveComment.badCapture" = "Bad capture";
+"moveComment.capture" = "%@ takes %@ on %@";
 "moveComment.checkmate" = "Checkmate!";
 "moveComment.stalemate" = "Stalemate";
 "moveComment.drawRepetition" = "Draw by repetition";

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import SixFour
 
@@ -47,6 +48,29 @@ import Testing
         let message = store.state.uiState.currentMoveComment?.message
         #expect(message == "moveComment.checkCapture".localized)
         #expect(message != "moveComment.checkCapture")
+    }
+
+    @Test func queenCapturingAnUndefendedPawnGetsAFactualComment() throws {
+        let store = try makeStore(moves: ["e4", "d5", "exd5"])
+        try play("d8", "d5", in: store)
+        let board = store.state.gameState.board
+        let replies = board.getAllLegalMoves(for: .white)
+        #expect(!replies.contains { $0.to == pos("d5") })
+        let comment = try #require(store.state.uiState.currentMoveComment)
+        #expect(comment.quality == .neutral)
+        #expect(comment.message.contains(PieceType.queen.localizedName))
+        #expect(comment.message.contains(PieceType.pawn.localizedName.localizedLowercase))
+        #expect(comment.message.contains("d5"))
+    }
+
+    @Test func kingTakingAnUnprotectedQueenGetsANeutralComment() throws {
+        let store = try makeStore()
+        let board = store.state.gameState.board
+        board.state = try ChessBoard(fen: "4k3/8/8/8/8/8/P3q3/4K3 w - - 0 42").state
+        try play("e1", "e2", in: store)
+        let comment = try #require(store.state.uiState.currentMoveComment)
+        #expect(comment.quality == .neutral)
+        #expect(comment.message.contains(PieceType.queen.localizedName.localizedLowercase))
     }
 
     @Test func checkmateIsCommentedAndArchivedOnlyOnce() throws {

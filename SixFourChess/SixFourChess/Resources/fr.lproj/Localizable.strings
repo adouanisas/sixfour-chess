@@ -225,10 +225,7 @@
 "moveComment.castling" = "Roque joué !";
 "moveComment.enPassant" = "En passant !";
 "moveComment.promotion" = "Promotion en %@ !";
-"moveComment.winningCapture" = "Prise gagnante !";
-"moveComment.goodCapture" = "Bonne prise !";
-"moveComment.equalTrade" = "Échange équilibré";
-"moveComment.badCapture" = "Prise défavorable";
+"moveComment.capture" = "%@ prend %@ en %@";
 "moveComment.checkmate" = "Échec et mat !";
 "moveComment.stalemate" = "Pat";
 "moveComment.drawRepetition" = "Nulle par répétition";

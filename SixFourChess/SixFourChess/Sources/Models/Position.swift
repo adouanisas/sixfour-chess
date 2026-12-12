@@ -2,7 +2,6 @@ import Foundation
 
 /// Represents a position on the board, using 0-7 for row and column.
 /// `nonisolated`: pure value type (two `Int`s) used from every actor.
-/// Synthesized conformances (`Equatable`, `Hashable`, `Codable`) are also nonisolated.
 nonisolated struct Position: Codable, Equatable, Hashable, Sendable {
     let row: Int
     let col: Int
@@ -12,12 +11,24 @@ nonisolated struct Position: Codable, Equatable, Hashable, Sendable {
         self.col = col
     }
 
+    nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        row = try container.decode(Int.self, forKey: .row)
+        col = try container.decode(Int.self, forKey: .col)
+        // Move generation uses off-board offsets, but stored positions must be real squares.
+        guard isValid else {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: decoder.codingPath, debugDescription: "Expected board coordinates in 0...7"
+            ))
+        }
+    }
+
     nonisolated init?(notation: String) {
         guard notation.count == 2,
               let colChar = notation.first,
               let rowChar = notation.last,
               let col = "abcdefgh".firstIndex(of: colChar),
-              let row = Int(String(rowChar)) else {
+              let row = Int(String(rowChar)), (1...8).contains(row) else {
             return nil
         }
         self.col = "abcdefgh".distance(from: "abcdefgh".startIndex, to: col)

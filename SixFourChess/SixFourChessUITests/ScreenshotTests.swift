@@ -2,14 +2,14 @@
 //  ScreenshotTests.swift
 //  SixFourChessAppUITests
 //
-//  Generates App Store screenshots for 3 languages (EN, FR, IT) in light mode.
-//  Run on iPhone 16 Pro Max simulator (6.9") for App Store screenshots.
+//  Generates App Store screenshots for 3 languages (EN, FR, IT).
+//  Use the iPhone 14 Plus simulator for the 6.5-inch App Store format.
 //
 //  Usage:
 //    xcodebuild test \
 //      -project SixFourChess.xcodeproj \
 //      -scheme SixFourChessUITests \
-//      -destination "platform=iOS Simulator,name=iPhone 16 Pro Max,OS=18.5" \
+//      -destination "platform=iOS Simulator,name=iPhone 14 Plus,OS=18.5" \
 //      -only-testing:SixFourChessAppUITests/ScreenshotTests \
 //      -resultBundlePath ./screenshots.xcresult
 //
@@ -18,10 +18,10 @@ import XCTest
 
 final class ScreenshotTests: XCTestCase {
 
-    private let languages: [(code: String, locale: String)] = [
-        ("en", "en_US"),
-        ("fr", "fr_FR"),
-        ("it", "it_IT")
+    private let languages: [(code: String, locale: String, castle: String, firstReason: String)] = [
+        ("en", "en_US", "Short castle (O-O)", "Puts the king to safety"),
+        ("fr", "fr_FR", "Petit roque (O-O)", "Met le roi en sécurité"),
+        ("it", "it_IT", "Arrocco corto (O-O)", "Mette il re al sicuro")
     ]
 
     override func setUpWithError() throws {
@@ -82,11 +82,12 @@ final class ScreenshotTests: XCTestCase {
         for lang in languages {
             let app = launchApp(language: lang.code, locale: lang.locale, scenario: "hint")
 
-            let board = app.otherElements["chessBoardView"]
-            XCTAssertTrue(board.waitForExistence(timeout: 10), "Chess board should appear for \(lang.code)")
-
-            let hintSheet = app.otherElements["hintSheetView"]
-            XCTAssertTrue(hintSheet.waitForExistence(timeout: 10), "Hint sheet should appear for \(lang.code)")
+            let suggestion = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", lang.castle)).firstMatch
+            XCTAssertTrue(suggestion.waitForExistence(timeout: 10), "Missing castling suggestion for \(lang.code)")
+            let firstReason = app.staticTexts.matching(NSPredicate(format: "label == %@", lang.firstReason)).firstMatch
+            XCTAssertTrue(firstReason.waitForExistence(timeout: 5), "Missing localized hint for \(lang.code)")
+            XCTAssertTrue(suggestion.isHittable, "Suggested move is offscreen for \(lang.code)")
+            XCTAssertTrue(firstReason.isHittable, "First hint is offscreen for \(lang.code)")
 
             takeScreenshot(app, name: "\(lang.code)_02_HintSystem")
             app.terminate()

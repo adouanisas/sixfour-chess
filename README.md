@@ -4,6 +4,8 @@
 
 > "64 squares, centuries of chess heritage."
 
+SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and the iOS 27 SDK. See the [contribution guide](./CONTRIBUTING.md) for simulator setup and tests.
+
 ## Key features
 
 - Player vs AI gameplay with multiple difficulty levels.

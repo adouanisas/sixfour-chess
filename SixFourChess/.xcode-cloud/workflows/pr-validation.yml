@@ -7,43 +7,35 @@ trigger:
     - develop
 
 environment:
-  xcode: 16.0
+  xcode: "27"
 
 platforms:
   - iOS
-  - macOS
 
 destinations:
   - platform: iOS Simulator
-    device: iPhone 16
-    os: latest
-  - platform: iOS Simulator
-    device: iPad Pro 13-inch (M4)
-    os: latest
-  - platform: macOS
+    device: iPhone 17 Pro
     os: latest
 
 actions:
   build:
-    scheme: FreeChessApp
-    configuration: Debug
+    scheme: SixFourChess Dev
+    configuration: Debug Dev
     clean: false
 
   analyze:
     enabled: true
-    scheme: FreeChessApp
+    scheme: SixFourChess Dev
 
   test:
-    enabled: false
-    # Tests désactivés car pas de target de test actuellement
-    # Activer quand FreeChessAppTests sera implémenté
-    # scheme: FreeChessAppTests
-    # code_coverage: true
+    enabled: true
+    scheme: SixFourChessTests
+    configuration: Debug Prod
+    code_coverage: true
 
 checks:
   warnings_as_errors: false
   static_analysis: true
-  code_coverage_threshold: 0  # Désactivé pour l'instant
 
 post_actions:
   notifications:

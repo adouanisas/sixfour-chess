@@ -1,5 +1,5 @@
-name: Release Build (All Platforms)
-description: Build and archive FreeChess for App Store submission (iOS & macOS)
+name: iOS Release Build
+description: Build and archive SixFour for iOS
 
 trigger:
   tags:
@@ -8,40 +8,37 @@ trigger:
     - release/*
 
 environment:
-  xcode: 16.0
+  xcode: "27"
 
 platforms:
   - iOS
-  - macOS
 
 destinations:
+  - platform: iOS Simulator
+    device: iPhone 17 Pro
+    os: latest
   - platform: iOS
     device: Any iOS Device
-  - platform: macOS
-    os: latest
 
 actions:
   build:
-    scheme: FreeChessApp
-    configuration: Release
+    scheme: SixFourChess Prod
+    configuration: Release Prod
     clean: true
 
   archive:
-    scheme: FreeChessApp
-    configuration: Release
+    scheme: SixFourChess Prod
+    configuration: Release Prod
     export_options:
       - ios:
           export_method: app-store
           upload_symbols: true
           include_bitcode: false
-      - macos:
-          export_method: mac-catalyst
-          upload_symbols: true
 
   test:
     enabled: true
-    scheme: FreeChessApp
-    configuration: Debug
+    scheme: SixFourChessTests
+    configuration: Debug Prod
     code_coverage: true
 
 post_actions:
@@ -60,7 +57,3 @@ post_actions:
       webhook_url: ${SLACK_WEBHOOK_URL}
       on_success: true
       on_failure: true
-
-environment_variables:
-  MARKETING_VERSION: 1.0.0
-  CURRENT_PROJECT_VERSION: 1

@@ -4,8 +4,8 @@ Thank you for your interest in this project.
 
 ## Prerequisites
 
-- Xcode (iOS target)
-- Swift 6 (or compatible with your SDK targets)
+- Xcode 27 or later with Swift 6 and the iOS and Simulator SDKs at version 27 or later. The iOS 27 toolbar uses SDK symbols guarded by availability checks.
+- An iPhone simulator with iOS 27 for the full CI checks. The app supports iOS 17 and later. The unit test host requires iOS 26 or later.
 - SwiftLint (optional)
 
 ## Getting started
@@ -15,7 +15,7 @@ git clone https://github.com/adouaniahm/sixfour-chess.git
 cd sixfour-chess
 ```
 
-Then open `SixFourChess/SixFourChess.xcodeproj` in Xcode.
+Open `SixFourChess/SixFourChess.xcodeproj` and select the `SixFourChess Dev` scheme to run the app.
 
 ### Signing for a physical device or archive
 
@@ -30,8 +30,25 @@ Copy `SixFourChess/Configurations/Signing.local.xcconfig.example` to `Signing.lo
 
 ## Build / tests
 
-- Main scheme: `SixFourChess Dev`
-- Run the iOS build and the tests related to your change.
+From the repository root, use `xcrun simctl list devices available` to choose an iPhone simulator. Set `UDID` to its identifier. These commands exercise the unit suite, new game confirmation and Settings navigation without a signing team.
+
+```bash
+project=SixFourChess/SixFourChess.xcodeproj
+destination="platform=iOS Simulator,id=$UDID"
+xcodebuild test -project "$project" -scheme SixFourChessTests \
+  -destination "$destination" -parallel-testing-enabled NO \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+xcodebuild test -project "$project" -scheme SixFourChessUITests \
+  -destination "$destination" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
+  -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testNewGameConfirmation \
+  -only-testing:SixFourChessAppUITests/ScreenshotTests/testSettings
+```
+
+Omit both `-only-testing` arguments for the full UI suite. Unit tests and UI scenarios use in-memory storage for game data and preferences. Launch tests pass `--isolated-storage` to retain normal startup behavior. Use a dedicated simulator for repeatable results. See the [screenshot guide](documentation/product/SCREENSHOTS.md) for the separate iOS 18.5 capture workflow.
+
+GitHub Actions uses `SixFourChess/scripts/select-ci-environment.sh` to check Xcode, both SDKs and the installed runtimes. It requires `jq`. For Xcode Cloud, select Xcode 27 or later in the workflow. [Apple's build hooks](https://developer.apple.com/documentation/xcode/writing-custom-build-scripts) live in `SixFourChess/ci_scripts/`. The files under `SixFourChess/.xcode-cloud/workflows/` are reference templates. The current app target has Mac Catalyst disabled.
+
+If Xcode reports that `lldb-rpc-server` exited, check the app's crash report and whether the simulator runtime is still available. Once the runtime is available, relaunch the same simulator and run the Dev scheme normally to check recovery. Preserve the simulator and its saved games while investigating.
 
 ## Commits
 

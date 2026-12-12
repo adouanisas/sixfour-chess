@@ -109,8 +109,6 @@ final class GamePersistenceController: GamePersistenceProtocol {
     func archivePlayedGame(_ gameState: GameState) {
         guard !gameState.board.moveHistory.isEmpty else { return }
 
-        let context = container.mainContext
-
         do {
             let record = PlayedGameRecord(
                 id: UUID().uuidString,
@@ -122,20 +120,24 @@ final class GamePersistenceController: GamePersistenceProtocol {
                 mode: gameState.mode,
                 difficulty: gameState.difficulty
             )
-            let data = try JSONEncoder().encode(record)
-            let entity = PlayedGameEntity(
-                id: record.id,
-                data: data,
-                startedAt: record.startedAt,
-                finishedAt: record.finishedAt,
-                moveCount: record.moveCount,
-                resultText: record.resultText
-            )
-            context.insert(entity)
-            try context.save()
+            try insertPlayedGame(record)
         } catch {
             Logger.warning("Failed to archive played game: \(error.localizedDescription)", subsystem: .persistence)
         }
+    }
+
+    func insertPlayedGame(_ record: PlayedGameRecord) throws {
+        let context = container.mainContext
+        let entity = PlayedGameEntity(
+            id: record.id,
+            data: try JSONEncoder().encode(record),
+            startedAt: record.startedAt,
+            finishedAt: record.finishedAt,
+            moveCount: record.moveCount,
+            resultText: record.resultText
+        )
+        context.insert(entity)
+        try context.save()
     }
 
     func loadPlayedGames() -> [PlayedGameRecord] {

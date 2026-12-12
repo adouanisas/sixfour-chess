@@ -49,7 +49,9 @@ struct GameControlBar: View {
             icon: "lightbulb.fill",
             label: "control.hint".localized(with: gameState.hintsRemaining),
             color: .orange,
-            disabled: gameState.isThinking || gameState.isCalculatingHint || gameState.gameResult != nil || gameState.hintsRemaining == 0,
+            disabled: gameState.isThinking || gameState.isCalculatingHint || gameState.isCurrentPlayerAI
+                || gameState.gameResult != nil || gameState.hintsRemaining == 0
+                || appStore.state.uiState.cloudError != nil || appStore.state.uiState.animatingMove != nil,
             accessibilityHint: "a11y.hint.getHelp".localized(with: gameState.hintsRemaining),
             identifier: "hintButton"
         ) {

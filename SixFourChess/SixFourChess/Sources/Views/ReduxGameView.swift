@@ -449,6 +449,12 @@ struct ReduxGameView: View {
                 appStore.dispatch(failure.recoveryActions(offline: true))
             }
             .buttonStyle(.bordered)
+
+            if failure.operation == .hint {
+                Button("action.cancel".localized, role: .cancel) {
+                    appStore.dispatch(AppAction.ui(.setCloudError(nil)))
+                }
+            }
         }
         .multilineTextAlignment(.center)
         .padding(16)

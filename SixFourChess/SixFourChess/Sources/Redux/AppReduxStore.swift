@@ -78,11 +78,20 @@ final class AppReduxStore: ReduxStore<AppState> {
             persistence.archivePlayedGame(finishedGame)
         }
 
-        if let hintMove = scenario.hintMove {
+        // Use the restored position so the suggested move and its explanation agree.
+        let board = state.gameState.board
+        if scenario == .hint,
+           let hintMove = board.getAllLegalMoves(for: board.currentPlayer).first(where: {
+               $0.isCastling && $0.to == Position(row: 7, col: 6)
+           }) {
+            let hintText = [
+                "help.suggestedMove".localized + "move.shortCastle".localized,
+                "",
+                "help.whyGood".localized,
+                "help.castles".localized,
+                "help.activatesRook".localized
+            ].joined(separator: "\n")
             dispatch(AppAction.game(.setHint(move: hintMove)))
-        }
-
-        if let hintText = scenario.hintText {
             dispatch(AppAction.ui(.setHintAlert(hint: hintText)))
         }
     }
@@ -135,26 +144,6 @@ private enum ScreenshotScenario: String {
         case .board, .hint, .settings:
             return []
         }
-    }
-
-    var hintMove: Move? {
-        guard self == .hint else { return nil }
-        let board = makeBoard(from: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6"])
-        return board
-            .getAllLegalMoves(for: board.currentPlayer)
-            .first { $0.from == Position(row: 7, col: 4) && $0.to == Position(row: 7, col: 6) } // O-O
-            ?? board.getAllLegalMoves(for: board.currentPlayer).first
-    }
-
-    var hintText: String? {
-        guard self == .hint else { return nil }
-        return [
-            "King Safety",
-            "Castle to bring your king to safety and connect your rook.",
-            "",
-            "Suggested Move",
-            "O-O secures your king and improves coordination."
-        ].joined(separator: "\n")
     }
 
     private func makeOngoingGameSnapshot() -> GameStateSnapshot {

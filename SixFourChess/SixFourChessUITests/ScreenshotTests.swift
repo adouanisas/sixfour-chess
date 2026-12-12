@@ -49,10 +49,10 @@ final class ScreenshotTests: XCTestCase {
         add(attachment)
     }
 
-    /// Find the settings button in the navigation bar.
+    /// On iPhone Duo, the pinned button is hosted in a separate toolbar.
     @MainActor
     private func tapSettingsButton(_ app: XCUIApplication) {
-        let settingsButton = app.navigationBars.buttons["settingsButton"]
+        let settingsButton = app.buttons["settingsButton"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5), "Settings button should exist")
         settingsButton.tap()
     }

@@ -84,16 +84,7 @@ struct ReduxGameView: View {
                     hintText: uiState.currentHint,
                     suggestedMove: gameState.suggestedMove,
                     hintsRemaining: gameState.hintsRemaining,
-                    onPlayMove: {
-                        if let suggestedMove = gameState.suggestedMove {
-                            Task {
-                                await handleSquareTapped(suggestedMove.from)
-                                try? await Task.sleep(nanoseconds: 50_000_000)
-                                await handleSquareTapped(suggestedMove.to)
-                            }
-                        }
-                        appStore.dispatch(AppAction.ui(.setHintAlert(hint: "")))
-                    }
+                    onPlayMove: playSuggestedMove
                 )
             case .history:
                 CurrentGameHistoryView(moveHistory: gameState.board.moveHistory)
@@ -357,13 +348,7 @@ struct ReduxGameView: View {
 
         if let selectedPos = gameState.selectedPosition {
             if let move = GameSelectors.move(to: position, state: gameState) {
-                if move.promotionType != nil {
-                    let promotionMoves = generatePromotionMoves(for: move)
-                    appStore.dispatch(AppAction.ui(.setPromotionAlert(moves: promotionMoves)))
-                } else {
-                    appStore.dispatch(AppAction.game(.deselectSquare))
-                    appStore.dispatch(AppAction.ui(.animateMove(move: move)))
-                }
+                playHumanMove(move)
             } else if position == selectedPos {
                 appStore.dispatch(AppAction.game(.deselectSquare))
                 AccessibilityService.shared.enqueue("a11y.announce.deselected".localized)
@@ -376,6 +361,31 @@ struct ReduxGameView: View {
         } else if let piece = gameState.board.piece(at: position),
                   piece.color == gameState.board.currentPlayer {
             appStore.dispatch(AppAction.game(.selectSquare(position: position)))
+        }
+    }
+
+    private func playSuggestedMove() {
+        let state = appStore.state
+        let game = state.gameState
+        appStore.dispatch(AppAction.ui(.setHintAlert(hint: "")))
+
+        // Resolve the move on the current board independently of the selected square.
+        guard state.uiState.showHintAlert, state.uiState.animatingMove == nil,
+              state.uiState.activeAlert == nil, state.uiState.cloudError == nil,
+              game.isActive, game.gameResult == nil, game.canCurrentPlayerMove, !game.isThinking,
+              let hint = game.suggestedMove,
+              let move = game.board.getAllLegalMoves(for: game.board.currentPlayer).first(where: {
+                  $0.from == hint.from && $0.to == hint.to && $0.promotionType == hint.promotionType
+              }) else { return }
+        playHumanMove(move)
+    }
+
+    private func playHumanMove(_ move: Move) {
+        if move.promotionType != nil {
+            appStore.dispatch(AppAction.ui(.setPromotionAlert(moves: generatePromotionMoves(for: move))))
+        } else {
+            appStore.dispatch(AppAction.game(.deselectSquare))
+            appStore.dispatch(AppAction.ui(.animateMove(move: move)))
         }
     }
 

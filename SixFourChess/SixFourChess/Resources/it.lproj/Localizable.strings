@@ -550,6 +550,8 @@
 "replay.move" = "Mossa %d";
 "replay.close" = "Chiudi";
 "replay.entry" = "%@, %@, %@, %@";
+"replay.path" = "%@ da %@ a %@";
+"replay.missingNotation" = "Alcune mosse non hanno una notazione. La riproduzione si ferma all’ultima mossa annotata.";
 "replay.check" = "Scacco";
 "replay.checkCapture" = "Cattura con scacco";
 "replay.promotion" = "Promozione";

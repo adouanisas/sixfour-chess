@@ -550,6 +550,8 @@
 "replay.move" = "Move %d";
 "replay.close" = "Close";
 "replay.entry" = "%@, %@, %@, %@";
+"replay.path" = "%@ from %@ to %@";
+"replay.missingNotation" = "Some moves have no recorded notation. Replay ends at the last documented move.";
 "replay.check" = "Check";
 "replay.checkCapture" = "Capture with check";
 "replay.promotion" = "Promotion";

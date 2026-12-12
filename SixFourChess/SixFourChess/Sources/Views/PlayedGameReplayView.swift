@@ -41,11 +41,12 @@ struct PlayedGameReplayView: View {
                 }
                 .onChange(of: currentPly) {
                     // Scroll only as far as necessary when the explanation grows.
-                    reader.scrollTo("status")
+                    scrollToMove(reader)
                 }
                 .sheet(isPresented: $showingMoments, onDismiss: {
                     guard jumpedToMoment else { return }
                     jumpedToMoment = false
+                    scrollToMove(reader)
                     // The explanation is already on screen. Focus is its only announcement.
                     if voiceOverEnabled {
                         explanationFocused = true
@@ -97,6 +98,15 @@ struct PlayedGameReplayView: View {
         try ReplayTimeline.build(notation: notation, details: details, result: result)
     }
 
+    private func scrollToMove(_ reader: ScrollViewProxy) {
+        if typeSize.isAccessibilitySize, timeline?.frames[currentPly].moment != nil {
+            // On a small screen the sentence can be taller than the viewport.
+            reader.scrollTo("explanation", anchor: .top)
+        } else {
+            reader.scrollTo("status")
+        }
+    }
+
     private var summaryCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(game.resultText)
@@ -111,7 +121,9 @@ struct PlayedGameReplayView: View {
             .themedForeground(colorScheme, secondary: true)
 
             if let stoppedAt = timeline?.stoppedAt ?? (loadFailed ? 1 : nil) {
-                Text("replay.stopped".localized(with: stoppedAt))
+                Text(stoppedAt > game.moveHistory.count && !loadFailed
+                     ? "replay.missingNotation".localized
+                     : "replay.stopped".localized(with: stoppedAt))
                     .font(.subheadline)
                     .accessibilityIdentifier("replay_stopped")
             } else if timeline?.resultMismatch == true {
@@ -187,6 +199,7 @@ struct PlayedGameReplayView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("replay_explanation")
                     .accessibilityFocused($explanationFocused)
+                    .id("explanation")
             }
         }
         .padding()

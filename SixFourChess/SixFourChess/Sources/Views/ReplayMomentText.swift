@@ -39,7 +39,9 @@ struct ReplayMomentText {
     }
 
     var accessibilityLabel: String {
-        text("replay.entry", text("replay.move", moment.ply), sideName, moment.san, title)
+        let piece = text("piece.\(move.piece.type.rawValue)")
+        let path = text("replay.path", piece, move.from.notation, move.to.notation)
+        return text("replay.entry", text("replay.move", moment.ply), sideName, path, title)
     }
 
     var explanation: String {

@@ -121,6 +121,51 @@ import Testing
         #expect(timeline.moments.isEmpty)
     }
 
+    @Test func emptyGameAndMissingNotationStayWithinTheRecordedList() throws {
+        let empty = try ReplayTimeline.build(notation: [], details: [], result: nil)
+        #expect(empty.frames.count == 1)
+        #expect(empty.moments.isEmpty)
+        #expect(empty.stoppedAt == nil)
+        #expect(!empty.resultMismatch)
+
+        let game = try ChessBoard.fromMoveHistory(["e4", "e5"])
+        let truncated = try ReplayTimeline.build(notation: ["e4"], details: game.moveHistoryDetailed, result: nil)
+        #expect(truncated.frames.map(\.san) == ["", "e4"])
+        #expect(truncated.stoppedAt == 2)
+        #expect(truncated.recordedCount == 1)
+    }
+
+    @Test func invalidCoordinatesAndContradictoryFlagsCannotOverrideLegalNotation() throws {
+        let pawn = Piece(type: .pawn, color: .white)
+        let moves = [
+            Move(from: Position(row: -1, col: 8), to: pos("e4"), piece: pawn),
+            Move(from: pos("e2"), to: pos("e4"), piece: pawn, isEnPassant: true),
+            Move(from: pos("e2"), to: pos("e4"), piece: pawn, isCastling: true),
+            Move(from: pos("e2"), to: pos("e4"), piece: pawn, promotionType: .queen)
+        ]
+        for detail in moves {
+            let timeline = try ReplayTimeline.build(notation: ["e4"], details: [detail], result: nil)
+            #expect(timeline.stoppedAt == 1)
+            #expect(timeline.frames.count == 1)
+        }
+    }
+
+    @Test func falseCheckOrMateSuffixStopsBeforeTheOffendingMove() throws {
+        for last in ["e5+", "e5#", "e5++"] {
+            let timeline = try ReplayTimeline.build(notation: ["e4", last], details: [], result: nil)
+            #expect(timeline.stoppedAt == 2)
+            #expect(timeline.frames.map(\.san) == ["", "e4"])
+        }
+    }
+
+    @Test func reconstructionHonoursCancellation() async throws {
+        let task = Task { @MainActor in
+            try ReplayTimeline.build(notation: ["e4"], details: [], result: nil)
+        }
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+    }
+
     @Test func ambiguousMoveNeedsTheRightOrigin() throws {
         let initial = try ChessBoard(fen: "4k3/8/8/8/8/8/8/1N2KN2 w - - 0 1").state
         for move in ["Nd2", "Nad2"] {

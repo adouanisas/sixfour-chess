@@ -23,7 +23,7 @@ import Testing
         )
 
         let french = try text(check, "fr")
-        #expect(french.accessibilityLabel == "Coup 11, Blancs, Bxf7+, Échec avec prise")
+        #expect(french.accessibilityLabel == "Coup 11, Blancs, Fou de c4 à f7, Échec avec prise")
         #expect(french.explanation ==
             "Le fou blanc prend le pion en f7 et donne échec. Les Noirs doivent parer l’échec.")
         let final = try text(mate, "fr")
@@ -34,10 +34,10 @@ import Testing
 
         let english = try text(check, "en")
         let italian = try text(check, "it")
-        #expect(english.accessibilityLabel == "Move 11, White, Bxf7+, Capture with check")
+        #expect(english.accessibilityLabel == "Move 11, White, Bishop from c4 to f7, Capture with check")
         #expect(english.explanation ==
             "The white bishop captures the pawn on f7 and gives check. Black must get out of check.")
-        #expect(italian.accessibilityLabel == "Mossa 11, Bianco, Bxf7+, Cattura con scacco")
+        #expect(italian.accessibilityLabel == "Mossa 11, Bianco, Alfiere da c4 a f7, Cattura con scacco")
         #expect(italian.explanation ==
             "L’alfiere bianco cattura il pedone in f7 e dà scacco. Il Nero deve parare lo scacco.")
     }

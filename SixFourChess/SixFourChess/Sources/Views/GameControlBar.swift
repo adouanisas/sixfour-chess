@@ -49,7 +49,10 @@ struct GameControlBar: View {
             icon: "lightbulb.fill",
             label: "control.hint".localized(with: gameState.hintsRemaining),
             color: .orange,
-            disabled: gameState.isThinking || gameState.isCalculatingHint || gameState.gameResult != nil || gameState.hintsRemaining == 0,
+            disabled: gameState.isThinking || gameState.isCalculatingHint || gameState.isCurrentPlayerAI
+                || gameState.gameResult != nil || gameState.hintsRemaining == 0
+                || appStore.state.uiState.cloudError != nil || appStore.state.uiState.animatingMove != nil
+                || appStore.state.uiState.showPromotionAlert,
             accessibilityHint: "a11y.hint.getHelp".localized(with: gameState.hintsRemaining),
             identifier: "hintButton"
         ) {
@@ -60,15 +63,12 @@ struct GameControlBar: View {
             icon: "arrow.clockwise",
             label: "control.new".localized,
             color: AppTheme.accentColor(for: colorScheme),
-            disabled: gameState.isThinking,
+            disabled: appStore.state.newGameAction == nil,
             accessibilityHint: "a11y.hint.newGame".localized,
             identifier: "newGameButton"
         ) {
-            if gameState.gameResult != nil || gameState.board.moveHistory.isEmpty {
-                appStore.dispatch(AppAction.game(.resetGame))
-            } else {
-                appStore.dispatch(AppAction.ui(.showAlert(.newGameConfirmation)))
-            }
+            guard let action = appStore.state.newGameAction else { return }
+            appStore.dispatch(action)
         }
 
         historyButton(gameState: gameState)

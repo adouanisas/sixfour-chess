@@ -6,18 +6,19 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
 jobs:
   unit-tests:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Xcode version
-        run: xcodebuild -version
+      - name: Select Xcode and an iPhone simulator for iOS 27 or later
+        run: bash SixFourChess/scripts/select-ci-environment.sh >> "$GITHUB_ENV"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -27,13 +28,22 @@ jobs:
 
       - name: Run unit tests via fastlane
         env:
-          DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+          # Keep the same iPhone booted for XCUITest instead of testing on a clone.
+          SCAN_PARALLEL_TESTING: "false"
         run: |
-          set -euo pipefail
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          bundle exec fastlane ios ci_unit_tests \
+            scheme:SixFourChessTests "destination:platform=iOS Simulator,id=$SIMULATOR_UDID"
 
-          # Ensure required iOS simulator runtimes are available on fresh runners.
-          xcodebuild -runFirstLaunch
-          xcodebuild -downloadPlatform iOS || true
-
-          bundle install
-          bundle exec fastlane ios ci_unit_tests
+      - name: Test new game confirmation, hint playback and settings
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          xcodebuild test \
+            -project SixFourChess/SixFourChess.xcodeproj \
+            -scheme SixFourChessUITests \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testNewGameConfirmation \
+            -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testPlaySuggestedCastleWithAndWithoutSelectingKing \
+            -only-testing:SixFourChessAppUITests/ScreenshotTests/testSettings \
+            CODE_SIGN_IDENTITY=-

@@ -91,153 +91,81 @@ final class AIMutationManager {
 
 @MainActor
 final class AIReduxMiddleware: ReduxMiddleware {
+    typealias CloudSearch = @MainActor @Sendable (StockfishCloudAI, ChessBoard) async -> CloudAIResult
+
     private let aiManager = AIMutationManager()
     private let dispatchContext: DispatchContext
+    private let cloudSearch: CloudSearch
+    private(set) var searchTask: Task<Void, Never>?
 
-    nonisolated init(dispatchContext: DispatchContext) {
+    nonisolated init(
+        dispatchContext: DispatchContext,
+        cloudSearch: @escaping CloudSearch = { cloud, board in
+            await cloud.findBestMoveResult(for: board)
+        }
+    ) {
         self.dispatchContext = dispatchContext
+        self.cloudSearch = cloudSearch
     }
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
-        guard let appAction = action as? AppAction,
-              case .game(let gameAction) = appAction else {
-            return emptyFlow()
-        }
-
+        guard let appAction = action as? AppAction else { return emptyFlow() }
         let gameState = state.gameState
 
-        // Lazy init de l'infrastructure RAG au premier besoin
-        // (ne bloque pas — s'exécute en background)
+        // The player has committed a move before its animation or promotion picker finishes.
+        switch appAction {
+        case .ui(.animateMove), .ui(.setPromotionAlert), .game(.promotePawn):
+            if gameState.isCalculatingHint {
+                cancelSearch()
+                dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+            }
+        default:
+            break
+        }
+        guard case .game(let gameAction) = appAction else { return emptyFlow() }
+
+        // A pending operation and its engines belong to the previous position or configuration.
+        switch gameAction {
+        case .newGame, .resetGame, .restoreSnapshot, .changeDifficulty, .continueOffline, .changeGameMode:
+            guard !gameState.isThinking else { return emptyFlow() }
+            cancelSearch()
+            // Keep the shared model and book. Recreate players lazily with the new color and level.
+            aiManager.whiteAI = nil
+            aiManager.blackAI = nil
+            aiManager.whiteRAGAI = nil
+            aiManager.blackRAGAI = nil
+            aiManager.whiteCloudAI = nil
+            aiManager.blackCloudAI = nil
+        case .endGame, .makeMove:
+            cancelSearch()
+        default:
+            break
+        }
+
         initializeRAGInfrastructureIfNeeded()
 
-        // Initialize legacy AI if needed (toujours créée comme fallback)
-        if aiManager.whiteAI == nil && gameState.whiteAIEnabled {
-            aiManager.whiteAI = ChessAI(depth: gameState.difficulty.depth, color: .white)
-        }
-        if aiManager.blackAI == nil && gameState.blackAIEnabled {
-            aiManager.blackAI = ChessAI(depth: gameState.difficulty.depth, color: .black)
-        }
-
         switch gameAction {
-        case .newGame(let mode, let difficulty):
-            // Recréer les instances IA (legacy + RAG + cloud) avec la nouvelle difficulté
-            if mode == .playerVsAI {
-                // Legacy AI : noir uniquement (l'humain joue les blancs)
-                aiManager.whiteAI = nil
-                aiManager.blackAI = ChessAI(depth: difficulty.depth, color: .black)
-
-                // Cloud AI : uniquement pour .master
-                aiManager.whiteCloudAI = nil
-                if difficulty == .master {
-                    aiManager.blackCloudAI = StockfishCloudAI(color: .black)
-                    Logger.info("New game vs Stockfish Cloud AI - Master difficulty", subsystem: .game)
-                } else {
-                    aiManager.blackCloudAI = nil
-                }
-
-                // RAG AI : créer si infrastructure disponible (sert aussi de fallback pour .master)
-                aiManager.whiteRAGAI = nil
-                if let infra = aiManager.ragInfrastructure {
-                    aiManager.blackRAGAI = RAGChessAI(
-                        difficulty: difficulty,
-                        color: .black,
-                        encoder: infra.encoder,
-                        openingBook: infra.openingBook,
-                        nnueEvaluator: infra.nnueEvaluator,
-                        vectorStore: infra.vectorStore
-                    )
-                    if difficulty != .master {
-                        Logger.info("New game vs RAG AI - difficulty: \(difficulty)", subsystem: .game)
-                    }
-                } else {
-                    aiManager.blackRAGAI = nil
-                    if difficulty != .master {
-                        Logger.info("New game vs legacy AI - difficulty: \(difficulty) (RAG not ready)", subsystem: .game)
-                    }
-                }
-            } else {
-                aiManager.whiteAI = nil
-                aiManager.blackAI = nil
-                aiManager.whiteRAGAI = nil
-                aiManager.blackRAGAI = nil
-                aiManager.whiteCloudAI = nil
-                aiManager.blackCloudAI = nil
-                Logger.info("New game - mode: \(mode)", subsystem: .game)
-            }
-            return emptyFlow()
-
         case .triggerAIMove:
+            guard gameState.isActive, gameState.isCurrentPlayerAI, !gameState.isThinking,
+                  searchTask == nil, state.uiState.animatingMove == nil,
+                  !state.uiState.showAIPromotionAlert, state.uiState.cloudError == nil else { return emptyFlow() }
             Logger.debug("AI move triggered for \(gameState.board.currentPlayer)", subsystem: .game)
             calculateAIMove(gameState: gameState)
             return emptyFlow()
 
-        case .retryCloudAI:
-            Logger.info("Retrying Stockfish Cloud AI", subsystem: .game)
-            dispatchContext.dispatch(AppAction.ui(.setCloudError(show: false, isNetwork: false)))
-            calculateAIMove(gameState: gameState)
-            return emptyFlow()
-
         case .requestHint:
+            guard gameState.isActive, !gameState.isCurrentPlayerAI, !gameState.isThinking,
+                  !gameState.isCalculatingHint, state.uiState.animatingMove == nil,
+                  !state.uiState.showPromotionAlert, state.uiState.cloudError == nil else { return emptyFlow() }
             Logger.info("Hint requested", subsystem: .game)
             guard gameState.hintsRemaining > 0 else {
-                dispatchContext.dispatch(AppAction.ui(.setErrorAlert(
+                dispatchContext.dispatchNow(AppAction.ui(.setErrorAlert(
                     title: "help.limit.title".localized,
                     message: "help.limit.message".localized
                 )))
                 return emptyFlow()
             }
             calculateHint(gameState: gameState)
-            return emptyFlow()
-
-        case .changeDifficulty(let difficulty):
-            Logger.info("Difficulty changed to \(difficulty)", subsystem: .game)
-            // Masquer l'overlay cloud si on change de difficulté
-            dispatchContext.dispatch(AppAction.ui(.setCloudError(show: false, isNetwork: false)))
-
-            // Recréer les instances legacy
-            if gameState.whiteAIEnabled {
-                aiManager.whiteAI = ChessAI(depth: difficulty.depth, color: .white)
-            }
-            if gameState.blackAIEnabled {
-                aiManager.blackAI = ChessAI(depth: difficulty.depth, color: .black)
-            }
-
-            // Cloud AI : uniquement pour .master
-            if difficulty == .master {
-                if gameState.whiteAIEnabled {
-                    aiManager.whiteCloudAI = StockfishCloudAI(color: .white)
-                }
-                if gameState.blackAIEnabled {
-                    aiManager.blackCloudAI = StockfishCloudAI(color: .black)
-                }
-            } else {
-                aiManager.whiteCloudAI = nil
-                aiManager.blackCloudAI = nil
-            }
-
-            // Recréer les instances RAG si infrastructure disponible
-            if let infra = aiManager.ragInfrastructure {
-                if gameState.whiteAIEnabled {
-                    aiManager.whiteRAGAI = RAGChessAI(
-                        difficulty: difficulty,
-                        color: .white,
-                        encoder: infra.encoder,
-                        openingBook: infra.openingBook,
-                        nnueEvaluator: infra.nnueEvaluator,
-                        vectorStore: infra.vectorStore
-                    )
-                }
-                if gameState.blackAIEnabled {
-                    aiManager.blackRAGAI = RAGChessAI(
-                        difficulty: difficulty,
-                        color: .black,
-                        encoder: infra.encoder,
-                        openingBook: infra.openingBook,
-                        nnueEvaluator: infra.nnueEvaluator,
-                        vectorStore: infra.vectorStore
-                    )
-                }
-            }
             return emptyFlow()
 
         default:
@@ -319,6 +247,39 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
     // MARK: - AI Calculation
 
+    private func cancelSearch() {
+        searchTask?.cancel()
+        searchTask = nil
+    }
+
+    private func cloudMove(
+        using cloud: StockfishCloudAI,
+        board: ChessBoard,
+        operation: CloudAIFailure.Operation
+    ) async -> Move? {
+        let result = await cloudSearch(cloud, board)
+        guard !Task.isCancelled else { return nil }
+        let isNetwork: Bool
+        switch result {
+        case .success(let move):
+            return move
+        case .networkError:
+            isNetwork = true
+        case .apiError:
+            isNetwork = false
+        }
+
+        let failure = CloudAIFailure(operation: operation, isNetwork: isNetwork)
+        switch operation {
+        case .aiMove:
+            dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
+        case .hint:
+            dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+        }
+        dispatchContext.dispatchNow(AppAction.ui(.setCloudError(failure)))
+        return nil
+    }
+
     /// Calcule le meilleur coup IA pour le joueur courant.
     ///
     /// Pipeline de sélection :
@@ -328,6 +289,12 @@ final class AIReduxMiddleware: ReduxMiddleware {
     /// 3. Si aucune instance IA → log warning
     private func calculateAIMove(gameState: GameState) {
         let currentPlayer = gameState.board.currentPlayer
+
+        if currentPlayer == .white && aiManager.whiteAI == nil {
+            aiManager.whiteAI = ChessAI(depth: gameState.difficulty.depth, color: .white)
+        } else if currentPlayer == .black && aiManager.blackAI == nil {
+            aiManager.blackAI = ChessAI(depth: gameState.difficulty.depth, color: .black)
+        }
 
         // If the RAG infrastructure is ready but the AI instance does not exist yet
         // (the async init finished after .newGame), create it on demand.
@@ -387,9 +354,11 @@ final class AIReduxMiddleware: ReduxMiddleware {
         }
 
         Logger.debug("AI thinking started... (Cloud: \(cloudAI != nil), RAG: \(ragAI != nil))", subsystem: .game)
-        dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: true)))
-
-        Task {
+        searchTask = Task {
+            guard !Task.isCancelled else { return }
+            defer { if !Task.isCancelled { searchTask = nil } }
+            // A reset may cancel this task before it starts. Never enqueue a separate busy flag.
+            dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: true)))
             do {
                 // Short delay so the UI can show the thinking indicator.
                 try await Task.sleep(nanoseconds: 500_000_000)
@@ -397,30 +366,15 @@ final class AIReduxMiddleware: ReduxMiddleware {
                 var bestMove: Move?
 
                 // 0. Try Stockfish Cloud first (.master).
-                if let cloudAI = cloudAI {
-                    let result = await cloudAI.findBestMoveResult(for: gameState.board)
-                    switch result {
-                    case .success(let move):
-                        bestMove = move
-                        Logger.debug("Stockfish Cloud AI provided the move", subsystem: .game)
-                        // Hide any previous error state.
-                        self.dispatchContext.dispatch(AppAction.ui(.setCloudError(show: false, isNetwork: false)))
-                    case .networkError:
-                        Logger.warning("Stockfish Cloud: network error — showing overlay", subsystem: .game)
-                        self.dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
-                        self.dispatchContext.dispatch(AppAction.ui(.setCloudError(show: true, isNetwork: true)))
-                        return // No fallback: the overlay lets the user decide.
-                    case .apiError:
-                        Logger.warning("Stockfish Cloud: API error — showing overlay", subsystem: .game)
-                        self.dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
-                        self.dispatchContext.dispatch(AppAction.ui(.setCloudError(show: true, isNetwork: false)))
-                        return // No fallback.
-                    }
+                if gameState.difficulty == .master, let cloudAI {
+                    bestMove = await cloudMove(using: cloudAI, board: gameState.board, operation: .aiMove)
+                    guard bestMove != nil else { return }
                 }
 
                 // 1. Try RAGChessAI (normal priority, no cloud).
                 if bestMove == nil, let ragAI = ragAI {
                     bestMove = await ragAI.findBestMove(for: gameState.board)
+                    guard !Task.isCancelled else { return }
                     if bestMove != nil {
                         Logger.debug("RAG AI provided the move", subsystem: .game)
                     }
@@ -429,6 +383,7 @@ final class AIReduxMiddleware: ReduxMiddleware {
                 // 2. Fallback to the legacy ChessAI.
                 if bestMove == nil, let legacyAI = legacyAI {
                     bestMove = await legacyAI.findBestMove(for: gameState.board)
+                    guard !Task.isCancelled else { return }
                     if bestMove != nil {
                         Logger.debug("Legacy AI provided the move (RAG fallback)", subsystem: .game)
                     }
@@ -436,22 +391,21 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
                 if let bestMove = bestMove {
                     Logger.success("AI found move: \(bestMove.piece.type) \(positionToChessNotation(bestMove.from))->\(positionToChessNotation(bestMove.to))", subsystem: .game)
-                    dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
+                    dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
 
                     // Check whether this is a promotion and show the alert before playing it.
                     if let promotionType = bestMove.promotionType {
                         Logger.info("AI promotes pawn to \(promotionType)", subsystem: .game)
-                        dispatchContext.dispatch(AppAction.ui(.setAIPromotionAlert(pieceType: promotionType, move: bestMove)))
+                        dispatchContext.dispatchNow(AppAction.ui(.setAIPromotionAlert(pieceType: promotionType, move: bestMove)))
                     } else {
-                        dispatchContext.dispatch(AppAction.ui(.animateMove(move: bestMove)))
+                        dispatchContext.dispatchNow(AppAction.ui(.animateMove(move: bestMove)))
                     }
                 } else {
                     Logger.warning("AI found no valid move", subsystem: .game)
-                    dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
+                    dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
                 }
             } catch {
-                Logger.error("AI calculation cancelled", subsystem: .game)
-                dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
+                Logger.debug("AI calculation cancelled", subsystem: .game)
             }
         }
     }
@@ -461,35 +415,23 @@ final class AIReduxMiddleware: ReduxMiddleware {
     /// Utilise RAGChessAI si disponible pour un meilleur conseil,
     /// sinon fallback sur ChessAI legacy.
     private func calculateHint(gameState: GameState) {
-        dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: true)))
+        dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: true)))
 
         // Create a temporary AI instance for the hint.
         // Cloud (.master) > RAG > Legacy — same pipeline as the main bot.
         let difficulty = gameState.difficulty
         let currentPlayer = gameState.board.currentPlayer
 
-        Task {
+        searchTask = Task {
+            guard !Task.isCancelled else { return }
+            defer { if !Task.isCancelled { searchTask = nil } }
             var hintMove: Move?
 
             // 0. Essayer Stockfish Cloud pour la difficulté .master
             if difficulty == .master {
                 let cloudHint = StockfishCloudAI(color: currentPlayer)
-                let result = await cloudHint.findBestMoveResult(for: gameState.board)
-                switch result {
-                case .success(let move):
-                    hintMove = move
-                    Logger.debug("Hint: Stockfish Cloud provided the move", subsystem: .game)
-                case .networkError:
-                    Logger.warning("Hint: Stockfish Cloud network error — showing overlay", subsystem: .game)
-                    self.dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
-                    self.dispatchContext.dispatch(AppAction.ui(.setCloudError(show: true, isNetwork: true)))
-                    return
-                case .apiError:
-                    Logger.warning("Hint: Stockfish Cloud API error — showing overlay", subsystem: .game)
-                    self.dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
-                    self.dispatchContext.dispatch(AppAction.ui(.setCloudError(show: true, isNetwork: false)))
-                    return
-                }
+                hintMove = await cloudMove(using: cloudHint, board: gameState.board, operation: .hint)
+                guard hintMove != nil else { return }
             }
 
             // 1. Essayer avec RAGChessAI si l'infrastructure est prête
@@ -503,25 +445,27 @@ final class AIReduxMiddleware: ReduxMiddleware {
                     vectorStore: infra.vectorStore
                 )
                 hintMove = await hintRAG.findBestMove(for: gameState.board)
+                guard !Task.isCancelled else { return }
             }
 
             // 2. Fallback sur ChessAI legacy
             if hintMove == nil {
                 let hintLegacy = ChessAI(depth: difficulty.depth, color: currentPlayer)
                 hintMove = await hintLegacy.findBestMove(for: gameState.board)
+                guard !Task.isCancelled else { return }
             }
 
             if let hintMove = hintMove {
                 Logger.success("Hint found: \(hintMove.piece.type) \(positionToChessNotation(hintMove.from))->\(positionToChessNotation(hintMove.to))", subsystem: .game)
                 let hintText = formatDetailedHintText(for: hintMove, board: gameState.board)
 
-                dispatchContext.dispatch(AppAction.game(.setHint(move: hintMove)))
-                dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
-                dispatchContext.dispatch(AppAction.ui(.setHintAlert(hint: hintText)))
+                dispatchContext.dispatchNow(AppAction.game(.setHint(move: hintMove)))
+                dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+                dispatchContext.dispatchNow(AppAction.ui(.setHintAlert(hint: hintText)))
             } else {
                 Logger.warning("No hint available", subsystem: .game)
-                dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
-                dispatchContext.dispatch(AppAction.ui(.setHintAlert(hint: "help.noMoves".localized)))
+                dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+                dispatchContext.dispatchNow(AppAction.ui(.setHintAlert(hint: "help.noMoves".localized)))
             }
         }
     }

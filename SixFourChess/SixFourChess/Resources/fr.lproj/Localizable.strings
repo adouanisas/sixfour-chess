@@ -61,7 +61,7 @@
 "settings.title" = "Paramètres";
 "settings.gameMode" = "Mode de jeu";
 "settings.gameMode.singleMode" = "Partie locale contre l'IA";
-"settings.gameMode.masterModeSummary" = "Analyse en ligne contre l'IA Maître";
+"settings.gameMode.masterModeSummary" = "Maître · Coups et aides en ligne";
 "settings.difficulty" = "Difficulté de l'adversaire";
 "settings.difficulty.locked.title" = "Partie en cours";
 "settings.difficulty.locked.message" = "La difficulté ne peut être modifiée que pour une partie non commencée.";
@@ -221,13 +221,11 @@
 
 // MARK: - Move Commentary
 "moveComment.check" = "Échec !";
+"moveComment.checkCapture" = "Échec avec prise !";
 "moveComment.castling" = "Roque joué !";
 "moveComment.enPassant" = "En passant !";
 "moveComment.promotion" = "Promotion en %@ !";
-"moveComment.winningCapture" = "Prise gagnante !";
-"moveComment.goodCapture" = "Bonne prise !";
-"moveComment.equalTrade" = "Échange équilibré";
-"moveComment.badCapture" = "Prise défavorable";
+"moveComment.capture" = "%@ prend %@ en %@";
 "moveComment.checkmate" = "Échec et mat !";
 "moveComment.stalemate" = "Pat";
 "moveComment.drawRepetition" = "Nulle par répétition";
@@ -267,7 +265,7 @@
 "ui.good.practice" = "Bon niveau pour s'entraîner, 3 coups d'avance";
 "ui.challenge.experienced" = "Challenger pour joueurs expérimentés, 4 coups d'avance";
 "ui.very.hard" = "Très difficile, calcule jusqu'à 5 coups d'avance";
-"ui.master.cloud" = "Moteur cloud Stockfish 18, le plus fort disponible";
+"ui.master.cloud" = "Envoie la position en ligne pour les coups de l’IA et les aides.";
 "ui.search.depth" = "Profondeur de recherche : %d";
 
 // MARK: - Labels d'Accessibilité
@@ -354,7 +352,8 @@
 "cloud.error.title" = "Service Maître indisponible";
 "cloud.error.network" = "Vérifiez votre connexion internet";
 "cloud.error.api" = "Le service Stockfish est temporairement indisponible";
-"cloud.error.suggestion" = "Vous pouvez changer la difficulté dans les réglages pour jouer en local";
+"cloud.error.local" = "Jouer cette partie hors ligne en Expert";
+"settings.difficulty.offline" = "La prochaine partie commencera en mode Maître.";
 "cloud.error.retry" = "Réessayer";
 
 "loading.game" = "Chargement de la partie...";
@@ -374,15 +373,15 @@
 "privacy.data" = "Confidentialité & Données";
 
 // Bannière de consentement
-"consent.banner.headline.simple" = "Vos Choix de Confidentialité";
-"consent.banner.message.simple" = "Nous utilisons uniquement les données nécessaires au fonctionnement de l'application et, si vous l'autorisez, des mesures d'usage anonymes et des analyses cloud optionnelles. Vous pouvez gérer vos préférences ci-dessous.";
+"consent.banner.headline.simple" = "Vos choix de confidentialité";
+"consent.banner.message.simple" = "Choisissez si vous souhaitez activer les statistiques locales. Le niveau Maître se choisit séparément dans les réglages. À ce niveau, SixFour envoie la position en ligne pour calculer les coups de l’IA et les aides.";
 "consent.banner.accept" = "Tout Accepter";
 "consent.banner.refuse" = "Tout Refuser";
 "consent.banner.continue" = "Continuer sans accepter";
 "consent.banner.save" = "Enregistrer mes choix"; // NOUVEAU
 "consent.banner.savePreferences" = "Enregistrer Mes Préférences";
-"consent.banner.accept_all" = "Tout Accepter";
-"consent.banner.refuse_non_essential" = "Refuser les Non-Essentiels";
+"consent.banner.accept_all" = "Activer les statistiques";
+"consent.banner.refuse_non_essential" = "Désactiver les statistiques";
 "consent.banner.footer.info" = "Vous pouvez modifier vos préférences à tout moment depuis les Paramètres.";
 
 // Catégories de consentement
@@ -390,19 +389,17 @@
 "consent.category.footer" = "Appuyez sur 'Modifier les Préférences' pour ajuster vos choix de confidentialité.";
 "consent.category.always.active" = "Toujours Actif";
 
-"consent.category.necessary.name" = "Strictement Nécessaires";
-"consent.category.necessary.desc" = "Essentiels au bon fonctionnement de l'application. Ces données permettent les fonctionnalités de base comme la sauvegarde locale, la sécurité et l'accessibilité.";
+"consent.category.necessary.name" = "Stockage local";
+"consent.category.necessary.desc" = "SixFour enregistre vos parties, votre historique et vos préférences sur cet appareil.";
 
-"consent.category.performance.name" = "Performance & Analytique";
-"consent.category.performance.desc" = "Nous aident à comprendre comment vous utilisez l'application pour améliorer votre expérience. Ces données collectent des statistiques d'utilisation anonymes.";
+"consent.category.performance.name" = "Statistiques locales";
+"consent.category.performance.desc" = "Si vous activez cette option, seules les versions de développement consignent les événements d’utilisation sur cet appareil. SixFour ne transmet pas ces journaux.";
 
 // Permissions de consentement
 "consent.permission.storage.name" = "Stockage des Données de Jeu";
 "consent.permission.storage.desc" = "Sauvegarder votre progression et vos préférences";
-"consent.permission.analytics.name" = "Analytique d'Utilisation";
-"consent.permission.analytics.desc" = "Analytique anonyme pour améliorer l'application";
-"consent.permission.cloudai.name" = "Analyse IA Cloud (Mode Maître)";
-"consent.permission.cloudai.desc" = "En mode Maître, les positions d'échiquier (FEN) sont envoyées à lichess.org et stockfish.online pour calcul. Aucune donnée personnelle n'est transmise.";
+"consent.permission.analytics.name" = "Statistiques locales";
+"consent.permission.analytics.desc" = "Autoriser les versions de développement à consigner les événements d’utilisation sur cet appareil.";
 
 // Paramètres de consentement
 "consent.settings.title" = "Confidentialité & Données";
@@ -424,14 +421,14 @@
 
 // Privacy Policy - Summary View
 "privacy.policy.summary.title" = "Résumé";
-"privacy.policy.summary.content" = "SixFour privilégie votre confidentialité. Le jeu local reste sur votre appareil, et les analyses optionnelles dépendent de vos choix de consentement.";
+"privacy.policy.summary.content" = "Vous pouvez jouer hors ligne ou choisir le niveau Maître pour une analyse en ligne. Le choix du niveau est indépendant du réglage des statistiques locales.";
 
 "privacy.policy.key.points" = "Points Clés";
-"privacy.policy.point.offline" = "Mode hors ligne : aucune collecte de données";
-"privacy.policy.point.cloudai" = "Analyse cloud : positions d'échecs envoyées uniquement avec votre accord";
-"privacy.policy.point.consent" = "Consentement explicite requis";
+"privacy.policy.point.offline" = "De Facile à Expert, SixFour calcule les coups de l’IA et les aides sur votre appareil.";
+"privacy.policy.point.cloudai" = "Au niveau Maître, SixFour envoie la position au format FEN à lichess.org puis, si nécessaire, à stockfish.online pour calculer les coups de l’IA et les aides.";
+"privacy.policy.point.consent" = "Seules les versions de développement enregistrent des statistiques d’utilisation, et uniquement si vous les activez. Elles restent sur votre appareil.";
 "privacy.policy.point.no.ads" = "Pas de publicité ni de tracking";
-"privacy.policy.point.gdpr" = "Conforme RGPD et CNIL";
+"privacy.policy.point.localStorage" = "Vos parties, votre historique et vos préférences sont enregistrés sur cet appareil.";
 
 "privacy.policy.read.full" = "Lire la politique complète";
 "privacy.policy.external.link" = "Ouvre dans le navigateur";
@@ -517,8 +514,8 @@
 
 // Consent
 "a11y.consent.save" = "Enregistrer mes choix";
-"a11y.consent.acceptAll" = "Tout accepter";
-"a11y.consent.refuse" = "Refuser les non essentiels";
+"a11y.consent.acceptAll" = "Activer les statistiques";
+"a11y.consent.refuse" = "Désactiver les statistiques";
 
 // Settings
 "a11y.settings.currentDifficulty" = "Difficulté actuelle : %@";

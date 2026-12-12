@@ -1,6 +1,6 @@
-# Privacy Policy v2.3
+# SixFour developer documentation
 
-This folder contains the privacy policy pages used by the app.
+See the [submission checklist](./APP_STORE_SUBMISSION_V2.md) and [screenshot guide](../documentation/product/SCREENSHOTS.md). The [privacy pages](../privacy/) are versioned. SixFour 2.2.2 uses [v2.2](../privacy/v2.2/).
 
 ## 🧱 Project architecture
 

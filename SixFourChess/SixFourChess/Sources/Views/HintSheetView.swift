@@ -28,11 +28,11 @@ struct HintSheetView: View {
 
                             Text("help.subtitle".localized)
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.primary.opacity(0.78))
 
                             Text("help.remaining".localized(with: hintsRemaining))
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.primary.opacity(0.78))
                         }
 
                         Spacer()
@@ -60,7 +60,7 @@ struct HintSheetView: View {
 
                                         Text(line)
                                             .font(.body)
-                                            .foregroundColor(.secondary)
+                                            .foregroundStyle(.primary.opacity(0.78))
 
                                         Spacer()
                                     }
@@ -106,7 +106,8 @@ struct HintSheetView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.orange)
+                    .tint(Color(red: 0.68, green: 0.27, blue: 0.02))
+                    .foregroundStyle(.white)
                     .padding()
                     .background(.thinMaterial)
                 }

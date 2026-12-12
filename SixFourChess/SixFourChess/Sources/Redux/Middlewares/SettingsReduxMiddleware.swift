@@ -25,7 +25,11 @@ import Foundation
 /// User-preference persistence middleware (`UserDefaults`).
 final class SettingsReduxMiddleware: ReduxMiddleware {
     
-    @Dependency(\.userSettings) var storage
+    private let storage: UserSettingsStorageProtocol
+
+    init(storage: UserSettingsStorageProtocol = DependencyValues.current.userSettings) {
+        self.storage = storage
+    }
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
         guard let appAction = action as? AppAction,

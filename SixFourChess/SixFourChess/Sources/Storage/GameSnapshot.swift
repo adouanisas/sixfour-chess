@@ -86,7 +86,11 @@ struct GameStateSnapshot: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         board = try container.decode(ChessBoardSnapshot.self, forKey: .board)
-        mode = try container.decode(GameModeState.self, forKey: .mode)
+        guard board.board.count == 8, board.board.allSatisfy({ $0.count == 8 }) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .board, in: container, debugDescription: "Expected an 8 × 8 board"
+            )
+        }
         isActive = try container.decode(Bool.self, forKey: .isActive)
         gameResult = try container.decodeIfPresent(GameResult.self, forKey: .gameResult)
         suggestedMove = try container.decodeIfPresent(Move.self, forKey: .suggestedMove)
@@ -94,10 +98,32 @@ struct GameStateSnapshot: Codable {
         startedAt = try container.decodeIfPresent(Date.self, forKey: .startedAt) ?? savedAt
         isArchivedInHistory = try container.decodeIfPresent(Bool.self, forKey: .isArchivedInHistory) ?? false
         hintsRemaining = try container.decodeIfPresent(Int.self, forKey: .hintsRemaining) ?? 3
-        gameMode = try container.decodeIfPresent(GameMode.self, forKey: .gameMode)
+        // A modern mode is authoritative, even if obsolete settings are still present.
+        if let savedMode = try container.decodeIfPresent(GameModeState.self, forKey: .mode) {
+            mode = savedMode
+            gameMode = nil
+            difficulty = nil
+            whiteAIEnabled = nil
+            blackAIEnabled = nil
+            return
+        }
+
+        let legacyMode = try container.decode(GameMode.self, forKey: .gameMode)
+        gameMode = legacyMode
         difficulty = try container.decodeIfPresent(AIDifficulty.self, forKey: .difficulty)
         whiteAIEnabled = try container.decodeIfPresent(Bool.self, forKey: .whiteAIEnabled)
         blackAIEnabled = try container.decodeIfPresent(Bool.self, forKey: .blackAIEnabled)
+
+        // Legacy player-vs-AI saves may specify just one side. Never guess when they conflict.
+        let inferredWhite = blackAIEnabled.map { !$0 } ?? legacyMode.aiConfiguration.whiteAIEnabled
+        let white = whiteAIEnabled ?? inferredWhite
+        let black = blackAIEnabled ?? !white
+        guard white != black else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .gameMode, in: container, debugDescription: "Expected exactly one AI player"
+            )
+        }
+        mode = .ai(AIConfig(whiteEnabled: white, blackEnabled: black, difficulty: difficulty ?? .medium))
     }
 }
 
@@ -172,16 +198,7 @@ extension GameState {
         let newBoard = ChessBoard(snapshot: snapshot.board)
         board.state = newBoard.state
 
-        // Use new mode if available, otherwise convert from legacy fields
-        if let legacyMode = snapshot.gameMode {
-            // Legacy snapshot: convert to new GameModeState
-            let legacyDifficulty = snapshot.difficulty ?? .medium
-            mode = GameModeState.from(legacyMode: legacyMode, difficulty: legacyDifficulty)
-        } else {
-            // New snapshot: use GameModeState directly
-            mode = snapshot.mode
-        }
-
+        mode = snapshot.mode
         isActive = snapshot.isActive
         gameResult = snapshot.gameResult
         suggestedMove = snapshot.suggestedMove

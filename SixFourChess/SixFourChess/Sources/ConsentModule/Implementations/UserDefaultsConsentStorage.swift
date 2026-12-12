@@ -2,10 +2,10 @@ import Foundation
 
 /// Stores consent choices in UserDefaults.
 final class UserDefaultsConsentStorage: ConsentStorageProtocol {
-    private let userDefaults: UserDefaults
+    private let userDefaults: any PreferenceStore
     private let keyPrefix = "consent_"
 
-    init(userDefaults: UserDefaults = .standard) {
+    init(userDefaults: any PreferenceStore = AppStorageConfiguration.current.preferences) {
         self.userDefaults = userDefaults
     }
 
@@ -16,7 +16,7 @@ final class UserDefaultsConsentStorage: ConsentStorageProtocol {
 
     func getConsent(for permission: ConsentPermission) -> ConsentStatus {
         let key = keyPrefix + permission.rawValue
-        guard let rawValue = userDefaults.string(forKey: key),
+        guard let rawValue = userDefaults.object(forKey: key) as? String,
               let status = ConsentStatus(rawValue: rawValue) else {
             return .notAsked
         }
@@ -26,7 +26,7 @@ final class UserDefaultsConsentStorage: ConsentStorageProtocol {
     func clearAllConsents() {
         for permission in ConsentPermission.allCases {
             let key = keyPrefix + permission.rawValue
-            userDefaults.removeObject(forKey: key)
+            userDefaults.set(nil, forKey: key)
         }
     }
 }

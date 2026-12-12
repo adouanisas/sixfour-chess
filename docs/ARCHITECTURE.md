@@ -40,13 +40,13 @@ View -> Action -> Reducer -> Middleware -> Store -> State -> View
 - **Move validation and legal move calculation**.
 - **Hint pipeline** and move comment generation.
 - **Persistence + replay** for finished and active games.
-- **Consent-aware analytics and crash reporting**.
+- **Consent-gated local usage logs in debug builds**.
 
 ## Services Used by the App
 
 - `AnalyticsService` (consent gated).
 - `AudioService`, `HapticService`, `AccessibilityService`.
-- `StockfishCloudAI` for remote analysis on high difficulty.
+- `StockfishCloudAI` for Master moves and hints via Lichess Cloud Eval, with Stockfish Online as a fallback.
 - `GamePersistenceController` (SwiftData + `UserDefaults`).
 
 ## Why not online mode in the current codebase

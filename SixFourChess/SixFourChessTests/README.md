@@ -11,7 +11,7 @@ This target uses **Swift Testing** (not XCTest).
 ## Test Organization
 
 ```
-SixFourChessAppTests/
+SixFourChessTests/
 ├── Engine/          Chess rules and move validation
 ├── AI/              AI stack and evaluation tests
 ├── Core/            Reducer and persistence tests
@@ -31,17 +31,19 @@ The project includes test helpers for deterministic action capture and timing-se
 ## Running tests
 
 From Xcode:
-- Use scheme `SixFourChessApp Dev` or `SixFourChessAppTests`
+- Use the `SixFourChessTests` scheme
 - Press **Cmd+U**
 
-From terminal:
+From the repository root, select an installed iOS 26 or newer simulator.
 
 ```bash
-xcodebuild -project SixFourChessApp.xcodeproj \
-  -scheme "SixFourChessApp Dev" \
-  -destination 'platform=iOS Simulator,name=iPhone 16,OS=26.0' \
+xcodebuild -project SixFourChess/SixFourChess.xcodeproj \
+  -scheme SixFourChessTests \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
   test
 ```
+
+For UI tests, use the `SixFourChessUITests` scheme on a dedicated simulator. The `--uitesting` launch argument supplies an in-memory game store, preferences and screenshot fixtures. Launch measurements use `--isolated-storage` to exercise normal startup with empty, disposable storage.
 
 ## Notes
 

@@ -21,10 +21,15 @@ class DispatchContext {
         self.dispatcher = dispatcher
     }
 
+    /// Publish results while the caller still owns the current MainActor turn.
+    func dispatchNow(_ action: ReduxAction) {
+        dispatcher?.dispatch(action)
+    }
+
     /// Dispatches an action through the dispatcher.
     nonisolated func dispatch(_ action: sending ReduxAction) {
         Task { @MainActor in
-            dispatcher?.dispatch(action)
+            dispatchNow(action)
         }
     }
 }
@@ -35,7 +40,7 @@ class DispatchContext {
 final class SynchronousDispatchContext: DispatchContext {
     nonisolated override func dispatch(_ action: sending ReduxAction) {
         MainActor.assumeIsolated {
-            dispatcher?.dispatch(action)
+            dispatchNow(action)
         }
     }
 }

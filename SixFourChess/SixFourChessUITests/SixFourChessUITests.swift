@@ -9,33 +9,57 @@ import XCTest
 
 final class SixFourChessAppUITests: XCTestCase {
 
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
+    @MainActor
+    func testNewGameConfirmation() {
         continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["--uitesting", "--screenshot-scenario", "board", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launch()
 
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+        let reset = app.buttons["newGameButton"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 8))
+        reset.tap()
+        let cancel = app.alerts.buttons["Annuler"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 4))
+        cancel.tap()
+        XCTAssertTrue(app.buttons["historyButton"].isEnabled)
+        reset.tap()
+        let confirm = app.alerts.buttons["Nouvelle partie"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
+        confirm.tap()
+        XCTAssertFalse(app.buttons["historyButton"].isEnabled)
     }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
-        app.launch()
+    func testPlaySuggestedCastleWithAndWithoutSelectingKing() {
+        continueAfterFailure = false
+        for preselect in [false, true] {
+            let app = XCUIApplication()
+            app.launchArguments = ["--uitesting", "--screenshot-scenario", "hint",
+                                   "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            if preselect { app.launchArguments.append("--preselect-hint") }
+            app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+            let play = app.buttons["Play this move"]
+            XCTAssertTrue(play.waitForExistence(timeout: 10))
+            play.tap()
+            for label in ["Square g1, White King", "Square f1, White Rook"] {
+                let piece = app.descendants(matching: .any)
+                    .matching(NSPredicate(format: "label == %@", label)).firstMatch
+                XCTAssertTrue(piece.waitForExistence(timeout: 5), "Missing \(label), preselected: \(preselect)")
+            }
+            XCTAssertEqual(app.buttons["hintButton"].label, "Hint (2)")
+            app.terminate()
+        }
     }
 
     @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+            let app = XCUIApplication()
+            app.launchArguments += ["--isolated-storage"]
+            app.launch()
         }
     }
 }

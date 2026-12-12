@@ -80,20 +80,20 @@ nonisolated enum MoveGenerator {
                     continue
                 }
 
-                if piece.type == .king {
-                    let kingOffsets = [
-                        (-1, -1), (-1, 0), (-1, 1),
-                        (0, -1), (0, 1),
-                        (1, -1), (1, 0), (1, 1)
-                    ]
-                    for (rowOffset, colOffset) in kingOffsets {
-                        let attackPos = fromPos.offset(row: rowOffset, col: colOffset)
-                        if attackPos == position {
-                            return true
-                        }
+                switch piece.type {
+                case .pawn:
+                    // Pawns attack diagonally even when the king's transit square is empty.
+                    let direction = piece.color == .white ? -1 : 1
+                    if position.row == row + direction && abs(position.col - col) == 1 {
+                        return true
                     }
-                } else {
-                    let moves = generatePseudoLegalMovesWithoutKing(
+                case .king:
+                    // Only adjacent squares count. Generating castling moves would recurse.
+                    if max(abs(position.row - row), abs(position.col - col)) == 1 {
+                        return true
+                    }
+                default:
+                    let moves = generatePseudoLegalMoves(
                         for: piece,
                         at: fromPos,
                         on: state
@@ -105,27 +105,6 @@ nonisolated enum MoveGenerator {
             }
         }
         return false
-    }
-
-    private static func generatePseudoLegalMovesWithoutKing(
-        for piece: Piece,
-        at position: Position,
-        on state: ChessState
-    ) -> [Move] {
-        switch piece.type {
-        case .pawn:
-            return generatePawnMoves(for: piece, at: position, on: state)
-        case .knight:
-            return generateKnightMoves(for: piece, at: position, on: state)
-        case .bishop:
-            return generateBishopMoves(for: piece, at: position, on: state)
-        case .rook:
-            return generateRookMoves(for: piece, at: position, on: state)
-        case .queen:
-            return generateQueenMoves(for: piece, at: position, on: state)
-        case .king:
-            return []
-        }
     }
 
     // MARK: - Move Logic (ChessState)

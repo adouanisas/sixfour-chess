@@ -41,9 +41,6 @@ struct ReduxSettingsView: View {
             soundEnabled = UserSettingsStorage.shared.loadSoundEnabled()
             moveCommentsEnabled = UserSettingsStorage.shared.loadMoveCommentsEnabled()
         }
-        .onChange(of: selectedDifficulty) { _, newDifficulty in
-            applyDifficultyChange(to: newDifficulty)
-        }
         .sheet(isPresented: $showConsentBanner) {
             ConsentModule.makeSimpleConsentBannerView(
                 onConsentGiven: {
@@ -65,7 +62,6 @@ struct ReduxSettingsView: View {
     @ViewBuilder
     private var settingsContent: some View {
         let gameState = appStore.state.gameState
-        let isDifficultyLocked = !gameState.board.moveHistory.isEmpty && gameState.gameResult == nil
 
         Section("settings.gameMode".localized) {
             GameModeSummaryCard(
@@ -82,17 +78,22 @@ struct ReduxSettingsView: View {
                     isSelected: selectedDifficulty == difficulty,
                     colorScheme: colorScheme
                 ) {
-                    guard !isDifficultyLocked else {
+                    guard !appStore.state.gameState.isDifficultyLocked else {
                         showDifficultyLockedAlert = true
                         return
                     }
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedDifficulty = difficulty
                     }
+                    applyDifficultyChange(to: difficulty)
                 }
             }
         } header: {
             Text("settings.difficulty".localized)
+        } footer: {
+            if gameState.mode.aiConfig?.nextGameDifficulty != nil {
+                Text("settings.difficulty.offline".localized)
+            }
         }
 
         Section("ui.history".localized) {
@@ -146,7 +147,7 @@ struct ReduxSettingsView: View {
                 Label("settings.info".localized, systemImage: "cpu")
             }
 
-            Link(destination: URL(string: "https://github.com/adouaniahm/six-four-chess/issues")!) {
+            Link(destination: AppLinks.support) {
                 HStack {
                     Label("settings.support".localized, systemImage: "envelope")
                     Spacer()
@@ -171,7 +172,8 @@ struct ReduxSettingsView: View {
 
     /// Applies the difficulty change immediately.
     private func applyDifficultyChange(to newDifficulty: AIDifficulty) {
-        guard newDifficulty != appStore.state.gameState.difficulty else { return }
+        let game = appStore.state.gameState
+        guard newDifficulty != game.difficulty || game.mode.aiConfig?.nextGameDifficulty != nil else { return }
         appStore.dispatch(AppAction.game(.changeDifficulty(difficulty: newDifficulty)))
     }
 }
@@ -243,15 +245,23 @@ private struct DifficultyRow: View {
                     .frame(width: 28)
                     .accessibilityHidden(true)
 
-                // Name
-                Text(difficulty.localizedName)
-                    .font(.subheadline)
-                    .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundStyle(
-                        isSelected
-                            ? AppTheme.primaryTextColor(for: colorScheme)
-                            : AppTheme.secondaryTextColor(for: colorScheme)
-                    )
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(difficulty.localizedName)
+                        .font(.subheadline)
+                        .fontWeight(isSelected ? .semibold : .regular)
+                        .foregroundStyle(
+                            isSelected
+                                ? AppTheme.primaryTextColor(for: colorScheme)
+                                : AppTheme.secondaryTextColor(for: colorScheme)
+                        )
+                    if difficulty == .master {
+                        Text(difficulty.localizedDescription)
+                            .font(.caption)
+                            .foregroundStyle(.primary.opacity(0.78))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
 
                 Spacer()
 
@@ -270,6 +280,7 @@ private struct DifficultyRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(difficulty.localizedName)
+        .accessibilityHint(difficulty == .master ? difficulty.localizedDescription : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

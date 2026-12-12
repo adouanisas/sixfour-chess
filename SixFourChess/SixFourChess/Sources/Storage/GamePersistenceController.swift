@@ -4,9 +4,9 @@ import SwiftData
 @MainActor
 protocol GamePersistenceProtocol {
     func save(gameState: GameState)
-    func loadSnapshot(for mode: GameModeState) -> GameStateSnapshot?
+    func loadSnapshot(for mode: GameModeState) throws -> GameStateSnapshot?
     func clearSnapshot(for mode: GameModeState?)
-    func archivePlayedGame(_ gameState: GameState)
+    @discardableResult func archivePlayedGame(_ gameState: GameState) -> Bool
     func loadPlayedGames() -> [PlayedGameRecord]
     func clearPlayedGames()
 }
@@ -16,10 +16,15 @@ final class GamePersistenceController: GamePersistenceProtocol {
     static let shared = GamePersistenceController()
 
     let container: ModelContainer
+    private var needsRecoveryCopy = false
+
+    init(container: ModelContainer) {
+        self.container = container
+    }
 
     private init() {
         do {
-            container = try ModelContainer(for: SavedGameEntity.self, PlayedGameEntity.self)
+            container = try AppStorageConfiguration.current.makeContainer()
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
         }
@@ -35,6 +40,12 @@ final class GamePersistenceController: GamePersistenceProtocol {
 
             let entity: SavedGameEntity
             if let existing = try fetchEntity(withID: saveID, in: context) {
+                // Preserve unreadable bytes in the same transaction as the first new save.
+                if needsRecoveryCopy {
+                    context.insert(SavedGameEntity(
+                        id: "recovery-\(UUID().uuidString)", data: existing.data, updatedAt: existing.updatedAt
+                    ))
+                }
                 entity = existing
             } else {
                 let newEntity = SavedGameEntity(id: saveID, data: data)
@@ -45,23 +56,29 @@ final class GamePersistenceController: GamePersistenceProtocol {
             entity.updatedAt = snapshot.savedAt
 
             try context.save()
+            needsRecoveryCopy = false
         } catch {
             Logger.warning("Failed to save game snapshot: \(error.localizedDescription)", subsystem: .persistence)
         }
     }
 
-    func loadSnapshot(for mode: GameModeState) -> GameStateSnapshot? {
-        let context = container.mainContext
+    func loadOrCreateSnapshot(for initialState: GameState) throws -> GameStateSnapshot? {
+        if let snapshot = try loadSnapshot(for: initialState.mode) {
+            return snapshot
+        }
+        save(gameState: initialState)
+        return nil
+    }
 
+    func loadSnapshot(for mode: GameModeState) throws -> GameStateSnapshot? {
         do {
-            guard
-                let entity = try fetchEntity(withID: SavedGameEntity.currentGameID, in: context)
-            else { return nil }
-
-            return try JSONDecoder().decode(GameStateSnapshot.self, from: entity.data)
+            let entity = try fetchEntity(withID: SavedGameEntity.currentGameID, in: container.mainContext)
+            let snapshot = try entity.map { try JSONDecoder().decode(GameStateSnapshot.self, from: $0.data) }
+            needsRecoveryCopy = false
+            return snapshot
         } catch {
-            Logger.warning("Failed to load game snapshot: \(error.localizedDescription)", subsystem: .persistence)
-            return nil
+            needsRecoveryCopy = true
+            throw error
         }
     }
 
@@ -89,12 +106,24 @@ final class GamePersistenceController: GamePersistenceProtocol {
         }
     }
 
-    func archivePlayedGame(_ gameState: GameState) {
-        guard !gameState.board.moveHistory.isEmpty else { return }
-
-        let context = container.mainContext
+    @discardableResult
+    func archivePlayedGame(_ gameState: GameState) -> Bool {
+        guard !gameState.board.moveHistory.isEmpty else { return false }
 
         do {
+            // Older saves and interrupted writes can lack the flag for an existing record.
+            let startedAt = gameState.startedAt
+            let descriptor = FetchDescriptor<PlayedGameEntity>(
+                predicate: #Predicate { $0.startedAt == startedAt }
+            )
+            let matches = try container.mainContext.fetch(descriptor)
+            if matches.contains(where: { entity in
+                let record = try? JSONDecoder().decode(PlayedGameRecord.self, from: entity.data)
+                return record?.moveHistory == gameState.board.moveHistory
+            }) {
+                return true
+            }
+
             let record = PlayedGameRecord(
                 id: UUID().uuidString,
                 startedAt: gameState.startedAt,
@@ -105,20 +134,27 @@ final class GamePersistenceController: GamePersistenceProtocol {
                 mode: gameState.mode,
                 difficulty: gameState.difficulty
             )
-            let data = try JSONEncoder().encode(record)
-            let entity = PlayedGameEntity(
-                id: record.id,
-                data: data,
-                startedAt: record.startedAt,
-                finishedAt: record.finishedAt,
-                moveCount: record.moveCount,
-                resultText: record.resultText
-            )
-            context.insert(entity)
-            try context.save()
+            try insertPlayedGame(record)
+            return true
         } catch {
             Logger.warning("Failed to archive played game: \(error.localizedDescription)", subsystem: .persistence)
+            return false
         }
+    }
+
+    func insertPlayedGame(_ record: PlayedGameRecord) throws {
+        // Never leave an unsaved history row in the context used by the next snapshot.
+        let context = ModelContext(container)
+        let entity = PlayedGameEntity(
+            id: record.id,
+            data: try JSONEncoder().encode(record),
+            startedAt: record.startedAt,
+            finishedAt: record.finishedAt,
+            moveCount: record.moveCount,
+            resultText: record.resultText
+        )
+        context.insert(entity)
+        try context.save()
     }
 
     func loadPlayedGames() -> [PlayedGameRecord] {

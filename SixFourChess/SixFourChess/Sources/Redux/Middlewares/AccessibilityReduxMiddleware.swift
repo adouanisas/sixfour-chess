@@ -7,15 +7,27 @@ import Foundation
 import UIKit
 
 final class AccessibilityReduxMiddleware: ReduxMiddleware {
-    @Dependency(\.accessibilityService) private var accessibility
+    private let accessibility: AccessibilityServiceProtocol
+    private let isVoiceOverRunning: () -> Bool
+
+    init(
+        accessibility: AccessibilityServiceProtocol = DependencyValues.current.accessibilityService,
+        isVoiceOverRunning: @escaping () -> Bool = { UIAccessibility.isVoiceOverRunning }
+    ) {
+        self.accessibility = accessibility
+        self.isVoiceOverRunning = isVoiceOverRunning
+    }
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
-        guard UIAccessibility.isVoiceOverRunning else { return emptyFlow() }
+        guard isVoiceOverRunning() else { return emptyFlow() }
         guard let appAction = action as? AppAction else { return emptyFlow() }
 
         switch appAction {
         case .game(let gameAction):
             handleGameAction(gameAction, state: state)
+        case .ui(.showMoveComment(let comment)) where comment.kind == .positionalAdvice:
+            // Game events already have dedicated announcements on the move itself.
+            accessibility.enqueue(comment.message)
         case .ui:
             break
         }
@@ -30,31 +42,18 @@ final class AccessibilityReduxMiddleware: ReduxMiddleware {
         switch action {
         case .makeMove(let move):
             let boardAfterMove = gameState.board
-            let moveApplied = boardAfterMove.makeMove(move)
+            let isPlayerMove = !(mode.aiConfig?.isAIEnabled(for: move.piece.color) ?? false)
 
             if move.isCastling {
-                accessibility.announceCastling(move: move, isPlayerMove: true, mode: mode)
+                accessibility.announceCastling(move: move, isPlayerMove: isPlayerMove, mode: mode)
             } else if let capturedPiece = move.capturedPiece {
                 accessibility.announceCapture(move: move, capturedPiece: capturedPiece, mode: mode)
             } else {
-                accessibility.announceMove(move: move, isPlayerMove: true, mode: mode)
+                accessibility.announceMove(move: move, isPlayerMove: isPlayerMove, mode: mode)
             }
 
-            guard moveApplied else { return }
-
-            if let result = boardAfterMove.checkGameEnd() {
-                switch result {
-                case .checkmate(let winner):
-                    accessibility.announceCheckmate(winner: winner, mode: mode)
-                case .stalemate:
-                    accessibility.announceDraw(reason: .stalemate)
-                case .drawByRepetition:
-                    accessibility.announceDraw(reason: .repetition)
-                case .drawByFiftyMoves:
-                    accessibility.announceDraw(reason: .fiftyMoves)
-                case .corruptedMatch:
-                    accessibility.announceDraw(reason: .corrupted)
-                }
+            if let result = gameState.gameResult {
+                announceResult(result, mode: mode)
                 return
             }
 
@@ -64,24 +63,28 @@ final class AccessibilityReduxMiddleware: ReduxMiddleware {
             accessibility.announceTurn(for: boardAfterMove.currentPlayer, mode: mode)
 
         case .endGame(let result):
-            switch result {
-            case .checkmate(let winner):
-                accessibility.announceCheckmate(winner: winner, mode: mode)
-            case .stalemate:
-                accessibility.announceDraw(reason: .stalemate)
-            case .drawByRepetition:
-                accessibility.announceDraw(reason: .repetition)
-            case .drawByFiftyMoves:
-                accessibility.announceDraw(reason: .fiftyMoves)
-            case .corruptedMatch:
-                accessibility.announceDraw(reason: .corrupted)
-            }
+            announceResult(result, mode: mode)
 
         case .promotePawn(let pieceType):
             accessibility.announcePromotion(to: pieceType.localizedName)
 
         default:
             break
+        }
+    }
+
+    private func announceResult(_ result: GameResult, mode: GameModeState) {
+        switch result {
+        case .checkmate(let winner):
+            accessibility.announceCheckmate(winner: winner, mode: mode)
+        case .stalemate:
+            accessibility.announceDraw(reason: .stalemate)
+        case .drawByRepetition:
+            accessibility.announceDraw(reason: .repetition)
+        case .drawByFiftyMoves:
+            accessibility.announceDraw(reason: .fiftyMoves)
+        case .corruptedMatch:
+            accessibility.announceDraw(reason: .corrupted)
         }
     }
 }

@@ -23,7 +23,10 @@ struct ReduxGameView: View {
 
     private var activeAlertBinding: Binding<GameAlert?> {
         Binding(
-            get: { appStore.state.uiState.activeAlert },
+            get: {
+                let alert = appStore.state.uiState.activeAlert
+                return alert == .promotion ? nil : alert
+            },
             set: { if $0 == nil { appStore.dispatch(AppAction.ui(.dismissAlert)) } }
         )
     }
@@ -39,7 +42,7 @@ struct ReduxGameView: View {
         let gameState = appStore.state.gameState
         let uiState = appStore.state.uiState
 
-        NavigationStack {
+        let content = NavigationStack {
             ZStack {
                 GameBackgroundView()
 
@@ -59,14 +62,14 @@ struct ReduxGameView: View {
                             .multilineTextAlignment(.center)
                         }
 
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            NavigationLink {
-                                ReduxSettingsView()
-                            } label: {
-                                Image(systemName: "gear")
+                        if #available(iOS 27, *) {
+                            ToolbarItem(placement: .topBarPinnedTrailing) {
+                                settingsNavigationLink
                             }
-                            .accessibilityIdentifier("settingsButton")
-                            .accessibilityLabel("a11y.toolbar.settings".localized)
+                        } else {
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                settingsNavigationLink
+                            }
                         }
                     }
             }
@@ -81,32 +84,14 @@ struct ReduxGameView: View {
                     hintText: uiState.currentHint,
                     suggestedMove: gameState.suggestedMove,
                     hintsRemaining: gameState.hintsRemaining,
-                    onPlayMove: {
-                        if let suggestedMove = gameState.suggestedMove {
-                            Task {
-                                await handleSquareTapped(suggestedMove.from)
-                                try? await Task.sleep(nanoseconds: 50_000_000)
-                                await handleSquareTapped(suggestedMove.to)
-                            }
-                        }
-                        appStore.dispatch(AppAction.ui(.setHintAlert(hint: "")))
-                    }
+                    onPlayMove: playSuggestedMove
                 )
             case .history:
                 CurrentGameHistoryView(moveHistory: gameState.board.moveHistory)
             }
         }
-        .alert(
-            alertTitle(for: uiState.activeAlert),
-            isPresented: .init(
-                get: { uiState.activeAlert != nil && uiState.activeAlert != .promotion },
-                set: { if !$0 { appStore.dispatch(AppAction.ui(.dismissAlert)) } }
-            )
-        ) {
-            alertActions(for: uiState.activeAlert, gameState: gameState, uiState: uiState)
-        } message: {
-            alertMessage(for: uiState.activeAlert, gameState: gameState, uiState: uiState)
-        }
+
+        presentingGameAlert(on: content, gameState: gameState, uiState: uiState)
         .focusedSceneValue(\.appReduxStore, appStore)
         .onChange(of: gameState.gameResult) { _, newValue in
             guard newValue != nil else { return }
@@ -114,8 +99,47 @@ struct ReduxGameView: View {
         }
     }
 
-    private func alertTitle(for alert: GameAlert?) -> String {
-        guard let alert else { return "" }
+    private var settingsNavigationLink: some View {
+        NavigationLink {
+            ReduxSettingsView()
+        } label: {
+            Image(systemName: "gear")
+        }
+        .accessibilityIdentifier("settingsButton")
+        .accessibilityLabel("a11y.toolbar.settings".localized)
+    }
+
+    @ViewBuilder
+    private func presentingGameAlert<Content: View>(
+        on content: Content,
+        gameState: GameState,
+        uiState: UIState
+    ) -> some View {
+        let title = activeAlertBinding.wrappedValue.map(alertTitle(for:)) ?? ""
+
+        if #available(iOS 27, *) {
+            content.alert(title, item: activeAlertBinding) { alert in
+                alertActions(for: alert, gameState: gameState, uiState: uiState)
+            } message: { alert in
+                alertMessage(for: alert, gameState: gameState, uiState: uiState)
+            }
+        } else {
+            content.alert(
+                title,
+                isPresented: Binding(
+                    get: { activeAlertBinding.wrappedValue != nil },
+                    set: { if !$0 { activeAlertBinding.wrappedValue = nil } }
+                ),
+                presenting: activeAlertBinding.wrappedValue
+            ) { alert in
+                alertActions(for: alert, gameState: gameState, uiState: uiState)
+            } message: { alert in
+                alertMessage(for: alert, gameState: gameState, uiState: uiState)
+            }
+        }
+    }
+
+    private func alertTitle(for alert: GameAlert) -> String {
         switch alert {
         case .gameResult:
             return "game.result.title".localized
@@ -131,7 +155,7 @@ struct ReduxGameView: View {
     }
 
     @ViewBuilder
-    private func alertActions(for alert: GameAlert?, gameState: GameState, uiState: UIState) -> some View {
+    private func alertActions(for alert: GameAlert, gameState: GameState, uiState: UIState) -> some View {
         switch alert {
         case .gameResult:
             Button("action.newGame".localized) {
@@ -161,13 +185,11 @@ struct ReduxGameView: View {
                 appStore.dispatch(AppAction.game(.resetGame))
             }
 
-        case nil:
-            EmptyView()
         }
     }
 
     @ViewBuilder
-    private func alertMessage(for alert: GameAlert?, gameState: GameState, uiState: UIState) -> some View {
+    private func alertMessage(for alert: GameAlert, gameState: GameState, uiState: UIState) -> some View {
         switch alert {
         case .gameResult:
             Text(gameState.gameResult?.description ?? "")
@@ -181,8 +203,6 @@ struct ReduxGameView: View {
             Text(uiState.errorAlertMessage)
         case .newGameConfirmation:
             Text("alert.newGame.message".localized)
-        case nil:
-            EmptyView()
         }
     }
 
@@ -193,8 +213,9 @@ struct ReduxGameView: View {
         let bottomColor: PieceColor = flipBoard ? .black : .white
 
         GeometryReader { geometry in
-            let contentWidth = min(geometry.size.width - 28, 760)
-            let boardWidth = min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32)
+            // Navigation transitions can briefly propose a zero-width container.
+            let contentWidth = max(0, min(geometry.size.width - 28, 760))
+            let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
 
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
@@ -225,14 +246,15 @@ struct ReduxGameView: View {
                                     isFlipped: flipBoard,
                                     animatingMove: uiState.animatingMove,
                                     onAnimationCompleted: { move in
-                                        appStore.dispatch(AppAction.game(.makeMove(move: move)))
-                                        appStore.dispatch(AppAction.ui(.completeAnimatedMove))
+                                        appStore.dispatch(appStore.state.animationCompletionActions(for: move))
                                     },
-                                    accessibilityMode: gameState.gameResult == nil ? .interactive : .disabled
+                                    accessibilityMode: gameState.gameResult == nil && uiState.cloudError == nil ? .interactive : .disabled
                                 )
+                                .allowsHitTesting(uiState.cloudError == nil)
+                                .accessibilityHidden(uiState.cloudError != nil)
 
-                                if uiState.showCloudError {
-                                    cloudErrorOverlay(isNetwork: uiState.cloudErrorIsNetwork)
+                                if let failure = uiState.cloudError {
+                                    cloudErrorOverlay(failure)
                                 }
 
                                 if uiState.activeAlert == .promotion {
@@ -325,13 +347,7 @@ struct ReduxGameView: View {
 
         if let selectedPos = gameState.selectedPosition {
             if let move = GameSelectors.move(to: position, state: gameState) {
-                if move.promotionType != nil {
-                    let promotionMoves = generatePromotionMoves(for: move)
-                    appStore.dispatch(AppAction.ui(.setPromotionAlert(moves: promotionMoves)))
-                } else {
-                    appStore.dispatch(AppAction.game(.deselectSquare))
-                    appStore.dispatch(AppAction.ui(.animateMove(move: move)))
-                }
+                playHumanMove(move)
             } else if position == selectedPos {
                 appStore.dispatch(AppAction.game(.deselectSquare))
                 AccessibilityService.shared.enqueue("a11y.announce.deselected".localized)
@@ -344,6 +360,31 @@ struct ReduxGameView: View {
         } else if let piece = gameState.board.piece(at: position),
                   piece.color == gameState.board.currentPlayer {
             appStore.dispatch(AppAction.game(.selectSquare(position: position)))
+        }
+    }
+
+    private func playSuggestedMove() {
+        let state = appStore.state
+        let game = state.gameState
+        appStore.dispatch(AppAction.ui(.setHintAlert(hint: "")))
+
+        // Resolve the move on the current board independently of the selected square.
+        guard state.uiState.showHintAlert, state.uiState.animatingMove == nil,
+              state.uiState.activeAlert == nil, state.uiState.cloudError == nil,
+              game.isActive, game.gameResult == nil, game.canCurrentPlayerMove, !game.isThinking,
+              let hint = game.suggestedMove,
+              let move = game.board.getAllLegalMoves(for: game.board.currentPlayer).first(where: {
+                  $0.from == hint.from && $0.to == hint.to && $0.promotionType == hint.promotionType
+              }) else { return }
+        playHumanMove(move)
+    }
+
+    private func playHumanMove(_ move: Move) {
+        if move.promotionType != nil {
+            appStore.dispatch(AppAction.ui(.setPromotionAlert(moves: generatePromotionMoves(for: move))))
+        } else {
+            appStore.dispatch(AppAction.game(.deselectSquare))
+            appStore.dispatch(AppAction.ui(.animateMove(move: move)))
         }
     }
 
@@ -398,40 +439,36 @@ struct ReduxGameView: View {
     }
 
     @ViewBuilder
-    private func cloudErrorOverlay(isNetwork: Bool) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: isNetwork ? "wifi.slash" : "exclamationmark.icloud")
-                .font(.system(size: 36))
-                .foregroundColor(.white)
-
-            Text("cloud.error.title".localized)
+    private func cloudErrorOverlay(_ failure: CloudAIFailure) -> some View {
+        VStack(spacing: 12) {
+            Label("cloud.error.title".localized, systemImage: failure.isNetwork ? "wifi.slash" : "exclamationmark.icloud")
                 .font(.headline)
-                .foregroundColor(.white)
 
-            Text(isNetwork ? "cloud.error.network".localized : "cloud.error.api".localized)
+            Text(failure.isNetwork ? "cloud.error.network".localized : "cloud.error.api".localized)
                 .font(.subheadline)
-                .foregroundColor(.white.opacity(0.85))
-                .multilineTextAlignment(.center)
-
-            Text("cloud.error.suggestion".localized)
-                .font(.caption)
-                .foregroundColor(.white.opacity(0.7))
-                .multilineTextAlignment(.center)
 
             Button {
-                appStore.dispatch(AppAction.game(.retryCloudAI))
+                appStore.dispatch(failure.recoveryActions(offline: false))
             } label: {
                 Label("cloud.error.retry".localized, systemImage: "arrow.clockwise")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(.white.opacity(0.2), in: Capsule())
-                    .foregroundColor(.white)
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button("cloud.error.local".localized) {
+                appStore.dispatch(failure.recoveryActions(offline: true))
+            }
+            .buttonStyle(.bordered)
+
+            if failure.operation == .hint {
+                Button("action.cancel".localized, role: .cancel) {
+                    appStore.dispatch(AppAction.ui(.setCloudError(nil)))
+                }
             }
         }
-        .padding(24)
+        .multilineTextAlignment(.center)
+        .padding(16)
         .frame(maxWidth: 300)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         .shadow(color: .black.opacity(0.3), radius: 12)
     }
 

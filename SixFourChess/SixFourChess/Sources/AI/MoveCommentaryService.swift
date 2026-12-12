@@ -17,21 +17,23 @@ struct MoveCommentaryService {
     /// - Parameters:
     ///   - move: The move that was just played.
     ///   - stateAfter: `ChessState` **after** the move was applied.
-    func analyze(move: Move, stateAfter: ChessState) -> MoveComment {
-        let boardAfter = ChessBoard(state: stateAfter)
+    ///   - result: The result computed by the game reducer for this position.
+    func analyze(move: Move, stateAfter: ChessState, result: GameResult?) -> MoveComment {
         let opponent = stateAfter.currentPlayer // opponent to move after the move
 
         // -- 1. Game end --
-        if let result = boardAfter.checkGameEnd() {
+        if let result {
             return endGameComment(for: result)
         }
 
         // -- 2. Check --
         if stateAfter.isInCheck(color: opponent) {
-            let capture = move.capturedPiece != nil ? " (prise)" : ""
             return MoveComment(
+                kind: .gameEvent,
                 quality: .good,
-                message: "moveComment.check".localized + capture,
+                message: move.capturedPiece == nil
+                    ? "moveComment.check".localized
+                    : "moveComment.checkCapture".localized,
                 icon: "exclamationmark.triangle.fill",
                 accentColor: "#FF9800"
             )
@@ -40,6 +42,7 @@ struct MoveCommentaryService {
         // -- 3. Castling --
         if move.isCastling {
             return MoveComment(
+                kind: .gameEvent,
                 quality: .good,
                 message: "moveComment.castling".localized,
                 icon: "arrow.left.arrow.right",
@@ -50,6 +53,7 @@ struct MoveCommentaryService {
         // -- 4. En passant --
         if move.isEnPassant {
             return MoveComment(
+                kind: .gameEvent,
                 quality: .good,
                 message: "moveComment.enPassant".localized,
                 icon: "figure.walk",
@@ -60,6 +64,7 @@ struct MoveCommentaryService {
         // -- 5. Promotion --
         if let promo = move.promotionType {
             return MoveComment(
+                kind: .gameEvent,
                 quality: .brilliant,
                 message: "moveComment.promotion".localized(with: promo.symbol),
                 icon: "crown",
@@ -67,9 +72,20 @@ struct MoveCommentaryService {
             )
         }
 
-        // -- 6. Capture: exchange evaluation --
+        // -- 6. Capture --
+        // A capture alone does not establish that the attacking piece will be lost.
         if let captured = move.capturedPiece {
-            return evaluateCapture(attacker: move.piece, captured: captured)
+            return MoveComment(
+                kind: .gameEvent,
+                quality: .neutral,
+                message: "moveComment.capture".localized(
+                    with: move.piece.type.localizedName,
+                    captured.type.localizedName.localizedLowercase,
+                    move.to.notation
+                ),
+                icon: "arrow.down.right.circle",
+                accentColor: "#2196F3"
+            )
         }
 
         // -- 7. Quiet move: positional heuristic --
@@ -78,43 +94,11 @@ struct MoveCommentaryService {
 
     // MARK: - Private
 
-    private func evaluateCapture(attacker: Piece, captured: Piece) -> MoveComment {
-        let gain = captured.type.value - attacker.type.value
-        if gain >= 200 {
-            return MoveComment(
-                quality: .brilliant,
-                message: "moveComment.winningCapture".localized,
-                icon: "star.fill",
-                accentColor: "#FFD700"
-            )
-        } else if gain > 0 {
-            return MoveComment(
-                quality: .good,
-                message: "moveComment.goodCapture".localized,
-                icon: "hand.thumbsup.fill",
-                accentColor: "#4CAF50"
-            )
-        } else if gain == 0 {
-            return MoveComment(
-                quality: .good,
-                message: "moveComment.equalTrade".localized,
-                icon: "equal.circle",
-                accentColor: "#2196F3"
-            )
-        } else {
-            return MoveComment(
-                quality: .inaccuracy,
-                message: "moveComment.badCapture".localized,
-                icon: "exclamationmark.circle",
-                accentColor: "#FF9800"
-            )
-        }
-    }
-
     private func endGameComment(for result: GameResult) -> MoveComment {
         switch result {
         case .checkmate:
             return MoveComment(
+                kind: .gameEvent,
                 quality: .brilliant,
                 message: "moveComment.checkmate".localized,
                 icon: "crown.fill",
@@ -122,6 +106,7 @@ struct MoveCommentaryService {
             )
         case .stalemate:
             return MoveComment(
+                kind: .gameEvent,
                 quality: .good,
                 message: "moveComment.stalemate".localized,
                 icon: "equal.circle.fill",
@@ -129,6 +114,7 @@ struct MoveCommentaryService {
             )
         case .drawByRepetition:
             return MoveComment(
+                kind: .gameEvent,
                 quality: .good,
                 message: "moveComment.drawRepetition".localized,
                 icon: "repeat.circle.fill",
@@ -136,6 +122,7 @@ struct MoveCommentaryService {
             )
         case .drawByFiftyMoves:
             return MoveComment(
+                kind: .gameEvent,
                 quality: .good,
                 message: "moveComment.drawFiftyMoves".localized,
                 icon: "clock.arrow.circlepath",
@@ -143,6 +130,7 @@ struct MoveCommentaryService {
             )
         case .corruptedMatch:
             return MoveComment(
+                kind: .gameEvent,
                 quality: .inaccuracy,
                 message: "moveComment.gameOver".localized,
                 icon: "exclamationmark.circle",
@@ -156,6 +144,7 @@ struct MoveCommentaryService {
         if moveCount <= 12 {
             if isCentralPawnAdvance(move) {
                 return MoveComment(
+                    kind: .positionalAdvice,
                     quality: .good,
                     message: "moveComment.center".localized,
                     icon: "scope",
@@ -165,6 +154,7 @@ struct MoveCommentaryService {
 
             if isMinorPieceDevelopment(move) {
                 return MoveComment(
+                    kind: .positionalAdvice,
                     quality: .good,
                     message: "moveComment.developsPiece".localized,
                     icon: "figure.chess.knight",
@@ -174,6 +164,7 @@ struct MoveCommentaryService {
 
             if isPieceTowardCenter(move) {
                 return MoveComment(
+                    kind: .positionalAdvice,
                     quality: .good,
                     message: "moveComment.activatesPiece".localized,
                     icon: "arrow.up.right.circle",
@@ -182,6 +173,7 @@ struct MoveCommentaryService {
             }
 
             return MoveComment(
+                kind: .positionalAdvice,
                 quality: .good,
                 message: "moveComment.usefulDevelopment".localized,
                 icon: "arrow.forward.circle",
@@ -192,6 +184,7 @@ struct MoveCommentaryService {
         if moveCount <= 28 {
             if isPieceTowardCenter(move) {
                 return MoveComment(
+                    kind: .positionalAdvice,
                     quality: .good,
                     message: "moveComment.improvesActivity".localized,
                     icon: "arrow.up.right.circle",
@@ -200,6 +193,7 @@ struct MoveCommentaryService {
             }
 
             return MoveComment(
+                kind: .positionalAdvice,
                 quality: .good,
                 message: "moveComment.solidPosition".localized,
                 icon: "shield.lefthalf.filled",
@@ -208,6 +202,7 @@ struct MoveCommentaryService {
         }
 
         return MoveComment(
+            kind: .positionalAdvice,
             quality: .good,
             message: "moveComment.looksForWeakness".localized,
             icon: "circle.hexagongrid.fill",

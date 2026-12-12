@@ -1,5 +1,5 @@
 name: iOS Build and Test
-description: Build and test FreeChess for iOS (iPhone & iPad)
+description: Build and test SixFour for iPhone
 
 trigger:
   branches:
@@ -9,26 +9,27 @@ trigger:
     - main
 
 environment:
-  xcode: 16.0
+  xcode: "27"
 
 platform: iOS
 
 destinations:
   - platform: iOS Simulator
-    device: iPhone 16
-    os: latest
-  - platform: iOS Simulator
-    device: iPad Pro (12.9-inch) (6th generation)
+    device: iPhone 17 Pro
     os: latest
 
 actions:
   build:
-    scheme: FreeChessApp
-    configuration: Debug
+    scheme: SixFourChess Dev
+    configuration: Debug Dev
+
+  test:
+    scheme: SixFourChessTests
+    configuration: Debug Prod
 
   archive:
-    scheme: FreeChessApp
-    configuration: Release
+    scheme: SixFourChess Prod
+    configuration: Release Prod
     export_method: app-store
 
 post_actions:

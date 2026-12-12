@@ -12,9 +12,8 @@ struct ChessBoardView: View {
     let accessibilityMode: BoardAccessibilityMode
 
     // Animation state
-    @State private var animatedPiece: Piece?
+    @State private var activeAnimation: Move?
     @State private var animatedPiecePosition: CGPoint?
-    @State private var isAnimatingMove: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -36,7 +35,7 @@ struct ChessBoardView: View {
                                 let piece = board.piece(at: position)
 
                                 // Hide piece at source during animation
-                                let pieceToShow = isAnimatingMove && position == animatingMove?.from ? nil : piece
+                                let pieceToShow = position == activeAnimation?.from ? nil : piece
 
                                 SquareView(
                                     position: position,
@@ -52,7 +51,7 @@ struct ChessBoardView: View {
                                     accessibilityMode: accessibilityMode
                                 )
                                 .onTapGesture {
-                                    if !isAnimatingMove {
+                                    if animatingMove == nil {
                                         Task {
                                             await onSquareTapped(Position(row: boardRow, col: boardCol))
                                         }
@@ -66,18 +65,22 @@ struct ChessBoardView: View {
                 .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
 
                 // Animating piece overlay
-                if let piece = animatedPiece, let position = animatedPiecePosition {
+                if let piece = activeAnimation?.piece, let position = animatedPiecePosition {
                     PieceIconBuilder.piece(type: piece.type, color: piece.color, size: squareSize * 0.65)
                         .position(position)
                 }
             }
-            .onChange(of: animatingMove) { _, newMove in
-                guard let move = newMove else { return }
+            // A bot move can arrive while Settings covers the board.
+            .onChange(of: animatingMove, initial: true) { _, newMove in
+                guard activeAnimation != newMove else { return }
+                activeAnimation = newMove
+                guard let move = newMove else {
+                    animatedPiecePosition = nil
+                    return
+                }
 
                 // Get the piece before the move is applied
                 Logger.debug("Animating move: \(move.piece.type) \(move.from.notation)->\(move.to.notation)", subsystem: .ui)
-                animatedPiece = move.piece
-                isAnimatingMove = true
 
                 let fromPoint = centerOfSquare(at: move.from, squareSize: squareSize, boardSize: boardSize, geometry: geometry)
                 let toPoint = centerOfSquare(at: move.to, squareSize: squareSize, boardSize: boardSize, geometry: geometry)
@@ -91,9 +94,9 @@ struct ChessBoardView: View {
 
                 // Post-animation cleanup
                 DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+                    guard activeAnimation == move else { return }
                     Logger.debug("Animation completed", subsystem: .ui)
-                    isAnimatingMove = false
-                    animatedPiece = nil
+                    activeAnimation = nil
                     animatedPiecePosition = nil
                     onAnimationCompleted?(move)
                 }

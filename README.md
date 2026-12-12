@@ -4,6 +4,8 @@
 
 > "64 squares, centuries of chess heritage."
 
+SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and the iOS 27 SDK. See the [contribution guide](./CONTRIBUTING.md) for simulator setup and tests.
+
 ## Key features
 
 - Player vs AI gameplay with multiple difficulty levels.
@@ -17,9 +19,10 @@
 ## Privacy
 
 - Local-first experience by default.
-- Consent-driven privacy module for analytics and crash reporting.
-- SwiftData-based persistence.
-- App-level privacy policy assets in `docs/`.
+- Games and replays are stored on the device using SwiftData.
+- Optional usage logs require consent and appear only in debug builds.
+- Choosing Master allows SixFour to send chess positions (FEN) to Lichess Cloud Eval and, if needed, Stockfish Online for moves and hints.
+- Read the [2.2.x policy](https://adouanisas.github.io/six-four-chess-site/privacy/v2.2/) or browse the [versioned sources](./privacy/).
 
 ## App architecture
 

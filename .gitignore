@@ -109,5 +109,6 @@ FreeChessApp/screenshots.xcresult
 vendor/bundle/
 
 # Python
+.venv/
 __pycache__/
 *.py[cod]

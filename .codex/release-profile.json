@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "application": "SixFour",
+  "repository": "adouanisas/sixfour-chess",
+  "site_repository": "adouanisas/six-four-chess-site",
+  "base_branch": "main",
+  "project": "SixFourChess/SixFourChess.xcodeproj",
+  "schemes": {
+    "development": "SixFourChess Dev",
+    "production": "SixFourChess Prod",
+    "unit": "SixFourChessTests",
+    "ui": "SixFourChessUITests"
+  },
+  "archive_configuration": "Release Prod",
+  "bundle_id": "com.adsas.sixfour",
+  "xcode_cloud_workflow": "Soumission Prod",
+  "ci": ".github/workflows/ci.yml",
+  "instructions": "AGENTS.md",
+  "checks": {
+    "build": "xcodebuild build",
+    "unit": "bundle exec fastlane ios ci_unit_tests",
+    "ui": "xcodebuild test",
+    "screenshots": "python3 scripts/screenshots.py validate"
+  },
+  "screenshot_guide": "documentation/product/SCREENSHOTS.md",
+  "locales": [
+    "fr-FR",
+    "en-US",
+    "it"
+  ],
+  "screenshots": {
+    "device": "iPhone",
+    "profiles": [
+      "1284x2778",
+      "1206x2622"
+    ],
+    "scenes_per_locale": 5
+  },
+  "privacy_paths": {
+    "2.2.x": "/privacy/v2.2/"
+  },
+  "support_base": "https://adouanisas.github.io/six-four-chess-site/support/"
+}

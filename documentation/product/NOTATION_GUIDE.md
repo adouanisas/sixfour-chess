@@ -46,6 +46,7 @@ Examples:
 ### 2️⃣ SAN (Standard Algebraic Notation) — standard format
 
 **Where it is used:**
+- ✅ Guided replay of finished games and the Key moments list
 - ✅ Historical game samples
 - ✅ External PGN imports
 - ✅ Interop with chess databases
@@ -110,13 +111,19 @@ Move(from: g1, to: f3, piece: knight)
 | **Parsing** | Simple | More complex |
 | **Generation** | Simple | Complex |
 | **Standard** | No | Yes (FIDE) |
-| **App usage** | Internal | Import-only |
+| **App usage** | Saved moves | Import and guided replay display |
+
+### Guided replay in 2.3.0
+
+Replay starts from the initial position. For each recorded notation, `ReplayNotation` matches one legal move and checks any saved details against that move. For example, the stored `Bc4xf7` appears as `Bxf7+` when the bishop gives check. Piece letters stay international while the explanation and spoken path use the player's language.
+
+The original game stays unchanged. If a move is invalid, ambiguous or conflicts with its details, navigation stops at the last verified position. Extra details without a corresponding notation do not extend the recorded list. A game ending is explained only when the final board and the saved result agree.
 
 ---
 
 ## Code examples
 
-### Generation (LAN only)
+### Generating LAN for storage
 
 ```swift
 let board = ChessBoard()

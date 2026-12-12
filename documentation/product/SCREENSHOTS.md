@@ -57,9 +57,13 @@ Each step stages and checks its entire set before replacing its own output direc
 | `02_HintSystem` | `hint` | White can castle kingside (O-O) |
 | `03_Settings` | `settings` | Game preferences |
 | `04_PlayedGames` | `history` | Finished games with wins for each side and a draw |
-| `05_Replay` | `replay` | Replay at move 2 of 13 |
+| `05_Replay` | `replay` | Guided replay at move 11 of 13, `Bxf7+`, with the localized explanation |
 
 The tests in `SixFourChessUITests/ScreenshotTests.swift` pass `--uitesting` to skip splash and consent screens and use in-memory storage. The `--screenshot-scenario <name>` argument selects the game state. Each launch sets `-AppleLanguages` and `-AppleLocale`. The hint test checks the localized move and the first reason before saving the attachment.
+
+The replay capture opens Key moments and jumps to the check on move 11. It verifies the notation, progress and localized explanation before taking the image. The separate `testGuidedReplay` regression runs in CI without creating a Store image. It checks both entries, dismissal, the jump, the black king’s reply on e7, checkmate and backward navigation. Keep the replay image fifth in each language.
+
+For an accessibility check, increase the text size on a test device, open the list, cancel and reopen it. Select the same entry twice. Verify that the explanation scrolls into view, the controls stay reachable and VoiceOver reads the explanation once. Check that the next move clears it. Record the device, OS, language and text size.
 
 ## Verification without Xcode
 

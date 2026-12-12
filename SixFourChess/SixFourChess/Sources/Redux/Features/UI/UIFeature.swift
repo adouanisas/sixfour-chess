@@ -35,6 +35,23 @@ enum ActiveSheet: Equatable, Identifiable {
     }
 }
 
+struct CloudAIFailure: Equatable {
+    enum Operation { case aiMove, hint }
+
+    let operation: Operation
+    let isNetwork: Bool
+
+    /// Apply the difficulty change before starting the search on the same board.
+    func recoveryActions(offline: Bool) -> [AppAction] {
+        var actions: [AppAction] = [.ui(.setCloudError(nil))]
+        if offline {
+            actions.append(.game(.changeDifficulty(difficulty: .expert)))
+        }
+        actions.append(.game(operation == .hint ? .requestHint : .triggerAIMove))
+        return actions
+    }
+}
+
 struct UIState: Equatable {
     enum CurrentScreen {
         case game
@@ -50,8 +67,7 @@ struct UIState: Equatable {
     var currentHint: String
     var errorAlertTitle: String
     var errorAlertMessage: String
-    var showCloudError: Bool
-    var cloudErrorIsNetwork: Bool
+    var cloudError: CloudAIFailure?
     var currentMoveComment: MoveComment?
     var animatingMove: Move?
 
@@ -66,8 +82,7 @@ struct UIState: Equatable {
         currentHint: "",
         errorAlertTitle: "",
         errorAlertMessage: "",
-        showCloudError: false,
-        cloudErrorIsNetwork: false,
+        cloudError: nil,
         currentMoveComment: nil,
         animatingMove: nil
     )
@@ -93,12 +108,21 @@ enum UIAction: ReduxAction {
     case dismissAlert
     case showSheet(ActiveSheet)
     case dismissSheet
-    case setCloudError(show: Bool, isNetwork: Bool)
+    case setCloudError(CloudAIFailure?)
     case showMoveComment(MoveComment)
     case clearMoveComment
 }
 
 let uiReducer: ReduxReducer<UIState> = { state, action in
+    if let gameAction = (action as? AppAction)?.gameAction {
+        switch gameAction {
+        case .newGame, .resetGame, .restoreSnapshot, .endGame, .makeMove, .changeDifficulty:
+            state.cloudError = nil
+        default:
+            break
+        }
+        return
+    }
     guard let uiAction = (action as? AppAction)?.uiAction else { return }
 
     switch uiAction {
@@ -163,9 +187,8 @@ let uiReducer: ReduxReducer<UIState> = { state, action in
     case .dismissSheet:
         state.activeSheet = nil
 
-    case .setCloudError(let show, let isNetwork):
-        state.showCloudError = show
-        state.cloudErrorIsNetwork = isNetwork
+    case .setCloudError(let failure):
+        state.cloudError = failure
 
     case .showMoveComment(let comment):
         state.currentMoveComment = comment

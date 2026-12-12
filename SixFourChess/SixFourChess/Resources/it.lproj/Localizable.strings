@@ -355,7 +355,7 @@
 "cloud.error.title" = "Servizio Maestro non disponibile";
 "cloud.error.network" = "Controlla la tua connessione internet";
 "cloud.error.api" = "Il servizio Stockfish è temporaneamente non disponibile";
-"cloud.error.suggestion" = "Puoi cambiare la difficoltà nelle impostazioni per giocare in locale";
+"cloud.error.local" = "Continua offline a livello Esperto";
 "cloud.error.retry" = "Riprova";
 
 "loading.game" = "Caricamento partita...";

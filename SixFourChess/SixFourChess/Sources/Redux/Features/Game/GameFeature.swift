@@ -67,7 +67,6 @@ enum GameAction: ReduxAction {
     case clearAvailableMoves
     case setAIThinking(isThinking: Bool)
     case triggerAIMove
-    case retryCloudAI
     case aiMoveCalculated(move: Move)
     case requestHint
     case setHint(move: Move)
@@ -116,6 +115,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
         state.availableMoves = []
         state.suggestedMove = nil
         state.isThinking = false
+        state.isCalculatingHint = false
         state.startedAt = Date()
         state.isArchivedInHistory = false
         state.hintsRemaining = 3
@@ -126,6 +126,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
         state.selectedPosition = nil
         state.availableMoves = []
         state.isThinking = false
+        state.isCalculatingHint = false
 
     case .resetGame:
         state.board.state = ChessState()
@@ -135,6 +136,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
         state.availableMoves = []
         state.suggestedMove = nil
         state.isThinking = false
+        state.isCalculatingHint = false
         state.startedAt = Date()
         state.isArchivedInHistory = false
         state.hintsRemaining = 3
@@ -151,6 +153,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
 
     case .makeMove(let move):
         state.board.makeMove(move)
+        state.isCalculatingHint = false
         state.selectedPosition = nil
         state.availableMoves = []
         state.suggestedMove = nil
@@ -160,7 +163,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
             state.isActive = false
         }
 
-    case .triggerAIMove, .retryCloudAI, .aiMoveCalculated, .promotePawn:
+    case .triggerAIMove, .aiMoveCalculated, .promotePawn:
         break
 
     case .requestHint:
@@ -198,6 +201,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
         )
 
     case .changeDifficulty(let difficulty):
+        state.isCalculatingHint = false
         if case .ai(let config) = state.mode {
             state.mode = .ai(AIConfig(
                 whiteEnabled: config.whiteEnabled,

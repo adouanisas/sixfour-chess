@@ -540,3 +540,59 @@
 "profile.imageError" = "Impossibile caricare l'immagine selezionata.";
 "profile.nameTaken" = "Questo nome è già utilizzato da un altro giocatore.";
 "action.save" = "Salva";
+
+// MARK: - Guided replay
+"replay.moments" = "Momenti chiave";
+"replay.empty" = "Nessun momento chiave tra le mosse disponibili.";
+"replay.stopped" = "La riproduzione si ferma prima della mossa %d perché è mancante o non valida.";
+"replay.mismatch" = "Il risultato registrato non corrisponde alla posizione finale.";
+"replay.loading" = "Preparazione della riproduzione…";
+"replay.move" = "Mossa %d";
+"replay.close" = "Chiudi";
+"replay.entry" = "%@, %@, %@, %@";
+"replay.check" = "Scacco";
+"replay.checkCapture" = "Cattura con scacco";
+"replay.promotion" = "Promozione";
+"replay.enPassant" = "Presa en passant";
+"replay.kingSideCastle" = "Arrocco corto";
+"replay.queenSideCastle" = "Arrocco lungo";
+
+// MARK: - Replay pieces and captures
+"replay.piece.white.king" = "Il re bianco";
+"replay.piece.white.queen" = "La regina bianca";
+"replay.piece.white.rook" = "La torre bianca";
+"replay.piece.white.bishop" = "L’alfiere bianco";
+"replay.piece.white.knight" = "Il cavallo bianco";
+"replay.piece.white.pawn" = "Il pedone bianco";
+"replay.piece.black.king" = "Il re nero";
+"replay.piece.black.queen" = "La regina nera";
+"replay.piece.black.rook" = "La torre nera";
+"replay.piece.black.bishop" = "L’alfiere nero";
+"replay.piece.black.knight" = "Il cavallo nero";
+"replay.piece.black.pawn" = "Il pedone nero";
+"replay.target.queen" = "la regina";
+"replay.target.rook" = "la torre";
+"replay.target.bishop" = "l’alfiere";
+"replay.target.knight" = "il cavallo";
+"replay.target.pawn" = "il pedone";
+
+// MARK: - Replay explanations
+"replay.movePiece" = "%@ va in %@.";
+"replay.moveAndCheck" = "%@ va in %@ e dà scacco.";
+"replay.take" = "%@ cattura %@ in %@.";
+"replay.takeAndCheck" = "%@ cattura %@ in %@ e dà scacco.";
+"replay.promote" = "%@ raggiunge %@ e viene promosso a %@.";
+"replay.takeAndPromote" = "%@ cattura %@ in %@ e viene promosso a %@.";
+"replay.takeEnPassant" = "%@ va in %@ e cattura en passant il pedone che si trovava in %@.";
+"replay.castle" = "%@ si sposta da %@ a %@ e la torre da %@ a %@.";
+"replay.discovered" = "Questa mossa permette a un altro pezzo di dare scacco.";
+"replay.reply.white" = "Il Bianco deve parare lo scacco.";
+"replay.reply.black" = "Il Nero deve parare lo scacco.";
+"replay.inCheck.white" = "Il re bianco è sotto scacco.";
+"replay.inCheck.black" = "Il re nero è sotto scacco.";
+"replay.mate.white" = "Il re bianco è sotto scacco e nessuna mossa legale può salvarlo. È scacco matto.";
+"replay.mate.black" = "Il re nero è sotto scacco e nessuna mossa legale può salvarlo. È scacco matto.";
+"replay.stalemate.white" = "Il re bianco non è sotto scacco e il Bianco non ha mosse legali. La partita è patta per stallo.";
+"replay.stalemate.black" = "Il re nero non è sotto scacco e il Nero non ha mosse legali. La partita è patta per stallo.";
+"replay.repetition" = "È la terza volta che tocca allo stesso giocatore in questa posizione. La partita è patta.";
+"replay.fiftyMoves" = "Ogni giocatore ha fatto 50 mosse senza catture né mosse di pedone. La partita è patta.";

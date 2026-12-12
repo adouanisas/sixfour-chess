@@ -11,6 +11,8 @@ import AVFoundation
 import UIKit // Required for UIApplicationDelegate
 
 class AppDelegate: NSObject, UIApplicationDelegate {
+    private let audioSessionQueue = DispatchQueue(label: "com.adsas.sixfour.audio-session")
+
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         // Configure audio session for proper mixing with other audio
@@ -25,14 +27,15 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
     
     private func configureAudioSession() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-            // Activate without interrupting other audio
-            try audioSession.setActive(true, options: [])
-            print("✅ [AppDelegate] Audio session configured for ambient playback with mixWithOthers")
-        } catch {
-            print("⚠️ [AppDelegate] Failed to configure audio session: \(error.localizedDescription)")
+        // Audio activation may block while the system negotiates the current route.
+        audioSessionQueue.async {
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+                try session.setActive(true, options: [])
+            } catch {
+                print("⚠️ [AppDelegate] Failed to configure audio session: \(error.localizedDescription)")
+            }
         }
     }
 }

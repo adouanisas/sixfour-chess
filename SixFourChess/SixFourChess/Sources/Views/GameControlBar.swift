@@ -51,7 +51,8 @@ struct GameControlBar: View {
             color: .orange,
             disabled: gameState.isThinking || gameState.isCalculatingHint || gameState.isCurrentPlayerAI
                 || gameState.gameResult != nil || gameState.hintsRemaining == 0
-                || appStore.state.uiState.cloudError != nil || appStore.state.uiState.animatingMove != nil,
+                || appStore.state.uiState.cloudError != nil || appStore.state.uiState.animatingMove != nil
+                || appStore.state.uiState.showPromotionAlert,
             accessibilityHint: "a11y.hint.getHelp".localized(with: gameState.hintsRemaining),
             identifier: "hintButton"
         ) {

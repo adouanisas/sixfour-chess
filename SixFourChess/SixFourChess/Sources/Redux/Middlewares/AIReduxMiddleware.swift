@@ -109,19 +109,26 @@ final class AIReduxMiddleware: ReduxMiddleware {
     }
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
-        guard let appAction = action as? AppAction,
-              case .game(let gameAction) = appAction else {
-            return emptyFlow()
-        }
-
+        guard let appAction = action as? AppAction else { return emptyFlow() }
         let gameState = state.gameState
+
+        // The player has committed a move before its animation or promotion picker finishes.
+        switch appAction {
+        case .ui(.animateMove), .ui(.setPromotionAlert), .game(.promotePawn):
+            if gameState.isCalculatingHint {
+                cancelSearch()
+                dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+            }
+        default:
+            break
+        }
+        guard case .game(let gameAction) = appAction else { return emptyFlow() }
 
         // A search result belongs only to the position and difficulty that requested it.
         switch gameAction {
         case .newGame, .resetGame, .restoreSnapshot, .endGame, .makeMove, .changeDifficulty:
             guard !gameState.isThinking else { return emptyFlow() }
-            searchTask?.cancel()
-            searchTask = nil
+            cancelSearch()
         default:
             break
         }
@@ -188,7 +195,8 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
         case .triggerAIMove:
             guard gameState.isActive, gameState.isCurrentPlayerAI, !gameState.isThinking,
-                  state.uiState.cloudError == nil else { return emptyFlow() }
+                  searchTask == nil, state.uiState.animatingMove == nil,
+                  !state.uiState.showAIPromotionAlert, state.uiState.cloudError == nil else { return emptyFlow() }
             Logger.debug("AI move triggered for \(gameState.board.currentPlayer)", subsystem: .game)
             calculateAIMove(gameState: gameState)
             return emptyFlow()
@@ -196,10 +204,10 @@ final class AIReduxMiddleware: ReduxMiddleware {
         case .requestHint:
             guard gameState.isActive, !gameState.isCurrentPlayerAI, !gameState.isThinking,
                   !gameState.isCalculatingHint, state.uiState.animatingMove == nil,
-                  state.uiState.cloudError == nil else { return emptyFlow() }
+                  !state.uiState.showPromotionAlert, state.uiState.cloudError == nil else { return emptyFlow() }
             Logger.info("Hint requested", subsystem: .game)
             guard gameState.hintsRemaining > 0 else {
-                dispatchContext.dispatch(AppAction.ui(.setErrorAlert(
+                dispatchContext.dispatchNow(AppAction.ui(.setErrorAlert(
                     title: "help.limit.title".localized,
                     message: "help.limit.message".localized
                 )))
@@ -335,6 +343,11 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
     // MARK: - AI Calculation
 
+    private func cancelSearch() {
+        searchTask?.cancel()
+        searchTask = nil
+    }
+
     private func cloudMove(
         using cloud: StockfishCloudAI,
         board: ChessBoard,
@@ -355,11 +368,11 @@ final class AIReduxMiddleware: ReduxMiddleware {
         let failure = CloudAIFailure(operation: operation, isNetwork: isNetwork)
         switch operation {
         case .aiMove:
-            dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
+            dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
         case .hint:
-            dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
+            dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
         }
-        dispatchContext.dispatch(AppAction.ui(.setCloudError(failure)))
+        dispatchContext.dispatchNow(AppAction.ui(.setCloudError(failure)))
         return nil
     }
 
@@ -431,9 +444,11 @@ final class AIReduxMiddleware: ReduxMiddleware {
         }
 
         Logger.debug("AI thinking started... (Cloud: \(cloudAI != nil), RAG: \(ragAI != nil))", subsystem: .game)
-        dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: true)))
-
         searchTask = Task {
+            guard !Task.isCancelled else { return }
+            defer { if !Task.isCancelled { searchTask = nil } }
+            // A reset may cancel this task before it starts. Never enqueue a separate busy flag.
+            dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: true)))
             do {
                 // Short delay so the UI can show the thinking indicator.
                 try await Task.sleep(nanoseconds: 500_000_000)
@@ -466,18 +481,18 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
                 if let bestMove = bestMove {
                     Logger.success("AI found move: \(bestMove.piece.type) \(positionToChessNotation(bestMove.from))->\(positionToChessNotation(bestMove.to))", subsystem: .game)
-                    dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
+                    dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
 
                     // Check whether this is a promotion and show the alert before playing it.
                     if let promotionType = bestMove.promotionType {
                         Logger.info("AI promotes pawn to \(promotionType)", subsystem: .game)
-                        dispatchContext.dispatch(AppAction.ui(.setAIPromotionAlert(pieceType: promotionType, move: bestMove)))
+                        dispatchContext.dispatchNow(AppAction.ui(.setAIPromotionAlert(pieceType: promotionType, move: bestMove)))
                     } else {
-                        dispatchContext.dispatch(AppAction.ui(.animateMove(move: bestMove)))
+                        dispatchContext.dispatchNow(AppAction.ui(.animateMove(move: bestMove)))
                     }
                 } else {
                     Logger.warning("AI found no valid move", subsystem: .game)
-                    dispatchContext.dispatch(AppAction.game(.setAIThinking(isThinking: false)))
+                    dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
                 }
             } catch {
                 Logger.debug("AI calculation cancelled", subsystem: .game)
@@ -490,7 +505,7 @@ final class AIReduxMiddleware: ReduxMiddleware {
     /// Utilise RAGChessAI si disponible pour un meilleur conseil,
     /// sinon fallback sur ChessAI legacy.
     private func calculateHint(gameState: GameState) {
-        dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: true)))
+        dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: true)))
 
         // Create a temporary AI instance for the hint.
         // Cloud (.master) > RAG > Legacy — same pipeline as the main bot.
@@ -499,6 +514,7 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
         searchTask = Task {
             guard !Task.isCancelled else { return }
+            defer { if !Task.isCancelled { searchTask = nil } }
             var hintMove: Move?
 
             // 0. Essayer Stockfish Cloud pour la difficulté .master
@@ -533,13 +549,13 @@ final class AIReduxMiddleware: ReduxMiddleware {
                 Logger.success("Hint found: \(hintMove.piece.type) \(positionToChessNotation(hintMove.from))->\(positionToChessNotation(hintMove.to))", subsystem: .game)
                 let hintText = formatDetailedHintText(for: hintMove, board: gameState.board)
 
-                dispatchContext.dispatch(AppAction.game(.setHint(move: hintMove)))
-                dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
-                dispatchContext.dispatch(AppAction.ui(.setHintAlert(hint: hintText)))
+                dispatchContext.dispatchNow(AppAction.game(.setHint(move: hintMove)))
+                dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+                dispatchContext.dispatchNow(AppAction.ui(.setHintAlert(hint: hintText)))
             } else {
                 Logger.warning("No hint available", subsystem: .game)
-                dispatchContext.dispatch(AppAction.game(.setCalculatingHint(isCalculating: false)))
-                dispatchContext.dispatch(AppAction.ui(.setHintAlert(hint: "help.noMoves".localized)))
+                dispatchContext.dispatchNow(AppAction.game(.setCalculatingHint(isCalculating: false)))
+                dispatchContext.dispatchNow(AppAction.ui(.setHintAlert(hint: "help.noMoves".localized)))
             }
         }
     }

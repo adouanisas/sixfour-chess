@@ -1,26 +1,177 @@
 {
-  "$schema": "https://cyclonedx.org/schema/bom-1.5.schema.json",
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:cdff0e97-2eff-4429-8295-b0c5f9053245",
+  "serialNumber": "urn:uuid:0d650190-c411-4592-b8fb-258ad7277b0e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-12T14:04:51Z",
+    "timestamp": "2026-12-13T10:47:34Z",
     "component": {
       "type": "application",
       "name": "SixFour",
-      "version": "2.2.2",
-      "licenses": [{ "license": { "id": "MIT" } }]
+      "version": "2.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
     }
   },
   "components": [
+    {
+      "type": "machine-learning-model",
+      "name": "nnue.mlmodelc",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "file",
+          "name": "nnue.mlmodelc/analytics/coremldata.bin",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "33054caaab7c93e1f2a8e10362a4e1aa321d05f47be11454149e960437a9765d"
+            }
+          ],
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "nnue.mlmodelc/coremldata.bin",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f8b4f7d5d044d546cbedfd9e83acc4c0a37145b8fa52b7da1266f0b859a00355"
+            }
+          ],
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "nnue.mlmodelc/metadata.json",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "64c685092b7ae65107b082ac9568c57bdec91f9ecdb98e3f5f2d413dd6088118"
+            }
+          ],
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "nnue.mlmodelc/model.mil",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4b9feca882d075541793f514dcd78892f8358b68e809109fa82f15048f456bb1"
+            }
+          ],
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "nnue.mlmodelc/weights/weight.bin",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "63069d9953b613396ad80fe9264e30e7cd5cbc38ccfb8e1a408d97230bbddb89"
+            }
+          ],
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "opening_book.bin",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e947044b6fe7448d5957694c21fbcf338a5ef33c73bd0457fa308188339bcb06"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
     {
       "type": "library",
       "name": "fastlane",
       "version": "2.238.0",
       "purl": "pkg:gem/fastlane@2.238.0",
-      "scope": "optional",
-      "licenses": [{ "license": { "id": "MIT" } }]
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "Development and CI only. See Gemfile.lock for transitive gems.",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "78e9252df2224c7e427012638e41051edfa29b133a40fda883fd2f1c13a77b98"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "name": "Lichess Cloud Eval",
+      "endpoints": [
+        "https://lichess.org/api/cloud-eval"
+      ],
+      "description": "Master mode position evaluation (FEN)."
+    },
+    {
+      "name": "Stockfish Online",
+      "endpoints": [
+        "https://stockfish.online/api/s/v2.php"
+      ],
+      "description": "Master mode fallback position evaluation (FEN)."
     }
   ]
 }

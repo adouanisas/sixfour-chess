@@ -1,3 +1,5 @@
-SixFour currently has no direct third-party runtime component.
+SixFour uses system frameworks and includes its own chess engine, Core ML model
+and opening book. No third-party library is linked separately by the app target.
 
-See THIRD_PARTY_NOTICES.md for development and CI dependencies, and sbom.cdx.json for the machine-readable SBOM.
+See ASSET_PROVENANCE.md for bundled resources, THIRD_PARTY_NOTICES.md for
+external services and tooling, and sbom.cdx.json for the scoped CycloneDX inventory.

@@ -52,21 +52,21 @@ COPY: Dict[str, Dict[str, CopyBlock]] = {
         "02_HintSystem": CopyBlock("Guidance", "3 hints per game", "Get clear help when you need your next move."),
         "03_Settings": CopyBlock("Control", "A clear, polished experience", "Adjust difficulty, sound, feedback, and privacy."),
         "04_PlayedGames": CopyBlock("History", "Your finished games stay here", "Keep a local record of your completed matches."),
-        "05_Replay": CopyBlock("Replay", "Replay every move", "Step through the game directly on the board."),
+        "05_Replay": CopyBlock("Replay", "Revisit key moments", "See why it’s check and how to get out of it."),
     },
     "fr": {
         "01_GameBoard": CopyBlock("SixFour", "Les échecs, simplement", "Jouez localement contre l’IA, sans distraction."),
         "02_HintSystem": CopyBlock("Aide", "3 aides par partie", "Obtenez un conseil clair pour votre prochain coup."),
         "03_Settings": CopyBlock("Réglages", "Une expérience claire et soignée", "Ajustez difficulté, sons, retours et confidentialité."),
         "04_PlayedGames": CopyBlock("Historique", "Vos parties terminées restent ici", "Retrouvez l’historique local de vos parties jouées."),
-        "05_Replay": CopyBlock("Replay", "Rejouez chaque coup", "Revivez la partie directement sur l’échiquier."),
+        "05_Replay": CopyBlock("Relecture", "Retrouvez les moments clés", "Comprenez l’échec, puis rejouez la réponse."),
     },
     "it": {
         "01_GameBoard": CopyBlock("SixFour", "Scacchi, in semplicità", "Gioca localmente contro l’IA, senza distrazioni."),
         "02_HintSystem": CopyBlock("Aiuto", "3 aiuti per partita", "Ricevi un consiglio chiaro per la tua prossima mossa."),
         "03_Settings": CopyBlock("Impostazioni", "Un’esperienza chiara e curata", "Regola difficoltà, suoni, feedback e privacy."),
         "04_PlayedGames": CopyBlock("Storico", "Le tue partite concluse restano qui", "Ritrova lo storico locale delle partite giocate."),
-        "05_Replay": CopyBlock("Replay", "Rivedi ogni mossa", "Rivivi la partita direttamente sulla scacchiera."),
+        "05_Replay": CopyBlock("Replay", "Ritrova i momenti chiave", "Scopri perché è scacco e rivedi la risposta."),
     },
 }
 

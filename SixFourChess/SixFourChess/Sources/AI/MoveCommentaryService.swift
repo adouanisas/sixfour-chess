@@ -19,15 +19,15 @@ struct MoveCommentaryService {
     ///   - stateAfter: `ChessState` **after** the move was applied.
     ///   - result: The result computed by the game reducer for this position.
     func analyze(move: Move, stateAfter: ChessState, result: GameResult?) -> MoveComment {
-        let opponent = stateAfter.currentPlayer // opponent to move after the move
-
         // -- 1. Game end --
         if let result {
             return endGameComment(for: result)
         }
 
         // -- 2. Check --
-        if stateAfter.isInCheck(color: opponent) {
+        let inCheck = stateAfter.isInCheck(color: stateAfter.currentPlayer)
+        switch MoveHighlight.classify(move, inCheck: inCheck) {
+        case .check:
             return MoveComment(
                 kind: .gameEvent,
                 quality: .good,
@@ -37,10 +37,7 @@ struct MoveCommentaryService {
                 icon: "exclamationmark.triangle.fill",
                 accentColor: "#FF9800"
             )
-        }
-
-        // -- 3. Castling --
-        if move.isCastling {
+        case .castle:
             return MoveComment(
                 kind: .gameEvent,
                 quality: .good,
@@ -48,10 +45,7 @@ struct MoveCommentaryService {
                 icon: "arrow.left.arrow.right",
                 accentColor: "#4CAF50"
             )
-        }
-
-        // -- 4. En passant --
-        if move.isEnPassant {
+        case .enPassant:
             return MoveComment(
                 kind: .gameEvent,
                 quality: .good,
@@ -59,10 +53,7 @@ struct MoveCommentaryService {
                 icon: "figure.walk",
                 accentColor: "#4CAF50"
             )
-        }
-
-        // -- 5. Promotion --
-        if let promo = move.promotionType {
+        case .promotion(let promo):
             return MoveComment(
                 kind: .gameEvent,
                 quality: .brilliant,
@@ -70,6 +61,8 @@ struct MoveCommentaryService {
                 icon: "crown",
                 accentColor: "#FFD700"
             )
+        case nil:
+            break
         }
 
         // -- 6. Capture --

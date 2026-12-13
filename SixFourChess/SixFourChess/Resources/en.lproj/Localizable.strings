@@ -540,3 +540,61 @@
 "profile.imageError" = "Unable to load the selected image.";
 "profile.nameTaken" = "This name is already taken by another player.";
 "action.save" = "Save";
+
+// MARK: - Guided replay
+"replay.moments" = "Key moments";
+"replay.empty" = "No key moments in the available moves.";
+"replay.stopped" = "Replay stops before move %d because it is missing or invalid.";
+"replay.mismatch" = "The recorded result doesn’t match the final position.";
+"replay.loading" = "Preparing replay…";
+"replay.move" = "Move %d";
+"replay.close" = "Close";
+"replay.entry" = "%@, %@, %@, %@";
+"replay.path" = "%@ from %@ to %@";
+"replay.missingNotation" = "Some moves have no recorded notation. Replay ends at the last documented move.";
+"replay.check" = "Check";
+"replay.checkCapture" = "Capture with check";
+"replay.promotion" = "Promotion";
+"replay.enPassant" = "En passant capture";
+"replay.kingSideCastle" = "Kingside castling";
+"replay.queenSideCastle" = "Queenside castling";
+
+// MARK: - Replay pieces and captures
+"replay.piece.white.king" = "The white king";
+"replay.piece.white.queen" = "The white queen";
+"replay.piece.white.rook" = "The white rook";
+"replay.piece.white.bishop" = "The white bishop";
+"replay.piece.white.knight" = "The white knight";
+"replay.piece.white.pawn" = "The white pawn";
+"replay.piece.black.king" = "The black king";
+"replay.piece.black.queen" = "The black queen";
+"replay.piece.black.rook" = "The black rook";
+"replay.piece.black.bishop" = "The black bishop";
+"replay.piece.black.knight" = "The black knight";
+"replay.piece.black.pawn" = "The black pawn";
+"replay.target.queen" = "the queen";
+"replay.target.rook" = "the rook";
+"replay.target.bishop" = "the bishop";
+"replay.target.knight" = "the knight";
+"replay.target.pawn" = "the pawn";
+
+// MARK: - Replay explanations
+"replay.movePiece" = "%@ moves to %@.";
+"replay.moveAndCheck" = "%@ moves to %@ and gives check.";
+"replay.take" = "%@ captures %@ on %@.";
+"replay.takeAndCheck" = "%@ captures %@ on %@ and gives check.";
+"replay.promote" = "%@ reaches %@ and promotes to a %@.";
+"replay.takeAndPromote" = "%@ captures %@ on %@ and promotes to a %@.";
+"replay.takeEnPassant" = "%@ moves to %@ and captures the pawn on %@ en passant.";
+"replay.castle" = "%@ moves from %@ to %@ and the rook from %@ to %@.";
+"replay.discovered" = "This move lets another piece give check.";
+"replay.reply.white" = "White must get out of check.";
+"replay.reply.black" = "Black must get out of check.";
+"replay.inCheck.white" = "The white king is in check.";
+"replay.inCheck.black" = "The black king is in check.";
+"replay.mate.white" = "The white king is in check and no legal move can save it. It’s checkmate.";
+"replay.mate.black" = "The black king is in check and no legal move can save it. It’s checkmate.";
+"replay.stalemate.white" = "The white king is not in check and White has no legal move. The game is drawn by stalemate.";
+"replay.stalemate.black" = "The black king is not in check and Black has no legal move. The game is drawn by stalemate.";
+"replay.repetition" = "The same position has occurred three times with the same side to move. The game is a draw.";
+"replay.fiftyMoves" = "Each side has made 50 moves without a capture or a pawn move. The game is a draw.";

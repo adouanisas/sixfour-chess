@@ -8,7 +8,7 @@ import Testing
     func localizedPolicyForReleaseLine(identifier: String) {
         let locale = Locale(identifier: identifier)
         let file = identifier.hasPrefix("fr") ? "privacy-fr.html" : identifier.hasPrefix("it") ? "privacy-it.html" : ""
-        let base = "https://adouanisas.github.io/six-four-chess-site/privacy/v2.2/"
+        let base = "https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/"
         #expect(AppLinks.privacyPolicy(for: locale).absoluteString == base + file)
     }
 

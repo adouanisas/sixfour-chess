@@ -44,7 +44,8 @@ xcodebuild test -project "$project" -scheme SixFourChessUITests \
   -destination "$destination" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
   -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testNewGameConfirmation \
   -only-testing:SixFourChessAppUITests/SixFourChessAppUITests/testPlaySuggestedCastleWithAndWithoutSelectingKing \
-  -only-testing:SixFourChessAppUITests/ScreenshotTests/testSettings
+  -only-testing:SixFourChessAppUITests/ScreenshotTests/testSettings \
+  -only-testing:SixFourChessAppUITests/ScreenshotTests/testGuidedReplay
 ```
 
 Use the [screenshot guide](documentation/product/SCREENSHOTS.md) for capture and validation. Keep one writer per output directory. Record the revision, environment, actual results and skipped checks. Distinguish simulator tests from signed device tests.

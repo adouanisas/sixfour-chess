@@ -540,3 +540,61 @@
 "profile.imageError" = "Impossible de charger l'image sélectionnée.";
 "profile.nameTaken" = "Ce nom est déjà utilisé par un autre joueur.";
 "action.save" = "Enregistrer";
+
+// MARK: - Guided replay
+"replay.moments" = "Moments clés";
+"replay.empty" = "Aucun moment clé dans les coups disponibles.";
+"replay.stopped" = "La relecture s’arrête avant le coup %d, qui est manquant ou invalide.";
+"replay.mismatch" = "Le résultat enregistré ne correspond pas à la position finale.";
+"replay.loading" = "Préparation de la relecture…";
+"replay.move" = "Coup %d";
+"replay.close" = "Fermer";
+"replay.entry" = "%@, %@, %@, %@";
+"replay.path" = "%@ de %@ à %@";
+"replay.missingNotation" = "Certains coups n’ont pas de notation. La relecture s’arrête au dernier coup noté.";
+"replay.check" = "Échec";
+"replay.checkCapture" = "Échec avec prise";
+"replay.promotion" = "Promotion";
+"replay.enPassant" = "Prise en passant";
+"replay.kingSideCastle" = "Petit roque";
+"replay.queenSideCastle" = "Grand roque";
+
+// MARK: - Replay pieces and captures
+"replay.piece.white.king" = "Le roi blanc";
+"replay.piece.white.queen" = "La dame blanche";
+"replay.piece.white.rook" = "La tour blanche";
+"replay.piece.white.bishop" = "Le fou blanc";
+"replay.piece.white.knight" = "Le cavalier blanc";
+"replay.piece.white.pawn" = "Le pion blanc";
+"replay.piece.black.king" = "Le roi noir";
+"replay.piece.black.queen" = "La dame noire";
+"replay.piece.black.rook" = "La tour noire";
+"replay.piece.black.bishop" = "Le fou noir";
+"replay.piece.black.knight" = "Le cavalier noir";
+"replay.piece.black.pawn" = "Le pion noir";
+"replay.target.queen" = "la dame";
+"replay.target.rook" = "la tour";
+"replay.target.bishop" = "le fou";
+"replay.target.knight" = "le cavalier";
+"replay.target.pawn" = "le pion";
+
+// MARK: - Replay explanations
+"replay.movePiece" = "%@ va en %@.";
+"replay.moveAndCheck" = "%@ va en %@ et donne échec.";
+"replay.take" = "%@ prend %@ en %@.";
+"replay.takeAndCheck" = "%@ prend %@ en %@ et donne échec.";
+"replay.promote" = "%@ atteint %@ et est promu en %@.";
+"replay.takeAndPromote" = "%@ prend %@ en %@ et est promu en %@.";
+"replay.takeEnPassant" = "%@ va en %@ et prend en passant le pion qui se trouvait en %@.";
+"replay.castle" = "%@ passe de %@ à %@ et la tour de %@ à %@.";
+"replay.discovered" = "Ce coup permet à une autre pièce de donner échec.";
+"replay.reply.white" = "Les Blancs doivent parer l’échec.";
+"replay.reply.black" = "Les Noirs doivent parer l’échec.";
+"replay.inCheck.white" = "Le roi blanc est en échec.";
+"replay.inCheck.black" = "Le roi noir est en échec.";
+"replay.mate.white" = "Le roi blanc est en échec et aucun coup légal ne peut le sauver. C’est mat.";
+"replay.mate.black" = "Le roi noir est en échec et aucun coup légal ne peut le sauver. C’est mat.";
+"replay.stalemate.white" = "Le roi blanc n’est pas en échec et les Blancs n’ont aucun coup légal. La partie est nulle par pat.";
+"replay.stalemate.black" = "Le roi noir n’est pas en échec et les Noirs n’ont aucun coup légal. La partie est nulle par pat.";
+"replay.repetition" = "La même position s’est présentée trois fois et c’était au même camp de jouer. La partie est nulle.";
+"replay.fiftyMoves" = "Chaque camp a joué 50 coups sans prise ni mouvement de pion. La partie est nulle.";

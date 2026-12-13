@@ -1,14 +1,14 @@
 import Foundation
 
 /// Result of an in-progress game.
-enum GameResult: Equatable, Codable {
+nonisolated enum GameResult: Equatable, Codable, Sendable {
     case checkmate(winner: PieceColor)
     case stalemate
     case drawByRepetition
     case drawByFiftyMoves
     case corruptedMatch  // 🆕 Match corrompu (erreur de reconstruction)
 
-    var description: String {
+    @MainActor var description: String {
         switch self {
         case .checkmate(let winner):
             let winnerName = winner == .white ? "result.checkmate.white".localized : "result.checkmate.black".localized

@@ -4,57 +4,458 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SixFour Chess - Privacy Policy</title>
+    <meta name="description" content="Privacy policy for SixFour Chess 2.3.x">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 860px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #222; }
-        header, footer { padding: 24px 0; }
-        h1, h2, h3 { line-height: 1.25; }
-        .card { background: #f6f7f9; padding: 18px; border-radius: 14px; margin: 18px 0; }
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #e8f5e9; color: #1b5e20; font-size: 0.85rem; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: #1d1d1f;
+            background: #fafafa;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1d1d1f;
+        }
+
+        .last-updated {
+            color: #6e6e73;
+            font-size: 0.95em;
+            margin-top: 10px;
+        }
+
+        .publisher {
+            color: #515154;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .language-nav {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            border-radius: 12px;
+        }
+
+        .language-nav a {
+            display: inline-block;
+            margin: 0 12px;
+            padding: 8px 20px;
+            text-decoration: none;
+            color: #06c;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .language-nav a:hover {
+            background: rgba(0, 102, 204, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .language-nav a.active {
+            background: #06c;
+            color: #fff;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            color: #1d1d1f;
+            border-bottom: 3px solid #8b5a2b;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            color: #2c2c2e;
+        }
+
+        h4 {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            color: #3a3a3c;
+        }
+
+        p {
+            margin-bottom: 18px;
+            color: #1d1d1f;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 18px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            color: #1d1d1f;
+        }
+
+        strong {
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f7;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            padding: 25px;
+            border-left: 5px solid #8b5a2b;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-required {
+            background: #8b5a2b;
+            color: #fff;
+        }
+
+        .badge-optional {
+            background: #e0e0e0;
+            color: #515154;
+        }
+
+        .contact-info {
+            background: #f5f5f7;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+        }
+
+        .contact-info p {
+            margin-bottom: 12px;
+        }
+
+        footer {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            color: #6e6e73;
+            font-size: 0.9em;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1c1c1e;
+            }
+
+            .container {
+                background: #2c2c2e;
+            }
+
+            h1, h2, h3, h4, p, li, strong, th {
+                color: #f5f5f7;
+            }
+
+            header {
+                border-bottom-color: #3a3a3c;
+            }
+
+            .last-updated, .publisher {
+                color: #a1a1a6;
+            }
+
+            .language-nav {
+                background: linear-gradient(135deg, #3a3a3c 0%, #2c2c2e 100%);
+            }
+
+            .language-nav a {
+                color: #5eb3f6;
+            }
+
+            .language-nav a:hover {
+                background: rgba(94, 179, 246, 0.15);
+            }
+
+            .language-nav a.active {
+                background: #0a84ff;
+            }
+
+            h2 {
+                border-bottom-color: #b48c64;
+            }
+
+            th {
+                background: #3a3a3c;
+            }
+
+            th, td {
+                border-bottom-color: #3a3a3c;
+            }
+
+            tr:hover {
+                background: #3a3a3c;
+            }
+
+            .highlight {
+                background: linear-gradient(135deg, #3a3220 0%, #2d2716 100%);
+                border-left-color: #b48c64;
+            }
+
+            .contact-info {
+                background: #3a3a3c;
+            }
+
+            a {
+                color: #5eb3f6;
+            }
+
+            .language-nav a.active {
+                color: #fff;
+            }
+
+            td {
+                color: #f5f5f7;
+            }
+
+            .badge-optional {
+                background: #48484a;
+                color: #a1a1a6;
+            }
+
+            footer {
+                border-top-color: #3a3a3c;
+                color: #a1a1a6;
+            }
+
+            footer a {
+                color: #5eb3f6;
+            }
+
+            table {
+                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Privacy Policy for SixFour Chess</h1>
-        <p><strong>Last updated:</strong> February 15, 2026</p>
-        <p><strong>Publisher:</strong> ADOUANI SAS</p>
-        <p><strong>App:</strong> SixFour Chess</p>
-    </header>
-    <nav aria-label="Language">
-        <a href="index.html" hreflang="en" lang="en" aria-current="page">English</a> · <a href="privacy-fr.html" hreflang="fr" lang="fr">Français</a> · <a href="privacy-it.html" hreflang="it" lang="it">Italiano</a>
-    </nav>
+    <div class="container">
+        <header>
+            <div class="logo">&#9823;</div>
+            <h1>Privacy Policy for SixFour Chess 2.3.x</h1>
+            <p class="last-updated"><strong>Last Updated:</strong> December 13, 2026</p>
+            <p class="publisher"><strong>Publisher:</strong> ADOUANI SAS</p>
+            <p class="publisher"><strong>Application:</strong> SixFour - Chess Game (iOS)</p>
+        </header>
 
-    <section class="card">
-        <h2>Overview</h2>
-        <p>SixFour Chess is designed to be local-first. By default, game data stays on your device. We do not use advertising SDKs or social media SDKs.</p>
-        <p class="badge">No advertising identifiers</p>
-    </section>
+        <nav class="language-nav">
+            <strong>Select Language:</strong>
+            <a href="index.html" class="active">English</a>
+            <a href="privacy-fr.html">Fran&ccedil;ais</a>
+            <a href="privacy-it.html">Italiano</a>
+        </nav>
 
-    <h2>Data we collect</h2>
-    <p>We do not collect personal data for offline play.</p>
+        <main>
+            <h2>Overview</h2>
+            <p>SixFour is an iPhone chess application focused on local play against the AI. This version of the app no longer offers online multiplayer. We are committed to protecting your privacy and clearly explaining what stays on your device and what may use the network.</p>
 
-    <h3>Optional features</h3>
-    <ul>
-        <li>Local game history and preferences are stored on your device.</li>
-        <li>Master difficulty may send only the current chess position in FEN format to external analysis services.</li>
-        <li>Consent-driven analytics and crash reporting may be enabled only if you accept them in the app.</li>
-    </ul>
+            <h2>Data Controller</h2>
+            <div class="contact-info">
+                <p><strong>ADOUANI SAS</strong></p>
+                <p><strong>Email:</strong> <a href="mailto:adouani.sas@gmail.com">adouani.sas@gmail.com</a></p>
+            </div>
 
-    <h2>Third-party services</h2>
-    <ul>
-        <li>Lichess Cloud Eval: https://lichess.org/api/cloud-eval</li>
-        <li>Stockfish Online: https://stockfish.online/api/s/v2.php</li>
-    </ul>
+            <h2>What stays on your device</h2>
+            <p>Most of SixFour works entirely on your device. The app stores locally only:</p>
+            <ul>
+                <li>Your current game state</li>
+                <li>Your local history of finished games</li>
+                <li>Your move-by-move replay data</li>
+                <li>Your chosen difficulty and preferences</li>
+                <li>Your settings for sound and in-game coaching messages</li>
+            </ul>
+            <p>Guided replay finds key moments and explains them entirely on your iPhone, even for games played on Master. Opening a replay does not send game positions to an analysis service.</p>
+            <p>This local data is not uploaded to our servers.</p>
 
-    <h2>Local storage</h2>
-    <p>Game history, settings, and snapshots remain on the device unless you uninstall the app or delete them from inside the app.</p>
+            <h2>What may use the network</h2>
+            <div class="highlight">
+                <p>The app may use the network only in limited situations:</p>
+                <ul>
+                    <li><strong>Master difficulty:</strong> SixFour may send the board position in FEN format for an AI move or a hint.</li>
+                    <li>Opening a policy or support link connects your browser to the destination site.</li>
+                </ul>
+            </div>
 
-    <h2>Contact</h2>
-    <p>Email: <a href="mailto:adouani.sas@gmail.com">adouani.sas@gmail.com</a></p>
-    <p>Support: <a href="https://github.com/adouanisas/sixfour-chess/issues">GitHub Issues</a></p>
-    <p>Source: <a href="https://github.com/adouanisas/sixfour-chess">SixFour</a></p>
+            <h3>Cloud analysis for Master difficulty</h3>
+            <p>When you select <strong>Master</strong>, SixFour first requests an evaluation from Lichess Cloud Eval. If it cannot obtain a usable move, it can send the same position to Stockfish Online. These requests include the position and analysis settings.</p>
+            <ul>
+                <li>No account is required</li>
+                <li>No email address is sent</li>
+                <li>No name, contacts, photos, or location data are sent</li>
+                <li>SixFour does not send the full move history or your preferences with an analysis request</li>
+            </ul>
 
-    <footer>
-        <p><em>This policy applies to the current v2.3 privacy pages.</em></p>
-    </footer>
+            <h2>Third-party services</h2>
+
+            <h3>Cloud analysis providers</h3>
+            <p>For Master difficulty only, SixFour may contact:</p>
+            <ul>
+                <li><a href="https://lichess.org/privacy">lichess.org/privacy</a></li>
+                <li><a href="https://stockfish.online">stockfish.online</a></li>
+            </ul>
+            <p>These services receive chess position data to calculate a move or suggest one. Their own privacy policies apply to the processing they perform.</p>
+            <p>During online analysis, the service you connect to also receives your IP address. Lichess reports that it logs connection data. We do not know how long these services retain chess positions. SixFour does not use this information for advertising tracking.</p>
+
+            <h3>No advertising services</h3>
+            <p>SixFour does not use:</p>
+            <ul>
+                <li>Advertising SDKs</li>
+                <li>Advertising identifiers (IDFA)</li>
+                <li>Social media SDKs</li>
+                <li>Online multiplayer or matchmaking services</li>
+            </ul>
+
+            <h2>Permissions</h2>
+            <p>SixFour does not request access to sensitive device features.</p>
+            <ul>
+                <li><strong>Network access:</strong> only for Master difficulty analysis and website links</li>
+                <li>No location access</li>
+                <li>No camera access</li>
+                <li>No microphone access</li>
+                <li>No photo library access</li>
+                <li>No contacts access</li>
+            </ul>
+
+            <h2>Data security</h2>
+            <p>Your local data benefits from iOS application sandboxing and device-level protections. Network exchanges used for Master difficulty rely on HTTPS connections provided by the third-party services involved.</p>
+
+            <h2>Your rights</h2>
+            <p>Under GDPR, you may contact us for any question related to this policy or to any processing under our responsibility.</p>
+
+            <h3>Access and deletion</h3>
+            <ul>
+                <li><strong>Local data:</strong> you can remove it by uninstalling the app.</li>
+                <li><strong>Questions or requests:</strong> contact us at <strong><a href="mailto:adouani.sas@gmail.com">adouani.sas@gmail.com</a></strong>.</li>
+            </ul>
+
+            <h3>Response time</h3>
+            <p>We aim to respond within 30 days.</p>
+
+            <h2>Privacy preferences</h2>
+            <p>SixFour includes privacy controls in the app. These preferences are stored locally on your device and applied immediately.</p>
+            <p>In version 2.3.0, the optional usage statistics setting controls local logs in debug builds. SixFour does not upload those logs. This setting is independent of the difficulty you select.</p>
+            <p>The app is currently centered on local play. There is no online account, no matchmaking, and no player profile hosted by us.</p>
+
+            <h2>Legal basis</h2>
+            <ul>
+                <li><strong>Local gameplay and storage:</strong> legitimate interest in providing the core functionality of the app.</li>
+                <li><strong>Master difficulty network analysis:</strong> necessary to provide the feature you explicitly choose to use.</li>
+            </ul>
+
+            <h2>Retention period</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data Type</th>
+                        <th>Retention Period</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Current game, history, preferences</td>
+                        <td>Until deletion by you or app uninstall</td>
+                    </tr>
+                    <tr>
+                        <td>Master difficulty position requests</td>
+                        <td>Not retained by us</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>Children's privacy</h2>
+            <p>SixFour can be used by players of all ages. Because the app primarily works locally and does not require an account, personal data exposure is limited.</p>
+
+            <h2>Changes to this policy</h2>
+            <p>We may update this policy when the app changes. The date shown at the top of the page indicates the latest revision.</p>
+
+            <h2>Contact information</h2>
+            <div class="contact-info">
+                <p><strong>Data Controller:</strong> ADOUANI SAS</p>
+                <p><strong>Email:</strong> <a href="mailto:adouani.sas@gmail.com">adouani.sas@gmail.com</a></p>
+            </div>
+
+            <div class="contact-info">
+                <p><strong>Supervisory Authority (France):</strong></p>
+                <p>CNIL - Commission Nationale de l'Informatique et des Libert&eacute;s</p>
+                <p>3 Place de Fontenoy - TSA 80715 - 75334 PARIS CEDEX 07</p>
+                <p>Phone: +33 1 53 73 22 22</p>
+                <p>Website: <a href="https://www.cnil.fr">www.cnil.fr</a></p>
+            </div>
+        </main>
+
+        <footer>
+            <p><em>App version: 2.3.x</em></p>
+            <p style="margin-top: 20px;">
+                <a href="https://github.com/adouanisas/sixfour-chess">Source code</a> |
+                <a href="https://github.com/adouanisas/sixfour-chess/issues">Support</a> |
+                <a href="https://apps.apple.com/app/id6755084189">Download on App Store</a>
+            </p>
+        </footer>
+    </div>
 </body>
 </html>

@@ -59,15 +59,20 @@ final class ScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func revealHistoryLink(in app: XCUIApplication) -> XCUIElement {
-        let link = app.descendants(matching: .any)["playedGamesHistoryLink"]
+    private func revealRow(_ row: XCUIElement, in app: XCUIApplication) {
         if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
-            // Settings creates rows lazily. The history link may not exist yet.
+            // Both Settings and the history list create their rows lazily.
             for _ in 0..<4 {
-                if link.waitForExistence(timeout: 1) && link.isHittable { break }
+                if row.waitForExistence(timeout: 1) && row.isHittable { break }
                 app.swipeUp()
             }
         }
+    }
+
+    @MainActor
+    private func revealHistoryLink(in app: XCUIApplication) -> XCUIElement {
+        let link = app.descendants(matching: .any)["playedGamesHistoryLink"]
+        revealRow(link, in: app)
         return link
     }
 
@@ -134,6 +139,7 @@ final class ScreenshotTests: XCTestCase {
         let whiteWin: String
         let blackWin: String
         let draw: String
+        let secondMove: String
         let replayProgress: String
         let replayExplanation: String
     }
@@ -141,17 +147,17 @@ final class ScreenshotTests: XCTestCase {
     private let historyLabels = [
         "en": HistoryLabels(
             whiteWin: "Checkmate! White won", blackWin: "Checkmate! Black won",
-            draw: "Draw! Threefold repetition", replayProgress: "Move 11 of 13",
+            draw: "Draw! Threefold repetition", secondMove: "Move 2 of 13", replayProgress: "Move 11 of 13",
             replayExplanation: "The white bishop captures the pawn on f7 and gives check. Black must get out of check."
         ),
         "fr": HistoryLabels(
             whiteWin: "Échec et mat ! Les blancs ont gagné", blackWin: "Échec et mat ! Les noirs ont gagné",
-            draw: "Match nul ! Répétition triple de la position", replayProgress: "Coup 11 sur 13",
+            draw: "Match nul ! Répétition triple de la position", secondMove: "Coup 2 sur 13", replayProgress: "Coup 11 sur 13",
             replayExplanation: "Le fou blanc prend le pion en f7 et donne échec. Les Noirs doivent parer l’échec."
         ),
         "it": HistoryLabels(
             whiteWin: "Scacco matto! Il bianco ha vinto", blackWin: "Scacco matto! Il nero ha vinto",
-            draw: "Patta! Ripetizione tripla della posizione", replayProgress: "Mossa 11 di 13",
+            draw: "Patta! Ripetizione tripla della posizione", secondMove: "Mossa 2 di 13", replayProgress: "Mossa 11 di 13",
             replayExplanation: "L’alfiere bianco cattura il pedone in f7 e dà scacco. Il Nero deve parare lo scacco."
         )
     ]
@@ -174,6 +180,7 @@ final class ScreenshotTests: XCTestCase {
                 // A NavigationLink may combine the result and date into a single label.
                 let row = app.descendants(matching: .any)
                     .matching(NSPredicate(format: "label CONTAINS %@", result)).firstMatch
+                revealRow(row, in: app)
                 XCTAssertTrue(row.waitForExistence(timeout: 5), "Missing result: \(result)")
             }
             takeScreenshot(app, name: "\(lang.code)_04_PlayedGames")
@@ -229,8 +236,17 @@ final class ScreenshotTests: XCTestCase {
     func testReplay() throws {
         for lang in languages {
             let app = openReplay(language: lang.code, locale: lang.locale)
+            let labels = try XCTUnwrap(historyLabels[lang.code])
+            XCTAssertTrue(app.staticTexts[labels.whiteWin].waitForExistence(timeout: 5))
+            let next = app.buttons["replay_chevron.forward"]
+            XCTAssertTrue(next.waitForExistence(timeout: 5))
+            next.tap()
+            next.tap()
+            let secondMove = app.staticTexts[labels.secondMove]
+            XCTAssertTrue(secondMove.waitForExistence(timeout: 5))
+            XCTAssertTrue(secondMove.isHittable)
             app.buttons["replay_moments"].tap()
-            showCheck(app, labels: try XCTUnwrap(historyLabels[lang.code]))
+            showCheck(app, labels: labels)
             takeScreenshot(app, name: "\(lang.code)_05_Replay")
             app.terminate()
         }

@@ -65,7 +65,7 @@ The replay capture opens Key moments and jumps to the check on move 11. It verif
 
 For an accessibility check, increase the text size on a test device, open the list, cancel and reopen it. Select the same entry twice. Verify that the explanation scrolls into view, the controls stay reachable and VoiceOver reads the explanation once. Check that the next move clears it. Record the device, OS, language and text size.
 
-Run `testPlayedGamesHistory`, `testReplay` and `testGuidedReplay` at both the default and maximum Dynamic Type sizes on a dedicated simulator. At accessibility sizes the tests scroll to reveal the history row. The replay checks the start of the explanation and the forward control before scrolling back to the counter. Both the counter and explanation must still be reachable together. Restore the original text size after testing. Keep these diagnostic attachments separate from Store captures.
+Run `testSettings`, `testPlayedGamesHistory`, `testReplay` and `testGuidedReplay` at both the default and maximum Dynamic Type sizes on a dedicated simulator. At accessibility sizes the tests scroll to reveal the history link and game results. In each language, replay checks the result and advances twice to verify the second move before jumping to move 11. At accessibility sizes it checks the start of the explanation and the forward control before scrolling back to the counter. Both the counter and explanation must still be reachable together. Restore the original text size after testing. Keep these diagnostic attachments separate from Store captures.
 
 ## Verification without Xcode
 

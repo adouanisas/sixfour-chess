@@ -65,6 +65,8 @@ The replay capture opens Key moments and jumps to the check on move 11. It verif
 
 For an accessibility check, increase the text size on a test device, open the list, cancel and reopen it. Select the same entry twice. Verify that the explanation scrolls into view, the controls stay reachable and VoiceOver reads the explanation once. Check that the next move clears it. Record the device, OS, language and text size.
 
+Run `testPlayedGamesHistory`, `testReplay` and `testGuidedReplay` at both the default and maximum Dynamic Type sizes on a dedicated simulator. At accessibility sizes the tests scroll to reveal the history row. The replay checks the start of the explanation and the forward control before scrolling back to the counter. Both the counter and explanation must still be reachable together. Restore the original text size after testing. Keep these diagnostic attachments separate from Store captures.
+
 ## Verification without Xcode
 
 The following commands exercise the safeguards in temporary directories and check the existing raw and Store sets. Validation checks exact names, dimensions, PNG integrity, duplicate pixels and Store opacity. It also renders each composition again in memory and compares the RGB pixels with the corresponding Store PNG. Use the same SF Pro fonts and Python/Pillow environment for composition and validation. This check requires no sidecar files or embedded metadata.

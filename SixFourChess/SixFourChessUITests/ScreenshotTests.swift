@@ -14,6 +14,7 @@
 //      -resultBundlePath ./screenshots.xcresult
 //
 
+import UIKit
 import XCTest
 
 final class ScreenshotTests: XCTestCase {
@@ -55,6 +56,19 @@ final class ScreenshotTests: XCTestCase {
         let settingsButton = app.buttons["settingsButton"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5), "Settings button should exist")
         settingsButton.tap()
+    }
+
+    @MainActor
+    private func revealHistoryLink(in app: XCUIApplication) -> XCUIElement {
+        let link = app.descendants(matching: .any)["playedGamesHistoryLink"]
+        if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
+            // Settings creates rows lazily. The history link may not exist yet.
+            for _ in 0..<4 {
+                if link.waitForExistence(timeout: 1) && link.isHittable { break }
+                app.swipeUp()
+            }
+        }
+        return link
     }
 
     // MARK: - Screenshot 1: Game Board
@@ -105,7 +119,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(board.waitForExistence(timeout: 10), "Chess board should appear for \(lang.code)")
 
             tapSettingsButton(app)
-            let historyLink = app.descendants(matching: .any)["playedGamesHistoryLink"]
+            let historyLink = revealHistoryLink(in: app)
             XCTAssertTrue(historyLink.waitForExistence(timeout: 5), "Settings should open for \(lang.code)")
 
             takeScreenshot(app, name: "\(lang.code)_03_Settings")
@@ -151,7 +165,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(board.waitForExistence(timeout: 10), "Chess board should appear for \(lang.code)")
 
             tapSettingsButton(app)
-            let historyLink = app.descendants(matching: .any)["playedGamesHistoryLink"]
+            let historyLink = revealHistoryLink(in: app)
             XCTAssertTrue(historyLink.waitForExistence(timeout: 5), "Played games history link should exist for \(lang.code)")
             historyLink.tap()
 
@@ -174,7 +188,7 @@ final class ScreenshotTests: XCTestCase {
         let app = launchApp(language: language, locale: locale, scenario: "replay")
         XCTAssertTrue(app.otherElements["chessBoardView"].waitForExistence(timeout: 10))
         tapSettingsButton(app)
-        let history = app.descendants(matching: .any)["playedGamesHistoryLink"]
+        let history = revealHistoryLink(in: app)
         XCTAssertTrue(history.waitForExistence(timeout: 5))
         history.tap()
         let game = app.descendants(matching: .any)
@@ -195,6 +209,19 @@ final class ScreenshotTests: XCTestCase {
         let explanation = app.staticTexts["replay_explanation"]
         XCTAssertEqual(app.staticTexts["replay_notation"].label, "Bxf7+")
         XCTAssertEqual(explanation.label, labels.replayExplanation)
+        if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
+            // Replay anchors the explanation, not the counter, at accessibility sizes.
+            let next = app.buttons["replay_chevron.forward"]
+            XCTAssertTrue(next.isHittable && explanation.isHittable)
+            XCTAssertGreaterThanOrEqual(explanation.frame.minY, app.navigationBars.firstMatch.frame.maxY - 2)
+            XCTAssertLessThan(explanation.frame.minY + 44, next.frame.minY)
+            if !progress.isHittable && progress.frame.minY < explanation.frame.minY {
+                let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.24))
+                let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.57))
+                top.press(forDuration: 0.15, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
+            XCTAssertTrue(next.isHittable)
+        }
         XCTAssertTrue(progress.isHittable && explanation.isHittable)
     }
 

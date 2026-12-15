@@ -11,7 +11,7 @@ SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and th
 - Player vs AI gameplay with multiple difficulty levels.
 - Local move generation and legal-move validation.
 - In-game hinting and tactical suggestion.
-- Local match history and replay.
+- Local match history and guided replay. In a finished game, open **Key moments** and choose **Analyze this game** to find missed mates in one, immediate mates that could have been prevented and newly exposed pieces. Compare a verified alternative with the recorded move or jump to a decision from the tactical summary.
 - Standard chess rules: castling, en passant, promotion, check/checkmate, stalemate, repetition, 50-move rule.
 - Optional NNUE/CoreML support for stronger evaluation.
 - Accessibility-first flow with VoiceOver-aware announcements.
@@ -22,7 +22,8 @@ SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and th
 - Games and replays are stored on the device using SwiftData.
 - Optional usage logs require consent and appear only in debug builds.
 - Choosing Master allows SixFour to send chess positions (FEN) to Lichess Cloud Eval and, if needed, Stockfish Online for moves and hints.
-- Read the [2.2.x policy](https://adouanisas.github.io/six-four-chess-site/privacy/v2.2/) or browse the [versioned sources](./privacy/).
+- Tactical replay runs on the device even for Master games. It uses no hints and saves no analysis or scores.
+- Browse the [versioned privacy policies](./privacy/).
 
 ## App architecture
 

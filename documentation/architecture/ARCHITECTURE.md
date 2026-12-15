@@ -1,6 +1,6 @@
 # SixFourChess Architecture (Current Release)
 
-Last updated: 2026-08-15
+Last updated: 2026-12-15
 
 ## Overview
 
@@ -57,9 +57,10 @@ SixFourChess/SixFourChess/Sources/
   2. `AccessibilityReduxMiddleware`
   3. `AudioHapticReduxMiddleware`
   4. `SettingsReduxMiddleware`
-  5. `AIReduxMiddleware`
-  6. `GameLogicReduxMiddleware`
-  7. `EffectsReduxMiddleware`
+  5. `ReplayAnalysisMiddleware`
+  6. `AIReduxMiddleware`
+  7. `GameLogicReduxMiddleware`
+  8. `EffectsReduxMiddleware`
 
 Middleware executes side effects (move generation, async AI, persistence, analytics logging, vibration/audio announcements), then updates state where needed through mutations.
 
@@ -74,6 +75,16 @@ Middleware executes side effects (move generation, async AI, persistence, analyt
 - Game end detection is performed in game reducer after each legal move.
 - If next turn is AI, `EffectsReduxMiddleware` dispatches `.triggerAIMove`.
 - AI middleware calculates a move and dispatches `.aiMoveCalculated(move:)`.
+
+## Tactical replay in 2.4
+
+The replay screen builds a validated timeline before offering analysis. A UI action starts a cancellable service in ReplayAnalysisMiddleware. It sends a value copy of the timeline to ReplayTactics off the main actor. Closing the game cancels the request and clears its transient state. A request identifier keeps stale results out of a newer session.
+
+Replay frames omit undo history. ReplayTactics rebuilds one history from the validated moves to preserve repetition and fifty-move draws. It stops at a terminal position and never scans past the validated prefix. A legal mating move found after one decision is also the evidence for a missed mate if the next move fails to mate. A conceded mate requires a defense against every legal mating reply.
+
+For exposure, compare legal captures before and after the move. Check immediate legal recaptures on the resulting board, including captures after promotion and en passant. Show only a factual observation when no example eliminates the threat without allowing an immediate mate or an unreciprocated capture. A sacrifice can have compensation.
+
+One chronological row per half-move combines the original event and tactical categories. The summary counts each decision once per side and category, even if several pieces are exposed. A comparison derives a separate board from the preceding frame. Results stay in memory and never enter game actions, hints, cloud evaluation, analytics or persistence.
 
 ## AI Stack
 

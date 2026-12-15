@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ReplaySummary: View {
+    @Environment(\.colorScheme) private var colorScheme
     let entries: [ReplayEntry]
     let partial: Bool
     let select: (Int) -> Void
@@ -15,10 +16,13 @@ struct ReplaySummary: View {
                 Text("tactics.none".localized)
             } else {
                 ForEach([PieceColor.white, .black], id: \.self) { side in
-                    Section("color.\(side.rawValue)".localized) {
+                    Section {
                         ForEach(TacticalFinding.Kind.allCases, id: \.self) { kind in
                             category(side, kind)
                         }
+                    } header: {
+                        Text("color.\(side.rawValue)".localized)
+                            .themedForeground(colorScheme)
                     }
                 }
             }
@@ -35,7 +39,7 @@ struct ReplaySummary: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("color.\(side.rawValue)".localized + ", \(name), \(moves.count)")
         if moves.isEmpty {
-            label.foregroundStyle(.secondary)
+            label.themedForeground(colorScheme)
         } else {
             NavigationLink {
                 List(moves) { move in
@@ -61,6 +65,7 @@ struct ReplaySummary: View {
 
 struct ReplayComparisonView<Board: View>: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var alternative = false
     let comparison: ReplayComparison
     let board: (ChessState) -> Board
@@ -97,16 +102,20 @@ struct ReplayComparisonView<Board: View>: View {
         } label: {
             HStack {
                 Image(systemName: active ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(AppTheme.replayActionColor(for: colorScheme))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline)
                     Text(path).font(.subheadline)
                 }
                 .multilineTextAlignment(.leading)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer()
             }
             .padding()
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))
+            .background(AppTheme.cardBackgroundColor(for: colorScheme), in: RoundedRectangle(cornerRadius: 16))
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("\(title), \(path)")
         .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityIdentifier("tactics_\(key)")

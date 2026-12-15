@@ -16,7 +16,52 @@ struct ChessBoardView: View {
     @State private var animatedPiecePosition: CGPoint?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @ScaledMetric(relativeTo: .subheadline) private var axisWidth: CGFloat = 21
+
     var body: some View {
+        // Keep the labels outside the playable area, including at accessibility sizes.
+        // Taps and animation share the same inner geometry.
+        grid
+            .padding(.leading, axisWidth)
+            .padding(.bottom, axisWidth)
+            .overlay(alignment: .leading) {
+                VStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { row in
+                        coordinate(String(isFlipped ? row + 1 : 8 - row))
+                            .frame(minHeight: 0, maxHeight: .infinity)
+                    }
+                }
+                .frame(width: axisWidth)
+                .padding(.bottom, axisWidth)
+                .accessibilityHidden(true)
+            }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { column in
+                        coordinate(String(Self.files[isFlipped ? 7 - column : column]))
+                            .frame(minWidth: 0, maxWidth: .infinity)
+                    }
+                }
+                .frame(height: axisWidth)
+                .padding(.leading, axisWidth)
+                .accessibilityHidden(true)
+            }
+            .background(AppTheme.cardBackgroundColor(for: .light))
+            .aspectRatio(1, contentMode: .fit)
+            .accessibilityIdentifier("chessBoardView")
+    }
+
+    private static let files = Array("abcdefgh")
+
+    private func coordinate(_ value: String) -> some View {
+        Text(value)
+            .font(.subheadline.monospacedDigit().weight(.semibold))
+            .foregroundStyle(.black)
+            .lineLimit(1)
+            .minimumScaleFactor(0.35)
+    }
+
+    private var grid: some View {
         GeometryReader { geometry in
             let squareSize = min(geometry.size.width, geometry.size.height) / 8
             let boardSize = squareSize * 8
@@ -45,8 +90,6 @@ struct ChessBoardView: View {
                                     isLastMove: isLastMoveSquare(row: boardRow, col: boardCol),
                                     isKingInCheck: isKingInCheck(at: position),
                                     squareSize: squareSize,
-                                    displayRow: row,
-                                    displayCol: col,
                                     isFlipped: isFlipped,
                                     accessibilityMode: accessibilityMode
                                 )
@@ -102,8 +145,6 @@ struct ChessBoardView: View {
                 }
             }
         }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityIdentifier("chessBoardView")
     }
 
     private func centerOfSquare(at position: Position, squareSize: CGFloat, boardSize: CGFloat, geometry: GeometryProxy) -> CGPoint {
@@ -147,8 +188,6 @@ struct SquareView: View {
     let isLastMove: Bool
     let isKingInCheck: Bool
     let squareSize: CGFloat
-    let displayRow: Int
-    let displayCol: Int
     let isFlipped: Bool
     let accessibilityMode: BoardAccessibilityMode
 
@@ -274,27 +313,6 @@ struct SquareView: View {
                 Circle()
                     .fill(Color.green.opacity(0.5))
                     .frame(width: squareSize * 0.3, height: squareSize * 0.3)
-                    .accessibilityHidden(true) // Already covered by the label.
-            }
-
-            // Coordinates (a-h, 1-8).
-            if position.row == 7 {
-                let fileIndex = isFlipped ? displayCol : position.col
-                Text(String("abcdefgh"["abcdefgh".index("abcdefgh".startIndex, offsetBy: fileIndex)]))
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor((position.row + position.col) % 2 == 0 ? .brown : .white.opacity(0.9))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(2)
-                    .accessibilityHidden(true) // Already covered by the label.
-            }
-
-            if position.col == 0 {
-                let rankValue = isFlipped ? displayRow + 1 : 8 - position.row
-                Text("\(rankValue)")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor((position.row + position.col) % 2 == 0 ? .brown : .white.opacity(0.9))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(2)
                     .accessibilityHidden(true) // Already covered by the label.
             }
         }

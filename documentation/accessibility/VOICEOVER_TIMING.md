@@ -78,6 +78,20 @@ let isVoiceOverEnabled = UIAccessibility.isVoiceOverRunning
 
 If VoiceOver is enabled, prefer longer grouped announcements and small delays between dependent UI updates.
 
+## Replay checks
+
+`ScreenshotTests.testTactics` audits the replay, analyzed moments, summary and
+alternative position in English, French and Italian. Run it at the default
+text size and the largest accessibility size. Inspect the file and rank labels
+along the edges of the board and check that the summary link wraps.
+
+With VoiceOver enabled, confirm each square speaks its coordinate once. Check
+that unavailable transport controls are announced as disabled. Open the missed
+move from the summary, switch between the two lines and listen for the selected
+state. Dismiss the comparison and check that focus returns to the replay
+without a duplicate announcement. Record the focused element, device, locale
+and text size.
+
 ## Summary
 
 1. Use short delays for state reads after dispatch.

@@ -256,6 +256,7 @@ final class ScreenshotTests: XCTestCase {
     func testTactics() throws {
         for lang in languages {
             let app = openReplay(language: lang.code, locale: lang.locale, scenario: "tactics")
+            try app.performAccessibilityAudit()
             app.buttons["replay_moments"].tap()
             let analyze = app.buttons["tactics_analyze"]
             revealRow(analyze, in: app)
@@ -269,11 +270,13 @@ final class ScreenshotTests: XCTestCase {
             let summary = app.buttons["tactics_summary"]
             if !summary.isHittable { app.swipeDown() }
             XCTAssertTrue(summary.waitForExistence(timeout: 5))
+            try app.performAccessibilityAudit()
             summary.tap()
             let category = app.buttons["tactics_black_missed"]
             revealRow(category, in: app)
             XCTAssertTrue(category.waitForExistence(timeout: 5))
             XCTAssertTrue(category.label.contains("1"))
+            try app.performAccessibilityAudit()
             category.tap()
             let jump = app.buttons["tactics_jump_4"]
             XCTAssertTrue(jump.waitForExistence(timeout: 5))
@@ -298,6 +301,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(alternative.label.contains("h4"))
             alternative.tap()
             XCTAssertTrue(alternative.isSelected)
+            try app.performAccessibilityAudit()
             played.tap()
             XCTAssertTrue(played.isSelected)
             alternative.tap()

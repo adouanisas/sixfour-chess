@@ -28,7 +28,7 @@ struct PlayedGameReplayView: View {
     @State private var jumpedToMoment = false
 
     private var cardColor: Color {
-        AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.9 : 0.86)
+        AppTheme.cardBackgroundColor(for: colorScheme)
     }
 
     var body: some View {
@@ -88,6 +88,7 @@ struct PlayedGameReplayView: View {
             ReplayComparisonView(comparison: pair, board: replayBoard)
         }
         .background(GameBackgroundView())
+        .tint(AppTheme.replayActionColor(for: colorScheme))
         .navigationTitle("history.played.detail.title".localized)
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
@@ -139,7 +140,7 @@ struct PlayedGameReplayView: View {
                 game.finishedAt.formatted(date: .abbreviated, time: .shortened)
             ))
             .font(.caption)
-            .themedForeground(colorScheme, secondary: true)
+            .foregroundStyle(.primary)
 
             if let stoppedAt = timeline?.stoppedAt ?? (loadFailed ? 1 : nil) {
                 Text(stoppedAt > game.moveHistory.count && !loadFailed
@@ -188,7 +189,7 @@ struct PlayedGameReplayView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("history.replay.moveIndex".localized(with: currentPly, count))
                         .font(.subheadline.monospacedDigit())
-                        .themedForeground(colorScheme, secondary: true)
+                        .themedForeground(colorScheme)
 
                     Text(currentPly == 0 ? "history.replay.start".localized : frame.san)
                         .font(currentPly == 0 ? .headline : .system(.title3, design: .monospaced).weight(.semibold))
@@ -208,7 +209,7 @@ struct PlayedGameReplayView: View {
                         .background(AppTheme.accentColor(for: colorScheme).opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
-                .themedAccent(colorScheme)
+                .foregroundStyle(AppTheme.replayActionColor(for: colorScheme))
                 .accessibilityIdentifier("replay_moments")
             }
 
@@ -290,20 +291,35 @@ struct PlayedGameReplayView: View {
             }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .foregroundStyle(disabled
-                ? AppTheme.secondaryTextColor(for: colorScheme).opacity(0.5)
-                : AppTheme.accentColor(for: colorScheme))
-            .background(cardColor, in: RoundedRectangle(cornerRadius: 16))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReplayControlStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
         .accessibilityIdentifier("replay_\(icon)")
     }
 }
 
+private struct ReplayControlStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var colorScheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16)
+        configuration.label
+            .foregroundStyle(isEnabled ? AppTheme.replayActionColor(for: colorScheme) : Color.primary)
+            .background(AppTheme.cardBackgroundColor(for: colorScheme), in: shape)
+            .overlay {
+                if !isEnabled {
+                    shape.strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                }
+            }
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+    }
+}
+
 private struct ReplayMomentsSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let timeline: ReplayTimeline
@@ -329,7 +345,16 @@ private struct ReplayMomentsSheet: View {
                                           partial: timeline.stoppedAt != nil || timeline.resultMismatch,
                                           select: select)
                         } label: {
-                            Label("tactics.summary".localized, systemImage: "list.bullet.indent")
+                            HStack(spacing: 12) {
+                                Image(systemName: "list.bullet.indent")
+                                    .foregroundStyle(.tint)
+                                    .accessibilityHidden(true)
+                                Text("tactics.summary".localized)
+                                    .lineLimit(nil)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .layoutPriority(1)
+                            }
+                            .padding(.vertical, 6)
                         }
                         .accessibilityIdentifier("tactics_summary")
                         if findings.isEmpty {
@@ -369,6 +394,7 @@ private struct ReplayMomentsSheet: View {
                 }
             }
         }
+        .tint(AppTheme.replayActionColor(for: colorScheme))
         .presentationDetents([.large])
     }
 
@@ -381,7 +407,7 @@ private struct ReplayMomentsSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\("replay.move".localized(with: moment.ply)) · \(moment.sideName)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .themedForeground(colorScheme)
                 details {
                     Text(moment.san)
                         .font(.system(.headline, design: .monospaced))

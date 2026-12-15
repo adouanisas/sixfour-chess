@@ -598,3 +598,22 @@
 "replay.stalemate.black" = "The black king is not in check and Black has no legal move. The game is drawn by stalemate.";
 "replay.repetition" = "The same position has occurred three times with the same side to move. The game is a draw.";
 "replay.fiftyMoves" = "Each side has made 50 moves without a capture or a pawn move. The game is a draw.";
+
+"tactics.analyze" = "Analyze this game";
+"tactics.intro" = "Find missed mates, immediate threats and exposed pieces offline.";
+"tactics.running" = "Analyzing moves…";
+"tactics.partial" = "Incomplete analysis. Only verified moves are included.";
+"tactics.none" = "No missed mate in one, avoidable mate in one or newly exposed piece found.";
+"tactics.missed" = "Missed mate in one";
+"tactics.allowed" = "Avoidable mate in one";
+"tactics.exposed" = "Exposed piece";
+"tactics.played" = "%@ played this move. %@.";
+"tactics.promote" = "%@, promoting to %@";
+"tactics.mate.white" = "White could have delivered checkmate. %@.";
+"tactics.mate.black" = "Black could have delivered checkmate. %@.";
+"tactics.capture.white" = "White could capture %@ on %@ with no immediate recapture. %@.";
+"tactics.capture.black" = "Black could capture %@ on %@ with no immediate recapture. %@.";
+"tactics.example" = "One alternative is to play this move. %@.";
+"tactics.effect.allowed" = "This prevents every immediate checkmate.";
+
+"tactics.effect.exposed" = "This avoids the threat without exposing another piece to a capture without immediate recapture.";

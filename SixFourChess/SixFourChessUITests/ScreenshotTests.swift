@@ -191,8 +191,8 @@ final class ScreenshotTests: XCTestCase {
     // MARK: - Screenshot 5: Replay
 
     @MainActor
-    private func openReplay(language: String, locale: String) -> XCUIApplication {
-        let app = launchApp(language: language, locale: locale, scenario: "replay")
+    private func openReplay(language: String, locale: String, scenario: String = "replay") -> XCUIApplication {
+        let app = launchApp(language: language, locale: locale, scenario: scenario)
         XCTAssertTrue(app.otherElements["chessBoardView"].waitForExistence(timeout: 10))
         tapSettingsButton(app)
         let history = revealHistoryLink(in: app)
@@ -248,6 +248,32 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["replay_moments"].tap()
             showCheck(app, labels: labels)
             takeScreenshot(app, name: "\(lang.code)_05_Replay")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testTactics() throws {
+        for lang in languages {
+            let app = openReplay(language: lang.code, locale: lang.locale, scenario: "tactics")
+            app.buttons["replay_moments"].tap()
+            let analyze = app.buttons["tactics_analyze"]
+            revealRow(analyze, in: app)
+            XCTAssertTrue(analyze.waitForExistence(timeout: 5))
+            analyze.tap()
+            let allowed = app.buttons["replay_moment_3"]
+            let missed = app.buttons["replay_moment_4"]
+            XCTAssertTrue(allowed.waitForExistence(timeout: 10))
+            revealRow(missed, in: app)
+            XCTAssertTrue(missed.waitForExistence(timeout: 5))
+            missed.tap()
+            let detail = app.descendants(matching: .any)["tactics_explanation"]
+            XCTAssertTrue(detail.waitForExistence(timeout: 5))
+            XCTAssertTrue(detail.label.contains("h4"))
+            XCTAssertEqual(app.staticTexts["replay_notation"].label, "Nc6")
+            app.buttons["replay_chevron.backward"].tap()
+            XCTAssertEqual(app.staticTexts["replay_notation"].label, "g4")
+            XCTAssertTrue(detail.label.contains("h4"))
             app.terminate()
         }
     }

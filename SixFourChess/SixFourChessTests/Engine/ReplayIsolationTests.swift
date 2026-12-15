@@ -20,7 +20,10 @@ import Testing
 
         let start = ContinuousClock.now
         let timeline = try ReplayTimeline.build(notation: notation, details: [], result: .drawByRepetition)
-        let elapsed = start.duration(to: .now)
+        let analysisStart = ContinuousClock.now
+        _ = try ReplayTactics.analyze(timeline)
+        print("Analyzed 178 plies in \(analysisStart.duration(to: .now))")
+        let elapsed = start.duration(to: analysisStart)
         print("Reconstructed \(notation.count) plies from notation in \(elapsed)")
 
         #expect(timeline.stoppedAt == nil)
@@ -65,6 +68,7 @@ import Testing
         let timeline = try ReplayTimeline.build(
             notation: game.moveHistory, details: game.moveHistoryDetailed, result: game.result
         )
+        #expect(try ReplayTactics.analyze(timeline).map(\.kind) == [.allowed])
         #expect(timeline.moments.map(\.san) == ["Qh4#"])
         let current = store.state.gameState
         #expect(current.board.state == board)

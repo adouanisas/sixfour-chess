@@ -101,6 +101,7 @@ import Testing
         #expect(game.difficulty == .master)
         #expect(game.moveHistoryDetailed.isEmpty)
         let timeline = try replay(game)
+        #expect(try ReplayTactics.analyze(timeline).map(\.kind) == [.allowed])
         #expect(timeline.frames.map(\.san) == ["", "f3", "e5", "g4", "Qh4#"])
         #expect(timeline.moments.map(\.kind) == [.checkmate])
 

@@ -617,3 +617,8 @@
 "tactics.effect.allowed" = "Ce coup empêche tout mat immédiat.";
 
 "tactics.effect.exposed" = "Ce coup évite cette menace sans exposer une autre pièce à une prise sans reprise immédiate.";
+
+"tactics.compare" = "Comparer sur l’échiquier";
+"tactics.recorded" = "Coup joué";
+"tactics.alternative" = "Autre possibilité";
+"tactics.summary" = "Bilan tactique";

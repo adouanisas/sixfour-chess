@@ -8,6 +8,7 @@ struct PlayedGameReplayView: View {
     @AccessibilityFocusState(for: .voiceOver) private var explanationFocused: Bool
 
     @Environment(\.appReduxStore) private var store
+    @State private var comparison: ReplayComparison?
     @State private var request = UUID()
     let game: PlayedGameRecord
 
@@ -82,6 +83,9 @@ struct PlayedGameReplayView: View {
                     .padding(.horizontal)
                     .padding(.vertical, 8)
             }
+        }
+        .sheet(item: $comparison) { pair in
+            ReplayComparisonView(comparison: pair, board: replayBoard)
         }
         .background(GameBackgroundView())
         .navigationTitle("history.played.detail.title".localized)
@@ -230,6 +234,22 @@ struct PlayedGameReplayView: View {
                 .accessibilityIdentifier(selectedFindings.isEmpty ? "replay_explanation" : "tactics_explanation")
                 .accessibilityFocused($explanationFocused)
                 .id("explanation")
+
+                if let timeline {
+                    ForEach(Array(selectedFindings.enumerated()), id: \.offset) { _, finding in
+                        if let solution = finding.solution {
+                            Button {
+                                comparison = ReplayComparison(finding, in: timeline)
+                            } label: {
+                                Label("tactics.compare".localized, systemImage: "square.split.2x1")
+                                Text(TacticalText().path(solution)).font(.subheadline)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityLabel("tactics.compare".localized + ", " + TacticalText().path(solution))
+                            .accessibilityIdentifier("tactics_compare_\(finding.kind.rawValue)")
+                        }
+                    }
+                }
             }
         }
         .padding()
@@ -290,23 +310,19 @@ private struct ReplayMomentsSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if entries.isEmpty && analysis?.findings == nil {
-                    Text("replay.empty".localized)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("replay_empty")
-                }
-                ForEach(entries) { entry in
-                    Button { select(entry.ply) } label: { row(entry) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(entry.accessibilityLabel)
-                        .accessibilityAddTraits(entry.ply == currentPly ? .isSelected : [])
-                        .accessibilityIdentifier("replay_moment_\(entry.ply)")
-                }
                 if let analysis {
                     if let findings = analysis.findings {
                         if timeline.stoppedAt != nil || timeline.resultMismatch {
                             Text("tactics.partial".localized)
                         }
+                        NavigationLink {
+                            ReplaySummary(entries: entries,
+                                          partial: timeline.stoppedAt != nil || timeline.resultMismatch,
+                                          select: select)
+                        } label: {
+                            Label("tactics.summary".localized, systemImage: "list.bullet.indent")
+                        }
+                        .accessibilityIdentifier("tactics_summary")
                         if findings.isEmpty {
                             Text("tactics.none".localized)
                         }
@@ -323,6 +339,18 @@ private struct ReplayMomentsSheet: View {
                         Text("tactics.intro".localized)
                     }
                 }
+                if entries.isEmpty && analysis?.findings == nil {
+                    Text("replay.empty".localized)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("replay_empty")
+                }
+                ForEach(entries) { entry in
+                    Button { select(entry.ply) } label: { row(entry) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(entry.accessibilityLabel)
+                        .accessibilityAddTraits(entry.ply == currentPly ? .isSelected : [])
+                        .accessibilityIdentifier("replay_moment_\(entry.ply)")
+                }
             }
             .navigationTitle("replay.moments".localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -335,7 +363,7 @@ private struct ReplayMomentsSheet: View {
                 }
             }
         }
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDetents([.large])
     }
 
     private func row(_ moment: ReplayEntry) -> some View {

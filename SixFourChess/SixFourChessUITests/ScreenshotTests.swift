@@ -266,10 +266,38 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(allowed.waitForExistence(timeout: 10))
             revealRow(missed, in: app)
             XCTAssertTrue(missed.waitForExistence(timeout: 5))
-            missed.tap()
+            let summary = app.buttons["tactics_summary"]
+            if !summary.isHittable { app.swipeDown() }
+            XCTAssertTrue(summary.waitForExistence(timeout: 5))
+            summary.tap()
+            let category = app.buttons["tactics_black_missed"]
+            revealRow(category, in: app)
+            XCTAssertTrue(category.waitForExistence(timeout: 5))
+            XCTAssertTrue(category.label.contains("1"))
+            category.tap()
+            let jump = app.buttons["tactics_jump_4"]
+            XCTAssertTrue(jump.waitForExistence(timeout: 5))
+            jump.tap()
             let detail = app.descendants(matching: .any)["tactics_explanation"]
             XCTAssertTrue(detail.waitForExistence(timeout: 5))
             XCTAssertTrue(detail.label.contains("h4"))
+            XCTAssertEqual(app.staticTexts["replay_notation"].label, "Nc6")
+            let compare = app.buttons["tactics_compare_missed"]
+            revealRow(compare, in: app)
+            XCTAssertTrue(compare.waitForExistence(timeout: 5))
+            compare.tap()
+            let alternative = app.buttons["tactics_alternative"]
+            let played = app.buttons["tactics_recorded"]
+            XCTAssertTrue(alternative.waitForExistence(timeout: 5))
+            XCTAssertTrue(played.isSelected && played.label.contains("c6"))
+            XCTAssertTrue(alternative.label.contains("h4"))
+            alternative.tap()
+            XCTAssertTrue(alternative.isSelected)
+            played.tap()
+            XCTAssertTrue(played.isSelected)
+            alternative.tap()
+            app.buttons["tactics_close"].tap()
+            XCTAssertTrue(detail.waitForExistence(timeout: 5))
             XCTAssertEqual(app.staticTexts["replay_notation"].label, "Nc6")
             app.buttons["replay_chevron.backward"].tap()
             XCTAssertEqual(app.staticTexts["replay_notation"].label, "g4")

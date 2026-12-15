@@ -54,3 +54,38 @@ import Testing
         #expect(state.uiState.replayAnalysis == nil)
     }
 }
+
+extension TacticalTextTests {
+    @Test func summaryCountsDecisionsAndComparisonUsesOriginalBoard() throws {
+        let line = try ReplayTimeline.build(notation: ["f3", "e5", "g4", "Nc6"], details: [], result: nil)
+        let findings = try ReplayTactics.analyze(line)
+        let mate = try #require(findings.first { $0.kind == .missed })
+        let allowed = try #require(findings.first { $0.kind == .allowed })
+        let second = TacticalFinding(ply: 4, played: mate.played, kind: .exposed, threat: nil, solution: nil)
+        let rows = line.entries(with: [mate, second, allowed, mate])
+        #expect(rows.map(\.ply) == [3, 4])
+        #expect(rows[0].kinds == [.allowed])
+        #expect(rows[1].kinds == [.missed, .exposed])
+        #expect(ReplayComparison(second, in: line) == nil)
+        let pair = try #require(ReplayComparison(mate, in: line))
+        let c6 = try #require(Position(notation: "c6"))
+        let b8 = try #require(Position(notation: "b8"))
+        let h4 = try #require(Position(notation: "h4"))
+        #expect(pair.recorded.piece(at: c6)?.type == .knight)
+        #expect(pair.alternative.piece(at: c6) == nil)
+        #expect(pair.alternative.piece(at: b8)?.type == .knight)
+        #expect(pair.alternative.piece(at: h4)?.type == .queen)
+        #expect(line.frames[4].state == pair.recorded && line.recordedCount == 4)
+    }
+
+    @Test func comparisonHandlesPromotion() throws {
+        let start = try ChessBoard(fen: "7k/1P4pp/8/8/8/8/8/4K3 w - - 0 1").state
+        let line = try ReplayTimeline.build(notation: ["Ke2"], details: [], result: nil, initial: start)
+        let findings = try ReplayTactics.analyze(line)
+        let mate = try #require(findings.first { $0.kind == .missed })
+        let pair = try #require(ReplayComparison(mate, in: line))
+        #expect(pair.alternative.isCheckmate(for: .black))
+        #expect(pair.alternative.piece(at: pair.solution.to)?.type == .queen)
+        #expect(pair.recorded.piece(at: pair.solution.from)?.type == .pawn)
+    }
+}

@@ -617,3 +617,8 @@
 "tactics.effect.allowed" = "This prevents every immediate checkmate.";
 
 "tactics.effect.exposed" = "This avoids the threat without exposing another piece to a capture without immediate recapture.";
+
+"tactics.compare" = "Compare on the board";
+"tactics.recorded" = "Move played";
+"tactics.alternative" = "Alternative";
+"tactics.summary" = "Tactical summary";

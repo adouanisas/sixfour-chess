@@ -126,3 +126,26 @@ nonisolated enum ReplayTactics {
         return (defense, nil)
     }
 }
+
+/// Both snapshots are immutable. Repeated switches only change which one is shown.
+nonisolated struct ReplayComparison: Identifiable, Sendable {
+    let id: Int
+    let recorded: ChessState
+    let alternative: ChessState
+    let played: Move
+    let solution: Move
+
+    init?(_ finding: TacticalFinding, in timeline: ReplayTimeline) {
+        let ply = finding.ply
+        guard ply > 0, timeline.frames.indices.contains(ply),
+              let solution = finding.solution,
+              timeline.frames[ply].state.lastMove == finding.played else { return nil }
+        var copy = timeline.frames[ply - 1].state
+        guard copy.makeMove(solution) else { return nil }
+        self.id = ply
+        self.recorded = timeline.frames[ply].state
+        self.alternative = copy
+        self.played = finding.played
+        self.solution = solution
+    }
+}

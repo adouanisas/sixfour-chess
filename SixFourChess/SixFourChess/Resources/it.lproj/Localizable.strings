@@ -617,3 +617,8 @@
 "tactics.effect.allowed" = "Questa mossa evita ogni matto immediato.";
 
 "tactics.effect.exposed" = "Questa mossa evita la minaccia senza esporre un altro pezzo a una cattura senza ricattura immediata.";
+
+"tactics.compare" = "Confronta sulla scacchiera";
+"tactics.recorded" = "Mossa giocata";
+"tactics.alternative" = "Alternativa";
+"tactics.summary" = "Riepilogo tattico";

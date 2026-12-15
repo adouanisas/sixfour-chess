@@ -91,7 +91,8 @@ final class ScreenshotTests: XCTestCase {
 
             takeScreenshot(app, name: "\(lang.code)_01_GameBoard")
             try app.performAccessibilityAudit(for: .textClipped)
-            if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
+            let size = UIApplication.shared.preferredContentSizeCategory
+            if size == .extraExtraLarge || size == .extraExtraExtraLarge || size.isAccessibilityCategory {
                 let history = app.buttons["historyButton"]
                 for _ in 0..<4 {
                     if history.isHittable { break }
@@ -100,8 +101,8 @@ final class ScreenshotTests: XCTestCase {
                 for identifier in ["hintButton", "newGameButton", "historyButton"] {
                     XCTAssertTrue(app.buttons[identifier].isHittable, identifier)
                 }
-                try app.performAccessibilityAudit(for: .textClipped)
                 takeScreenshot(app, name: "\(lang.code)_GameControls")
+                try app.performAccessibilityAudit(for: .textClipped)
             }
             app.terminate()
         }

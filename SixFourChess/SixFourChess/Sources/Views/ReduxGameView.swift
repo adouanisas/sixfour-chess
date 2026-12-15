@@ -217,6 +217,8 @@ struct ReduxGameView: View {
             // Navigation transitions can briefly propose a zero-width container.
             let contentWidth = max(0, min(geometry.size.width - 28, 760))
             let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
+            let scrolls = typeSize >= .xxLarge || geometry.size.height < boardWidth + 320
+            let hasPrompt = uiState.cloudError != nil || uiState.activeAlert == .promotion
 
             let content = VStack(spacing: 0) {
                 Spacer(minLength: 8)
@@ -270,7 +272,8 @@ struct ReduxGameView: View {
                         }
                         .padding(5)
                     }
-                    .frame(width: boardWidth, height: boardWidth)
+                    .frame(width: boardWidth, height: scrolls && hasPrompt ? nil : boardWidth)
+                    .id("gameBoard")
                     .allowsHitTesting(gameState.gameResult == nil)
                     .opacity(gameState.gameResult == nil ? 1 : 0.92)
                     .accessibilitySortPriority(1)
@@ -288,8 +291,13 @@ struct ReduxGameView: View {
                     .accessibilitySortPriority(-1)
                     .padding(.bottom, 8)
             }
-            if typeSize >= .xxLarge || geometry.size.height < boardWidth + 320 {
-                ScrollView { content }
+            if scrolls {
+                ScrollViewReader { reader in
+                    ScrollView { content }
+                        .onChange(of: hasPrompt, initial: true) { _, visible in
+                            if visible { reader.scrollTo("gameBoard", anchor: .top) }
+                        }
+                }
             } else {
                 content
             }
@@ -418,7 +426,10 @@ struct ReduxGameView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
-                HStack(spacing: 16) {
+                let choices = typeSize >= .xxLarge
+                    ? AnyLayout(VStackLayout(spacing: 12))
+                    : AnyLayout(HStackLayout(spacing: 16))
+                choices {
                     ForEach(options, id: \.self) { pieceType in
                         Button {
                             appStore.dispatch(AppAction.game(.promotePawn(to: pieceType)))
@@ -431,7 +442,7 @@ struct ReduxGameView: View {
                             }
                             .padding(.vertical, 8)
                             .padding(.horizontal, 4)
-                            .frame(width: 64)
+                            .frame(width: typeSize >= .xxLarge ? nil : 64)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)

@@ -27,6 +27,11 @@ import Testing
                                            solution: kind == .exposed ? nil : move)
                 let value = words.explanation([item])
                 #expect(!value.contains("tactics.") && !words.title(kind).contains("tactics."))
+                if kind == .missed {
+                    let conditional = ["en": "would be in check", "fr": "aurait été en échec", "it": "sarebbe stato sotto scacco"]
+                    let phrase = try #require(conditional[language])
+                    #expect(value.contains(phrase))
+                }
                 #expect(value.contains("a7") && value.contains("a8"))
                 #expect(value.contains(bundle.localizedString(forKey: "piece.knight", value: nil, table: nil).lowercased()))
                 #expect(value.contains("d8") == (kind != .missed))

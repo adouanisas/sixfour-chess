@@ -613,7 +613,9 @@
 "tactics.mate.black" = "Black could have delivered checkmate. %@.";
 "tactics.capture.white" = "White could capture %@ on %@ with no immediate recapture. %@.";
 "tactics.capture.black" = "Black could capture %@ on %@ with no immediate recapture. %@.";
-"tactics.example" = "One alternative is to play this move. %@.";
+"tactics.example" = "One possible move was %@.";
+"tactics.missed.white" = "The white king would be in check with no legal escape.";
+"tactics.missed.black" = "The black king would be in check with no legal escape.";
 "tactics.effect.allowed" = "This prevents every immediate checkmate.";
 
 "tactics.effect.exposed" = "This avoids the threat without exposing another piece to a capture without immediate recapture.";

@@ -53,7 +53,7 @@ struct TacticalText {
             for kind in TacticalFinding.Kind.allCases where findings.contains(where: {
                 $0.kind == kind && $0.solution?.notation == move.notation
             }) {
-                parts.append(text(kind == .missed ? "replay.mate.\(opponent)" : "tactics.effect.\(kind.rawValue)"))
+                parts.append(text(kind == .missed ? "tactics.missed.\(opponent)" : "tactics.effect.\(kind.rawValue)"))
             }
         }
         return parts.joined(separator: " ")

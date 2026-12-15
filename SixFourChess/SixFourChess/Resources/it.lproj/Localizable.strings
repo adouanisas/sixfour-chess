@@ -613,7 +613,9 @@
 "tactics.mate.black" = "Il Nero avrebbe potuto dare scacco matto. %@.";
 "tactics.capture.white" = "Il Bianco potrebbe catturare %@ in %@ senza ricattura immediata. %@.";
 "tactics.capture.black" = "Il Nero potrebbe catturare %@ in %@ senza ricattura immediata. %@.";
-"tactics.example" = "Una possibile alternativa è questa mossa. %@.";
+"tactics.example" = "Una possibile alternativa era questa. %@.";
+"tactics.missed.white" = "Il re bianco sarebbe stato sotto scacco senza alcuna via di salvezza legale.";
+"tactics.missed.black" = "Il re nero sarebbe stato sotto scacco senza alcuna via di salvezza legale.";
 "tactics.effect.allowed" = "Questa mossa evita ogni matto immediato.";
 
 "tactics.effect.exposed" = "Questa mossa evita la minaccia senza esporre un altro pezzo a una cattura senza ricattura immediata.";

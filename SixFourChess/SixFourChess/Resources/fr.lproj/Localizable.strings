@@ -613,7 +613,9 @@
 "tactics.mate.black" = "Les Noirs auraient pu faire mat. %@.";
 "tactics.capture.white" = "Les Blancs pourraient prendre %@ en %@ sans reprise immédiate. %@.";
 "tactics.capture.black" = "Les Noirs pourraient prendre %@ en %@ sans reprise immédiate. %@.";
-"tactics.example" = "Autre possibilité pour ce coup. %@.";
+"tactics.example" = "Un autre coup était possible. %@.";
+"tactics.missed.white" = "Le roi blanc aurait été en échec sans aucun moyen légal d’y échapper.";
+"tactics.missed.black" = "Le roi noir aurait été en échec sans aucun moyen légal d’y échapper.";
 "tactics.effect.allowed" = "Ce coup empêche tout mat immédiat.";
 
 "tactics.effect.exposed" = "Ce coup évite cette menace sans exposer une autre pièce à une prise sans reprise immédiate.";

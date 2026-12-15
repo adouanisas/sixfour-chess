@@ -12,7 +12,7 @@ import Testing
         let line = try ReplayTimeline.build(notation: ["f3", "e5", "g4", "Nc6"], details: [], result: nil)
         let findings = try ReplayTactics.analyze(line)
         #expect(line.entries(with: findings).map(\.ply) == [3, 4])
-        let explanation = words.explanation(try #require(findings.first))
+        let explanation = words.explanation([try #require(findings.first)])
         let possible = ["en": "Black could have", "fr": "Les Noirs auraient pu", "it": "Il Nero avrebbe potuto"]
         let expected = try #require(possible[language])
         #expect(explanation.contains(expected))
@@ -25,7 +25,7 @@ import Testing
             for kind in TacticalFinding.Kind.allCases {
                 let item = TacticalFinding(ply: 1, played: move, kind: kind, threat: kind == .missed ? nil : capture,
                                            solution: kind == .exposed ? nil : move)
-                let value = words.explanation(item)
+                let value = words.explanation([item])
                 #expect(!value.contains("tactics.") && !words.title(kind).contains("tactics."))
                 #expect(value.contains("a7") && value.contains("a8"))
                 #expect(value.contains(bundle.localizedString(forKey: "piece.knight", value: nil, table: nil).lowercased()))
@@ -76,6 +76,21 @@ extension TacticalTextTests {
         #expect(pair.alternative.piece(at: b8)?.type == .knight)
         #expect(pair.alternative.piece(at: h4)?.type == .queen)
         #expect(line.frames[4].state == pair.recorded && line.recordedCount == 4)
+    }
+
+    @Test func twoExposedPiecesShareJustOneExample() throws {
+        let start = try ChessBoard(fen: "r1r4k/8/8/8/8/8/NRN5/7K w - - 0 1").state
+        let line = try ReplayTimeline.build(notation: ["Rb1"], details: [], result: nil, initial: start)
+        let findings = try ReplayTactics.analyze(line)
+        #expect(findings.map(\.kind) == [.exposed, .exposed])
+        let text = TacticalText()
+        let explanation = text.explanation(findings)
+        #expect(explanation.contains("a2") && explanation.contains("c2"))
+        let examples = text.examples(findings)
+        try #require(examples.count == 1)
+        let solution = try #require(examples.first?.solution)
+        #expect(explanation.components(separatedBy: text.path(solution)).count == 2)
+        #expect(line.entries(with: findings).map(\.kinds) == [[.exposed]])
     }
 
     @Test func comparisonHandlesPromotion() throws {

@@ -119,6 +119,26 @@ import Testing
         #expect(captures.first?.solution == nil)
     }
 
+    @Test func replacementRookCannotCastleToMate() throws {
+        let start = try ChessBoard(fen: "4rkr1/p3p1p1/8/8/8/8/6b1/4K1RR b K - 0 1").state
+        let replay = try ReplayTimeline.build(
+            notation: ["Bxh1", "Rxh1", "a6", "Ke2"], details: [], result: nil, initial: start
+        )
+        try #require(replay.stoppedAt == nil)
+        #expect(replay.frames[1].state.isWhiteRookRightMoved)
+        let findings = try ReplayTactics.analyze(replay)
+        let missed = try #require(findings.first { $0.ply == 4 && $0.kind == .missed })
+        #expect(missed.solution?.isCastling == false)
+        #expect(missed.solution?.to.notation == "f1")
+        let pair = try #require(ReplayComparison(missed, in: replay))
+        #expect(pair.alternative.isCheckmate(for: .black))
+    }
+
+    @Test func noRepeatWhenASecondAttackerAppears() throws {
+        let line = try analyze(["Be3"], fen: "r6k/8/8/8/8/8/N2B3r/6K1 w - - 0 1")
+        #expect(!line.contains { $0.exposedSquare?.notation == "a2" })
+    }
+
     @Test func truncatedAndCancelled() async throws {
         let replay = try ReplayTimeline.build(notation: ["f3", "e5", "g4", "???", "Nc6"], details: [], result: nil)
         #expect(try ReplayTactics.analyze(replay).map(\.ply) == [3])

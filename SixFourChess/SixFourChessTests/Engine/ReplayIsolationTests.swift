@@ -44,7 +44,7 @@ import Testing
         #expect(fen(178) == "\(repeated) 40 90")
     }
 
-    @Test func masterReplayLeavesLiveGameHintsAndPreferencesAlone() throws {
+    @Test func masterReplayLeavesLiveGameHintsAndPreferencesAlone() async throws {
         try #require(AppStorageConfiguration.current.isInMemory)
         let game = try ScreenshotScenario.finishedGame(
             moves: ["f3", "e5", "g4", "Qh4#"], difficulty: .master,
@@ -68,7 +68,15 @@ import Testing
         let timeline = try ReplayTimeline.build(
             notation: game.moveHistory, details: game.moveHistoryDetailed, result: game.result
         )
-        #expect(try ReplayTactics.analyze(timeline).map(\.kind) == [.allowed])
+        let request = UUID()
+        store.dispatch(AppAction.ui(.analyzeReplay(request, timeline)))
+        defer { store.dispatch(AppAction.ui(.dismissAnalysis(request))) }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while store.state.uiState.replayAnalysis?.findings == nil && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let analysis = try #require(store.state.uiState.replayAnalysis)
+        #expect(analysis.id == request && analysis.findings?.map(\.kind) == [.allowed])
         #expect(timeline.moments.map(\.san) == ["Qh4#"])
         let current = store.state.gameState
         #expect(current.board.state == board)

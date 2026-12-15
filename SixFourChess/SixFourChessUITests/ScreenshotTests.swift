@@ -283,8 +283,13 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(detail.label.contains("h4"))
             XCTAssertEqual(app.staticTexts["replay_notation"].label, "Nc6")
             let compare = app.buttons["tactics_compare_missed"]
-            revealRow(compare, in: app)
             XCTAssertTrue(compare.waitForExistence(timeout: 5))
+            let controls = app.buttons["replay_chevron.forward"]
+            for _ in 0..<6 {
+                if compare.isHittable && compare.frame.midY < controls.frame.minY { break }
+                app.scrollViews.firstMatch.swipeUp()
+            }
+            XCTAssertTrue(compare.isHittable)
             compare.tap()
             let alternative = app.buttons["tactics_alternative"]
             let played = app.buttons["tactics_recorded"]
@@ -322,6 +327,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Coup 0 sur 13"].exists)
         XCTAssertFalse(start.isEnabled || previous.isEnabled || explanation.exists)
         list.tap()
+        // The last moment can be lazily loaded below the analysis action.
+        revealRow(app.buttons["replay_moment_13"], in: app)
         XCTAssertTrue(app.buttons["replay_moment_13"].waitForExistence(timeout: 5))
         let entries = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "replay_moment_"))
         XCTAssertEqual(entries.allElementsBoundByIndex.map(\.identifier), ["replay_moment_11", "replay_moment_13"])

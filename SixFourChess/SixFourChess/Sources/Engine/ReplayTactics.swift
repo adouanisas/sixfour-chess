@@ -51,9 +51,9 @@ nonisolated enum ReplayTactics {
                 before.currentPlayer = next.currentPlayer
                 before.enPassantTarget = nil
                 let old = try unprotected(in: before, legal: before.getAllLegalMoves(for: before.currentPlayer))
-                let new = captures.filter { capture in
-                    !old.contains { sameThreat($0, capture) }
-                }
+                // Count a newly exposed victim only once, even if a second attacker joins.
+                let alreadyExposed = Set(old.map(TacticalFinding.target))
+                let new = captures.filter { !alreadyExposed.contains(TacticalFinding.target($0)) }
                 if threat != nil || !new.isEmpty {
                     let choices = try alternatives(in: state, legal: legal, played: played,
                                                    needCaptureDefense: !new.isEmpty)
@@ -74,11 +74,6 @@ nonisolated enum ReplayTactics {
         }
         try Task.checkCancellation()
         return findings
-    }
-
-    private static func sameThreat(_ lhs: Move, _ rhs: Move) -> Bool {
-        lhs.from == rhs.from && lhs.to == rhs.to && lhs.isEnPassant == rhs.isEnPassant &&
-            lhs.capturedPiece?.type == rhs.capturedPiece?.type && lhs.promotionType == rhs.promotionType
     }
 
     private static func matingMove(in state: ChessState, legal: [Move]) throws -> Move? {

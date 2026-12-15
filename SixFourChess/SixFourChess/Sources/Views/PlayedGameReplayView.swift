@@ -219,12 +219,14 @@ struct PlayedGameReplayView: View {
                         Text(moment.explanation)
                             .accessibilityIdentifier("replay_explanation")
                     }
-                    ForEach(Array(selectedFindings.enumerated()), id: \.offset) { _, finding in
-                        Text(TacticalText().title(finding.kind))
+                    if !selectedFindings.isEmpty {
+                        let kinds = TacticalFinding.Kind.allCases.filter { kind in
+                            selectedFindings.contains { $0.kind == kind }
+                        }
+                        Text(kinds.map { TacticalText().title($0) }.joined(separator: " · "))
                             .font(.headline)
                             .foregroundStyle(.tint)
-                        Text(TacticalText().explanation(finding))
-                            .accessibilityIdentifier("tactics_\(finding.kind.rawValue)")
+                        Text(TacticalText().explanation(selectedFindings))
                     }
                 }
                 .font(.body)
@@ -236,13 +238,20 @@ struct PlayedGameReplayView: View {
                 .id("explanation")
 
                 if let timeline {
-                    ForEach(Array(selectedFindings.enumerated()), id: \.offset) { _, finding in
+                    ForEach(TacticalText().examples(selectedFindings), id: \.kind) { finding in
                         if let solution = finding.solution {
                             Button {
                                 comparison = ReplayComparison(finding, in: timeline)
                             } label: {
-                                Label("tactics.compare".localized, systemImage: "square.split.2x1")
-                                Text(TacticalText().path(solution)).font(.subheadline)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("tactics.compare".localized)
+                                    if TacticalText().examples(selectedFindings).count > 1 {
+                                        Text(TacticalText().path(solution)).font(.subheadline)
+                                    }
+                                }
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             }
                             .buttonStyle(.bordered)
                             .accessibilityLabel("tactics.compare".localized + ", " + TacticalText().path(solution))
@@ -330,16 +339,13 @@ private struct ReplayMomentsSheet: View {
                         ProgressView("tactics.running".localized)
                     }
                 } else if timeline.frames.count > 1 {
-                    Section {
-                        Button(action: analyze) {
-                            Label("tactics.analyze".localized, systemImage: "magnifyingglass")
-                        }
-                        .accessibilityIdentifier("tactics_analyze")
-                    } footer: {
-                        Text("tactics.intro".localized)
+                    Button(action: analyze) {
+                        Label("tactics.analyze".localized, systemImage: "magnifyingglass")
                     }
+                    .accessibilityIdentifier("tactics_analyze")
+                    .accessibilityHint("tactics.intro".localized)
                 }
-                if entries.isEmpty && analysis?.findings == nil {
+                if entries.isEmpty && analysis == nil {
                     Text("replay.empty".localized)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("replay_empty")

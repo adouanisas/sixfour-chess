@@ -24,11 +24,22 @@ struct TacticalText {
         return path
     }
 
-    func explanation(_ finding: TacticalFinding) -> String {
-        let side = finding.side.rawValue
-        let opponent = finding.side.opposite.rawValue
-        var parts = [text("tactics.played", text("color.\(side)"), path(finding.played))]
-        if let threat = finding.threat {
+    /// One decision can expose several pieces or share a solution across categories.
+    func examples(_ findings: [TacticalFinding]) -> [TacticalFinding] {
+        var seen = Set<String>()
+        return findings.filter { finding in
+            guard let solution = finding.solution else { return false }
+            return seen.insert(solution.notation).inserted
+        }
+    }
+
+    func explanation(_ findings: [TacticalFinding]) -> String {
+        guard let first = findings.first else { return "" }
+        let side = first.side.rawValue
+        let opponent = first.side.opposite.rawValue
+        var parts = [text("tactics.played", text("color.\(side)"), path(first.played))]
+        for finding in findings {
+            guard let threat = finding.threat else { continue }
             if finding.kind == .allowed {
                 parts.append(text("tactics.mate.\(opponent)", path(threat)))
             } else if let victim = threat.capturedPiece, let square = finding.exposedSquare {
@@ -36,9 +47,14 @@ struct TacticalText {
                                   square.notation, path(threat)))
             }
         }
-        if let move = finding.solution {
+        for example in examples(findings) {
+            guard let move = example.solution else { continue }
             parts.append(text("tactics.example", path(move)))
-            parts.append(text(finding.kind == .missed ? "replay.mate.\(opponent)" : "tactics.effect.\(finding.kind.rawValue)"))
+            for kind in TacticalFinding.Kind.allCases where findings.contains(where: {
+                $0.kind == kind && $0.solution?.notation == move.notation
+            }) {
+                parts.append(text(kind == .missed ? "replay.mate.\(opponent)" : "tactics.effect.\(kind.rawValue)"))
+            }
         }
         return parts.joined(separator: " ")
     }

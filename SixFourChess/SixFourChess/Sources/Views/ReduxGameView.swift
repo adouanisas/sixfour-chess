@@ -251,10 +251,10 @@ struct ReduxGameView: View {
                                     onAnimationCompleted: { move in
                                         appStore.dispatch(appStore.state.animationCompletionActions(for: move))
                                     },
-                                    accessibilityMode: gameState.gameResult == nil && uiState.cloudError == nil ? .interactive : .disabled
+                                    accessibilityMode: gameState.gameResult == nil && !hasPrompt ? .interactive : .disabled
                                 )
-                                .allowsHitTesting(uiState.cloudError == nil)
-                                .accessibilityHidden(uiState.cloudError != nil)
+                                .allowsHitTesting(!hasPrompt)
+                                .accessibilityHidden(hasPrompt)
 
                                 if let failure = uiState.cloudError {
                                     cloudErrorOverlay(failure)

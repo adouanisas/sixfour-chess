@@ -250,7 +250,7 @@ nonisolated enum MoveGenerator {
             sliding: false
         ))
 
-        if !piece.hasMoved {
+        if !piece.hasMoved, position == Position(row: piece.color == .white ? 7 : 0, col: 4) {
             let row = position.row
             let kingMoved = piece.color == .white ? state.isWhiteKingMoved : state.isBlackKingMoved
 
@@ -263,7 +263,7 @@ nonisolated enum MoveGenerator {
 
                     if state.piece(at: pos5) == nil &&
                        state.piece(at: pos6) == nil &&
-                       state.piece(at: Position(row: row, col: 7))?.type == .rook {
+                       state.piece(at: Position(row: row, col: 7)) == Piece(type: .rook, color: piece.color) {
                         
                         let kingIsAttacked = isPositionAttacked(position: position, by: piece.color.opposite, on: state)
                         let pos5IsAttacked = isPositionAttacked(position: pos5, by: piece.color.opposite, on: state)
@@ -290,7 +290,7 @@ nonisolated enum MoveGenerator {
                     if state.piece(at: pos1) == nil &&
                        state.piece(at: pos2) == nil &&
                        state.piece(at: pos3) == nil &&
-                       state.piece(at: Position(row: row, col: 0))?.type == .rook {
+                       state.piece(at: Position(row: row, col: 0)) == Piece(type: .rook, color: piece.color) {
                         
                         let kingIsAttacked = isPositionAttacked(position: position, by: piece.color.opposite, on: state)
                         let pos3IsAttacked = isPositionAttacked(position: pos3, by: piece.color.opposite, on: state)

@@ -90,6 +90,19 @@ final class ScreenshotTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.0)
 
             takeScreenshot(app, name: "\(lang.code)_01_GameBoard")
+            try app.performAccessibilityAudit(for: .textClipped)
+            if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
+                let history = app.buttons["historyButton"]
+                for _ in 0..<4 {
+                    if history.isHittable { break }
+                    app.swipeUp()
+                }
+                for identifier in ["hintButton", "newGameButton", "historyButton"] {
+                    XCTAssertTrue(app.buttons[identifier].isHittable, identifier)
+                }
+                try app.performAccessibilityAudit(for: .textClipped)
+                takeScreenshot(app, name: "\(lang.code)_GameControls")
+            }
             app.terminate()
         }
     }

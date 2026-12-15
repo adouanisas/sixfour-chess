@@ -78,7 +78,13 @@ let isVoiceOverEnabled = UIAccessibility.isVoiceOverRunning
 
 If VoiceOver is enabled, prefer longer grouped announcements and small delays between dependent UI updates.
 
-## Replay checks
+## Game and replay checks
+
+At accessibility text sizes, `ScreenshotTests.testGameBoard` checks for
+clipped text before and after scrolling to the action buttons. Check each
+player panel and confirm that ranks and files stay centered on their squares.
+The visual axes are excluded from speech because each square already carries
+its coordinate.
 
 `ScreenshotTests.testTactics` audits the replay, analyzed moments, summary and
 alternative position in English, French and Italian. Run it at the default

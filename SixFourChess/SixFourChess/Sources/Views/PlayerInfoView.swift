@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Affiche les informations d'un joueur (humain ou bot)
 struct PlayerInfoView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
 
     private struct CapturedPieceGroup: Identifiable {
@@ -116,7 +117,11 @@ struct PlayerInfoView: View {
     }
 
     var body: some View {
-        HStack {
+        let stacked = typeSize >= .xxLarge
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout())
+        layout {
             ZStack {
                 Circle()
                     .fill(badgeFill)
@@ -146,33 +151,37 @@ struct PlayerInfoView: View {
                         .font(.headline)
                     Text(color == .white ? "color.whites".localized : "color.blacks".localized)
                         .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
+                        .themedForeground(colorScheme)
                 } else {
                     Text(color == .white ? "color.whites".localized : "color.blacks".localized)
                         .font(.caption)
                         .textCase(.uppercase)
                         .tracking(1.1)
-                        .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
+                        .themedForeground(colorScheme)
 
                     Text(isBot ? "bot.label".localized : "player.label".localized)
                         .font(.headline)
                         .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
             .accessibilityHidden(true)
 
-            Spacer()
-
-            HStack(spacing: 5) {
-                ForEach(capturedPieceGroups) { group in
-                    capturedPieceGroupView(group)
-                }
+            if stacked && isThinking {
+                thinkingStatus
             }
-            .frame(maxWidth: 150, alignment: .trailing)
-            .accessibilityHidden(true)
+            if !stacked { Spacer() }
+
+            if !capturedPieceGroups.isEmpty {
+                HStack(spacing: 5) {
+                    ForEach(capturedPieceGroups) { group in
+                        capturedPieceGroupView(group)
+                    }
+                }
+                .frame(maxWidth: 150, alignment: stacked ? .leading : .trailing)
+                .accessibilityHidden(true)
+            }
 
             if materialAdvantage > 0 {
                 Text("+\(materialAdvantage / 100)")
@@ -192,7 +201,7 @@ struct PlayerInfoView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .frame(height: 68)
+        .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
         .background(panelBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -200,23 +209,27 @@ struct PlayerInfoView: View {
         }
         .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.08), radius: 16, y: 10)
         .overlay(alignment: .center) {
-            if isThinking {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .scaleEffect(0.8)
-                    Text("ui.thinking".localized)
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial, in: Capsule())
-                .accessibilityHidden(true)
+            if !stacked && isThinking {
+                thinkingStatus
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(playerAccessibilityLabel)
         .accessibilityValue(playerAccessibilityValue)
+    }
+
+    private var thinkingStatus: some View {
+        HStack(spacing: 6) {
+            ProgressView().scaleEffect(0.8)
+            Text("ui.thinking".localized)
+                .font(.caption)
+                .themedForeground(colorScheme)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: Capsule())
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder

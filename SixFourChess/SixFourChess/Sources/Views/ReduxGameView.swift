@@ -20,6 +20,7 @@ extension FocusedValues {
 struct ReduxGameView: View {
     @Environment(\.appReduxStore) private var appStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var activeAlertBinding: Binding<GameAlert?> {
         Binding(
@@ -217,7 +218,7 @@ struct ReduxGameView: View {
             let contentWidth = max(0, min(geometry.size.width - 28, 760))
             let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
 
-            VStack(spacing: 0) {
+            let content = VStack(spacing: 0) {
                 Spacer(minLength: 8)
 
                 VStack(spacing: 14) {
@@ -269,7 +270,7 @@ struct ReduxGameView: View {
                         }
                         .padding(5)
                     }
-                    .frame(width: boardWidth)
+                    .frame(width: boardWidth, height: boardWidth)
                     .allowsHitTesting(gameState.gameResult == nil)
                     .opacity(gameState.gameResult == nil ? 1 : 0.92)
                     .accessibilitySortPriority(1)
@@ -286,6 +287,11 @@ struct ReduxGameView: View {
                     .frame(maxWidth: contentWidth)
                     .accessibilitySortPriority(-1)
                     .padding(.bottom, 8)
+            }
+            if typeSize >= .xxLarge || geometry.size.height < boardWidth + 320 {
+                ScrollView { content }
+            } else {
+                content
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

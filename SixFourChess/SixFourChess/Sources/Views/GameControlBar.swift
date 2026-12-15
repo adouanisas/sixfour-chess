@@ -12,11 +12,15 @@ import SwiftUI
 struct GameControlBar: View {
     @Environment(\.appReduxStore) private var appStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let gameState = appStore.state.gameState
 
-        HStack(spacing: 10) {
+        let controls = typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+        controls {
             aiModeButtons(gameState: gameState)
         }
         .padding(.horizontal, 12)
@@ -96,8 +100,12 @@ struct GameControlBar: View {
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            VStack(spacing: 6) {
+        let stacked = typeSize >= .xxLarge
+        let layout = stacked
+            ? AnyLayout(HStackLayout(spacing: 12))
+            : AnyLayout(VStackLayout(spacing: 6))
+        return Button(action: action) {
+            layout {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(disabled ? color.opacity(0.08) : color.opacity(0.16))
@@ -108,12 +116,14 @@ struct GameControlBar: View {
                 }
 
                 Text(label)
-                    .font(.caption2)
+                    .font(stacked ? .subheadline : .caption)
                     .fontWeight(.medium)
-                    .lineLimit(1)
+                    .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
+                    .multilineTextAlignment(stacked ? .leading : .center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(disabled ? color.opacity(0.35) : color)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: stacked ? .leading : .center)
             .frame(minHeight: 62)
             .padding(.vertical, 4)
             .contentShape(Rectangle())

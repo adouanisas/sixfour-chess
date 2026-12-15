@@ -101,6 +101,24 @@ import Testing
         #expect(try analyze(["Rb1"], fen: "r6k/8/8/8/8/8/N7/R6K w - - 99 1").isEmpty)
     }
 
+    @Test func forcedMateAndOnlyDefenseAgainstTwoRooks() throws {
+        // The black king and bishop cover all flights. Neither pawn push stops Rb1#.
+        let forced = try analyze(["a3"], fen: "1r6/8/8/8/8/6b1/P4k2/7K w - - 0 1")
+        #expect(!forced.contains { $0.kind == .allowed })
+        // Nb5 only stops Rb1. Nc2 can interpose on e1 against either rook.
+        let both = try analyze(["Nc4"], fen: "rr6/7p/8/8/8/N5b1/5k2/7K w - - 0 1")
+        let threat = try #require(both.first { $0.kind == .allowed })
+        #expect(threat.solution?.to.notation == "c2")
+    }
+
+    @Test func multipleAttackersProduceOneObservationAndNoUnsafeAlternative() throws {
+        // Either rook can take a3. Every other legal pawn move also leaves it exposed.
+        let findings = try analyze(["a3"], fen: "r7/8/8/8/8/4r1b1/P4k2/7K w - - 0 1")
+        let captures = findings.filter { $0.kind == .exposed }
+        #expect(captures.count == 1)
+        #expect(captures.first?.solution == nil)
+    }
+
     @Test func truncatedAndCancelled() async throws {
         let replay = try ReplayTimeline.build(notation: ["f3", "e5", "g4", "???", "Nc6"], details: [], result: nil)
         #expect(try ReplayTactics.analyze(replay).map(\.ply) == [3])

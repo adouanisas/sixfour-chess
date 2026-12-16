@@ -91,6 +91,20 @@ alternative position in English, French and Italian. Run it at the default
 text size and the largest accessibility size. Inspect the file and rank labels
 along the edges of the board and check that the summary link wraps.
 
+At accessibility text sizes, the opening replay can extend behind the fixed
+controls. The test repeats the contrast audit at overlapping positions down
+to the moments button. For a covered label, it uses the move notation as
+a reference to locate the full text in a visible screenshot and checks the
+matching accessibility snapshot. The decorative axes are outside that tree.
+An axis at the viewport edge can expose a thin strip of nearly white gutter.
+Recheck it at full visibility only if the strip is less than a quarter of the
+label height and every sampled pixel exceeds 235/255 in linear gray.
+
+The extra pixel check requires at least 4.5 to 1 between the 5th and 95th
+percentiles of linear gray inside the text frame. This estimate assumes a
+solid background. Inspect the glyphs as well, especially the printed axes.
+Keep the native audit for visible text and the full audits of the sheets.
+
 With VoiceOver enabled, confirm each square speaks its coordinate once. Check
 that unavailable transport controls are announced as disabled. Open the missed
 move from the summary, switch between the two lines and listen for the selected

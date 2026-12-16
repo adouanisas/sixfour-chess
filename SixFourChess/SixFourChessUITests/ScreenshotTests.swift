@@ -266,11 +266,118 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    // XCTest can sample a scrolled label against the fixed toolbar covering it.
+    // Keep every visible failure. Recheck covered text in another fully visible position.
+    @MainActor
+    private func auditReplay(_ app: XCUIApplication) throws {
+        guard UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory else {
+            try app.performAccessibilityAudit()
+            return
+        }
+
+        let scroll = app.scrollViews.firstMatch
+        let notation = app.staticTexts["replay_notation"]
+        XCTAssertTrue(notation.waitForExistence(timeout: 5))
+        let top = app.navigationBars.firstMatch.frame.maxY
+        let viewport = scroll.frame.intersection(CGRect(
+            x: 0, y: top, width: app.frame.width, height: app.frame.height - top
+        ))
+        struct Sample {
+            let visible: CGRect
+            let origin: CGFloat
+            let image: UIImage
+            let content: XCUIElementSnapshot
+        }
+        var samples: [Sample] = []
+        var covered: [(label: String, frame: CGRect, axis: Bool)] = []
+
+        func audit(_ types: XCUIAccessibilityAuditType) throws {
+            // Express all frames relative to the notation in the same scroll content.
+            let origin = notation.frame.minY
+            let visible = viewport.offsetBy(dx: 0, dy: -origin)
+            if let last = samples.last {
+                XCTAssertTrue(last.visible.intersects(visible), "Missing part of the replay")
+            }
+            let image = app.screenshot().image
+            let content = try scroll.snapshot()
+            try app.performAccessibilityAudit(for: types) { issue in
+                guard issue.auditType == .contrast, let text = issue.element,
+                      text.elementType == .staticText else { return false }
+                let rect = text.frame.offsetBy(dx: 0, dy: -origin)
+                guard !rect.isEmpty else { return false }
+                // The printed axes are intentionally hidden from the accessibility tree.
+                let label = text.label
+                let axis = text.identifier == "chessBoardView" && label.count == 1
+                    && "abcdefgh12345678".contains(label)
+                guard !label.isEmpty else { return false }
+                let overlap = text.frame.intersection(viewport)
+                if !overlap.isNull {
+                    // A sliver of the white gutter can be exposed below the navigation bar.
+                    guard axis, overlap.height < text.frame.height / 4,
+                          let pixels = try? self.grayLevels(in: overlap, image: image),
+                          let darkest = pixels.first, darkest > 235 else { return false }
+                }
+                covered.append((label, rect, axis))
+                return true
+            }
+            XCTAssertEqual(notation.frame.minY, origin, accuracy: 1)
+            samples.append(Sample(visible: visible, origin: origin, image: image, content: content))
+        }
+
+        try audit(.all)
+        // Overlap viewports so labels straddling a boundary get a full reading.
+        let start = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: viewport.midX, dy: viewport.maxY - 24))
+        let end = start.withOffset(CGVector(dx: 0, dy: -viewport.height * 0.65))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        try audit(.contrast)
+        scroll.swipeUp()
+        try audit(.contrast)
+        XCTAssertTrue(viewport.contains(app.buttons["replay_moments"].frame))
+        for (label, frame, axis) in covered {
+            let sample = try XCTUnwrap(samples.first { $0.visible.contains(frame) },
+                                       "Contrast not verified for \(label)")
+            let rect = frame.offsetBy(dx: 0, dy: sample.origin)
+            if !axis {
+                func matches(_ item: XCUIElementSnapshot) -> Bool {
+                    if item.label == label && item.frame.insetBy(dx: -1, dy: -1).contains(rect) { return true }
+                    return item.children.contains { matches($0) }
+                }
+                XCTAssertTrue(matches(sample.content), "Could not locate replay text \(label)")
+            }
+            // Sample the interior so a border or adjacent icon cannot supply the contrast.
+            let inner = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.12)
+            let values = try grayLevels(in: inner, image: sample.image)
+            let tail = values.count / 20
+            let low = Double(values[tail]) / 255
+            let high = Double(values[values.count - 1 - tail]) / 255
+            let ratio = (high + 0.05) / (low + 0.05)
+            print("Visible contrast", label, ratio)
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, "Contrast for \(label)")
+        }
+    }
+
+    @MainActor
+    private func grayLevels(in rect: CGRect, image: UIImage) throws -> [UInt8] {
+        let pixels = rect.applying(CGAffineTransform(scaleX: image.scale, y: image.scale)).integral
+        let crop = try XCTUnwrap(image.cgImage?.cropping(to: pixels))
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.linearGray))
+        let context = try XCTUnwrap(CGContext(
+            data: nil, width: crop.width, height: crop.height, bitsPerComponent: 8,
+            bytesPerRow: crop.width, space: space, bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ))
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
+        let data = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        return withExtendedLifetime(context) {
+            UnsafeBufferPointer(start: data, count: crop.width * crop.height).sorted()
+        }
+    }
+
     @MainActor
     func testTactics() throws {
         for lang in languages {
             let app = openReplay(language: lang.code, locale: lang.locale, scenario: "tactics")
-            try app.performAccessibilityAudit()
+            try auditReplay(app)
             app.buttons["replay_moments"].tap()
             let analyze = app.buttons["tactics_analyze"]
             revealRow(analyze, in: app)

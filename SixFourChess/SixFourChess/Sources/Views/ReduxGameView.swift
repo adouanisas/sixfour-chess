@@ -217,8 +217,8 @@ struct ReduxGameView: View {
             // Navigation transitions can briefly propose a zero-width container.
             let contentWidth = max(0, min(geometry.size.width - 28, 760))
             let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
-            let scrolls = typeSize >= .xxLarge || geometry.size.height < boardWidth + 320
             let hasPrompt = uiState.cloudError != nil || uiState.activeAlert == .promotion
+            let expandForPrompt = hasPrompt && (typeSize >= .xxLarge || geometry.size.height < boardWidth + 320)
 
             let content = VStack(spacing: 0) {
                 Spacer(minLength: 8)
@@ -272,7 +272,7 @@ struct ReduxGameView: View {
                         }
                         .padding(5)
                     }
-                    .frame(width: boardWidth, height: scrolls && hasPrompt ? nil : boardWidth)
+                    .frame(width: boardWidth, height: expandForPrompt ? nil : boardWidth)
                     .id("gameBoard")
                     .allowsHitTesting(gameState.gameResult == nil)
                     .opacity(gameState.gameResult == nil ? 1 : 0.92)
@@ -291,15 +291,15 @@ struct ReduxGameView: View {
                     .accessibilitySortPriority(-1)
                     .padding(.bottom, 8)
             }
-            if scrolls {
-                ScrollViewReader { reader in
-                    ScrollView { content }
-                        .onChange(of: hasPrompt, initial: true) { _, visible in
-                            if visible { reader.scrollTo("gameBoard", anchor: .top) }
-                        }
+            // Changing Dynamic Type during a clipping audit must not replace the scroll view.
+            ScrollViewReader { reader in
+                ScrollView {
+                    content.frame(minHeight: geometry.size.height)
                 }
-            } else {
-                content
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: hasPrompt, initial: true) { _, visible in
+                    if visible { reader.scrollTo("gameBoard", anchor: .top) }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -86,6 +86,13 @@ player panel and confirm that ranks and files stay centered on their squares.
 The visual axes are excluded from speech because each square already carries
 its coordinate.
 
+Run this test in XXL and at maximum text size on an iPhone 17 Pro simulator.
+The native clipping audit temporarily changes Dynamic Type. Keep the same
+scroll view when the layout switches between rows and stacks. Replacing it
+after scrolling reproduced XCTest error −56 on the second audit. Verify that
+all three commands fit on screen, then return to the default size and check
+that a normal move and the game history still work.
+
 `ScreenshotTests.testTactics` audits the replay, analyzed moments, summary and
 alternative position in English, French and Italian. Run it at the default
 text size and the largest accessibility size. Inspect the file and rank labels

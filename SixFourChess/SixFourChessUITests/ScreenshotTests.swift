@@ -99,7 +99,9 @@ final class ScreenshotTests: XCTestCase {
                     app.swipeUp()
                 }
                 for identifier in ["hintButton", "newGameButton", "historyButton"] {
-                    XCTAssertTrue(app.buttons[identifier].isHittable, identifier)
+                    let button = app.buttons[identifier]
+                    XCTAssertTrue(button.isHittable, identifier)
+                    XCTAssertTrue(app.frame.contains(button.frame), identifier)
                 }
                 takeScreenshot(app, name: "\(lang.code)_GameControls")
                 try app.performAccessibilityAudit(for: .textClipped)

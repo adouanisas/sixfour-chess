@@ -80,11 +80,27 @@ If VoiceOver is enabled, prefer longer grouped announcements and small delays be
 
 ## Game and replay checks
 
+In live play, ranks appear inside the leftmost squares and files inside the
+bottom squares. Verify both orientations. The corner labels must follow their
+squares without intercepting taps. Replay keeps larger labels centered in
+the outer margins. Both sets of labels are hidden from VoiceOver because
+each square already carries its coordinate.
+
+Run `ScreenshotTests.testBoardStaysInPlaceDuringCaptureAndReply` and check
+that d5 stays fixed through Bxc6 and the reply. Record the screen and compare
+all four board edges during the animations as XCTest can wait for the UI to
+settle between queries. The thinking indicator and captured pieces must leave
+both player panels the same height. `MoveAnimationTests` checks the panel
+size at two widths from default text through the largest accessibility size.
+
+At XXL, check that the player icons sit beside the names and that the three
+commands share a row on an iPhone 15 Pro. Allow stacking when space runs out.
+Run `ScreenshotTests.testHintSystem` in XXL to check that the first explanation
+is visible above the play button in English, French and Italian. The sheet
+opens at full height from XXL onward.
+
 At accessibility text sizes, `ScreenshotTests.testGameBoard` checks for
-clipped text before and after scrolling to the action buttons. Check each
-player panel and confirm that ranks and files stay centered on their squares.
-The visual axes are excluded from speech because each square already carries
-its coordinate.
+clipped text before and after scrolling to the action buttons.
 
 Run this test in XXL and at maximum text size on an iPhone 17 Pro simulator.
 The native clipping audit temporarily changes Dynamic Type. Keep the same

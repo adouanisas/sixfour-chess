@@ -92,6 +92,14 @@ final class ScreenshotTests: XCTestCase {
             takeScreenshot(app, name: "\(lang.code)_01_GameBoard")
             try app.performAccessibilityAudit(for: .textClipped)
             let size = UIApplication.shared.preferredContentSizeCategory
+            if size == .extraExtraLarge && app.frame.width >= 390 && app.frame.height >= 844 {
+                let hint = app.buttons["hintButton"]
+                for id in ["newGameButton", "historyButton"] {
+                    let button = app.buttons[id]
+                    XCTAssertEqual(button.frame.midY, hint.frame.midY, accuracy: 1)
+                    XCTAssertTrue(button.isHittable && app.frame.contains(button.frame))
+                }
+            }
             if size == .extraExtraLarge || size == .extraExtraExtraLarge || size.isAccessibilityCategory {
                 let history = app.buttons["historyButton"]
                 for _ in 0..<4 {
@@ -108,6 +116,42 @@ final class ScreenshotTests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testBoardStaysInPlaceDuringCaptureAndReply() throws {
+        let app = launchApp(language: "en", locale: "en_US", scenario: "board")
+        defer { app.terminate() }
+        let board = app.otherElements["chessBoardView"]
+        XCTAssertTrue(board.waitForExistence(timeout: 10))
+        let squares = app.descendants(matching: .any)
+        // The board identifier is inherited by every square. Track a fixed coordinate.
+        let anchor = squares.matching(NSPredicate(format: "label BEGINSWITH %@", "Square d5, ")).firstMatch
+        XCTAssertTrue(anchor.exists)
+        let initial = anchor.frame
+        XCTAssertGreaterThan(initial.width, 0)
+        func square(_ label: String) -> XCUIElement {
+            squares.matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        let bishop = square("Square a4, White Bishop")
+        XCTAssertTrue(bishop.waitForExistence(timeout: 5))
+        bishop.tap()
+        let knight = square("Square c6, Black Knight")
+        XCTAssertTrue(knight.exists)
+        knight.tap()
+
+        // Check the board itself, independently of the moving piece and the AI's reply.
+        let hint = app.buttons["hintButton"]
+        let deadline = Date().addingTimeInterval(25)
+        repeat {
+            XCTAssertEqual(anchor.frame, initial)
+            if hint.isEnabled && !knight.exists { break }
+            Thread.sleep(forTimeInterval: 0.05)
+        } while Date() < deadline
+        XCTAssertTrue(hint.isEnabled)
+        XCTAssertFalse(bishop.exists)
+        XCTAssertFalse(knight.exists)
+        XCTAssertEqual(anchor.frame, initial)
     }
 
     // MARK: - Screenshot 2: Hint System

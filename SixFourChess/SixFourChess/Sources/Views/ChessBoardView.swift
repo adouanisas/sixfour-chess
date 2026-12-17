@@ -19,8 +19,19 @@ struct ChessBoardView: View {
     @ScaledMetric(relativeTo: .subheadline) private var axisWidth: CGFloat = 21
 
     var body: some View {
-        // Keep the labels outside the playable area, including at accessibility sizes.
-        // Taps and animation share the same inner geometry.
+        Group {
+            if accessibilityMode == .readOnly {
+                replayGrid
+            } else {
+                grid
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityIdentifier("chessBoardView")
+    }
+
+    // Replay keeps the larger axes outside the board. Live play uses the whole square.
+    private var replayGrid: some View {
         grid
             .padding(.leading, axisWidth)
             .padding(.bottom, axisWidth)
@@ -47,8 +58,6 @@ struct ChessBoardView: View {
                 .accessibilityHidden(true)
             }
             .background(AppTheme.cardBackgroundColor(for: .light))
-            .aspectRatio(1, contentMode: .fit)
-            .accessibilityIdentifier("chessBoardView")
     }
 
     private static let files = Array("abcdefgh")
@@ -59,6 +68,18 @@ struct ChessBoardView: View {
             .foregroundStyle(.black)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
+    }
+
+    private func cornerLabel(_ value: String, at position: Position, size: CGFloat) -> some View {
+        let light = (position.row + position.col).isMultiple(of: 2)
+        return Text(value)
+            .font(.system(size: min(10, size * 0.24), weight: .bold))
+            .foregroundStyle(light ? Color(red: 0.32, green: 0.18, blue: 0.10) : .white)
+            .padding(.horizontal, 1)
+            .background(light ? Color.clear : .black.opacity(0.3), in: RoundedRectangle(cornerRadius: 2))
+            .padding(2)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
     }
 
     private var grid: some View {
@@ -93,6 +114,16 @@ struct ChessBoardView: View {
                                     isFlipped: isFlipped,
                                     accessibilityMode: accessibilityMode
                                 )
+                                .overlay(alignment: .topLeading) {
+                                    if accessibilityMode != .readOnly && col == 0 {
+                                        cornerLabel(String(8 - boardRow), at: position, size: squareSize)
+                                    }
+                                }
+                                .overlay(alignment: .bottomTrailing) {
+                                    if accessibilityMode != .readOnly && row == 7 {
+                                        cornerLabel(String(Self.files[boardCol]), at: position, size: squareSize)
+                                    }
+                                }
                                 .onTapGesture {
                                     if animatingMove == nil {
                                         Task {

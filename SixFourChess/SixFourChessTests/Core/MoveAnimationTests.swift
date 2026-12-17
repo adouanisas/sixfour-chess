@@ -1,8 +1,33 @@
+import SwiftUI
 import Testing
 @testable import SixFour
 
 @MainActor
 @Suite struct MoveAnimationTests {
+    @Test func playerPanelKeepsItsHeightThroughoutAMove() {
+        let pieces = [PieceType.pawn, .pawn, .bishop, .knight, .rook, .queen]
+            .map { Piece(type: $0, color: .white) }
+        for size in [DynamicTypeSize.large, .xxLarge, .xxxLarge, .accessibility5] {
+            for width: CGFloat in [292, 365] {
+                func measure(thinking: Bool, captured: [Piece]) -> CGSize {
+                    let panel = PlayerInfoView(
+                        color: .black, capturedPieces: captured, isCurrentPlayer: thinking,
+                        isThinking: thinking, isBot: true, playerName: nil
+                    )
+                    .dynamicTypeSize(size)
+                    return UIHostingController(rootView: panel)
+                        .sizeThatFits(in: CGSize(width: width, height: 1000))
+                }
+
+                let idle = measure(thinking: false, captured: [])
+                #expect(idle.width == width)
+                #expect(measure(thinking: true, captured: []) == idle)
+                #expect(measure(thinking: false, captured: [pieces[0]]) == idle)
+                #expect(measure(thinking: true, captured: pieces) == idle)
+            }
+        }
+    }
+
     private func makeStore() -> ReduxStore<AppState> {
         ReduxStore(
             initialState: AppState(gameState: .initial, uiState: .initial),

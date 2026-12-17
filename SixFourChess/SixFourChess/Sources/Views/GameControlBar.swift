@@ -12,16 +12,17 @@ import SwiftUI
 struct GameControlBar: View {
     @Environment(\.appReduxStore) private var appStore
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let gameState = appStore.state.gameState
 
-        let controls = typeSize >= .xxLarge
-            ? AnyLayout(VStackLayout(spacing: 10))
-            : AnyLayout(HStackLayout(spacing: 10))
-        controls {
-            aiModeButtons(gameState: gameState)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                aiModeButtons(gameState: gameState, stacked: false)
+            }
+            VStack(spacing: 10) {
+                aiModeButtons(gameState: gameState, stacked: true)
+            }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 12)
@@ -48,8 +49,9 @@ struct GameControlBar: View {
     }
 
     @ViewBuilder
-    private func aiModeButtons(gameState: GameState) -> some View {
+    private func aiModeButtons(gameState: GameState, stacked: Bool) -> some View {
         controlButton(
+            stacked: stacked,
             icon: "lightbulb.fill",
             label: "control.hint".localized(with: gameState.hintsRemaining),
             color: .orange,
@@ -64,9 +66,10 @@ struct GameControlBar: View {
         }
 
         controlButton(
+            stacked: stacked,
             icon: "arrow.clockwise",
             label: "control.new".localized,
-            color: AppTheme.accentColor(for: colorScheme),
+            color: AppTheme.replayActionColor(for: colorScheme),
             disabled: appStore.state.newGameAction == nil,
             accessibilityHint: "a11y.hint.newGame".localized,
             identifier: "newGameButton"
@@ -75,11 +78,12 @@ struct GameControlBar: View {
             appStore.dispatch(action)
         }
 
-        historyButton(gameState: gameState)
+        historyButton(gameState: gameState, stacked: stacked)
     }
 
-    private func historyButton(gameState: GameState) -> some View {
+    private func historyButton(gameState: GameState, stacked: Bool) -> some View {
         controlButton(
+            stacked: stacked,
             icon: "list.number",
             label: "control.moves".localized,
             color: AppTheme.secondaryTextColor(for: colorScheme),
@@ -92,6 +96,7 @@ struct GameControlBar: View {
     }
 
     private func controlButton(
+        stacked: Bool,
         icon: String,
         label: String,
         color: Color,
@@ -100,7 +105,6 @@ struct GameControlBar: View {
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
-        let stacked = typeSize >= .xxLarge
         let layout = stacked
             ? AnyLayout(HStackLayout(spacing: 12))
             : AnyLayout(VStackLayout(spacing: 6))
@@ -116,11 +120,12 @@ struct GameControlBar: View {
                 }
 
                 Text(label)
-                    .font(stacked ? .subheadline : .caption)
+                    .font(stacked ? .subheadline : .caption2)
+                    .monospacedDigit()
                     .fontWeight(.medium)
-                    .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
+                    .foregroundStyle(stacked || colorScheme == .light ? AppTheme.primaryTextColor(for: colorScheme) : color)
                     .multilineTextAlignment(stacked ? .leading : .center)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .fixedSize(horizontal: !stacked, vertical: true)
             }
             .foregroundStyle(disabled ? color.opacity(0.35) : color)
             .frame(maxWidth: .infinity, alignment: stacked ? .leading : .center)

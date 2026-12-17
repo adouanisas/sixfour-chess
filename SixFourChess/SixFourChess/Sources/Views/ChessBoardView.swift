@@ -33,6 +33,8 @@ struct ChessBoardView: View {
     // Replay keeps the larger axes outside the board. Live play uses the whole square.
     private var replayGrid: some View {
         grid
+            // Keep the checked king's glow off the coordinate labels.
+            .clipped()
             .padding(.leading, axisWidth)
             .padding(.bottom, axisWidth)
             .overlay(alignment: .leading) {

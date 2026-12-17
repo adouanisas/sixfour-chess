@@ -110,9 +110,15 @@ all three commands fit on screen, then return to the default size and check
 that a normal move and the game history still work.
 
 `ScreenshotTests.testTactics` audits the replay, analyzed moments, summary and
-alternative position in English, French and Italian. Run it at the default
-text size and the largest accessibility size. Inspect the file and rank labels
-along the edges of the board and check that the summary link wraps.
+alternative position in English, French and Italian. It also checks contrast
+after switching back to the recorded move. Run it at the default text size
+and the largest accessibility size. Check that the summary link wraps.
+
+On an iPhone 14 Plus simulator in dark mode at the default text size, choose
+the queen move to h4. The red glow around the king on e1 must stop at the edge
+of the grid. Check the uniform background behind d, e and f and the legibility
+of both axes. Previously the glow extended into the margin and the native
+contrast audit flagged f. Keep the full audit on the alternative position.
 
 At accessibility text sizes, the opening replay can extend behind the fixed
 controls. The test repeats the contrast audit at overlapping positions down

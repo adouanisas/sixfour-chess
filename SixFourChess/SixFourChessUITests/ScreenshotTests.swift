@@ -471,6 +471,7 @@ final class ScreenshotTests: XCTestCase {
             try app.performAccessibilityAudit()
             played.tap()
             XCTAssertTrue(played.isSelected)
+            try app.performAccessibilityAudit(for: .contrast)
             alternative.tap()
             app.buttons["tactics_close"].tap()
             XCTAssertTrue(detail.waitForExistence(timeout: 5))

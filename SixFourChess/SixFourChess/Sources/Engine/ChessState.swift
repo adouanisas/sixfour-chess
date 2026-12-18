@@ -183,6 +183,8 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
 
         if let captured = move.capturedPiece {
             capturedPieces.append(captured)
+            // A replacement rook cannot inherit the original rook's castling right.
+            if captured.type == .rook { updateMoveFlags(for: captured, from: move.to) }
         }
 
         setPiece(nil, at: move.from)
@@ -272,7 +274,7 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
             } else {
                 isBlackKingMoved = true
             }
-        } else if piece.type == .rook {
+        } else if piece.type == .rook && position.row == (piece.color == .white ? 7 : 0) {
             if piece.color == .white {
                 if position.col == 0 {
                     isWhiteRookLeftMoved = true
@@ -328,17 +330,13 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
             }
         } else if move.isCastling {
             setPiece(nil, at: move.to)
-            let row = move.from.row
-            if move.to.col > move.from.col {
-                if let rook = piece(at: Position(row: row, col: 5)) {
-                    setPiece(nil, at: Position(row: row, col: 5))
-                    setPiece(rook, at: Position(row: row, col: 7))
-                }
-            } else {
-                if let rook = piece(at: Position(row: row, col: 3)) {
-                    setPiece(nil, at: Position(row: row, col: 3))
-                    setPiece(rook, at: Position(row: row, col: 0))
-                }
+            let kingSide = move.to.col > move.from.col
+            let from = Position(row: move.from.row, col: kingSide ? 5 : 3)
+            let home = Position(row: move.from.row, col: kingSide ? 7 : 0)
+            if var rook = piece(at: from) {
+                rook.hasMoved = false
+                setPiece(nil, at: from)
+                setPiece(rook, at: home)
             }
         } else {
             setPiece(move.capturedPiece, at: move.to)

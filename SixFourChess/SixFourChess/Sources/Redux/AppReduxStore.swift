@@ -28,6 +28,7 @@ final class AppReduxStore: ReduxStore<AppState> {
             AccessibilityReduxMiddleware(), // VoiceOver announcements (passive)
             AudioHapticReduxMiddleware(), // Audio and haptic feedback (passive)
             SettingsReduxMiddleware(),
+            ReplayAnalysisMiddleware(),
             AIReduxMiddleware(dispatchContext: dispatchContext),
             GameLogicReduxMiddleware(dispatchContext: dispatchContext),
             EffectsReduxMiddleware(dispatchContext: dispatchContext)
@@ -107,6 +108,7 @@ enum ScreenshotScenario: String {
     case settings
     case history
     case replay
+    case tactics
 
     static var current: ScreenshotScenario {
         let args = ProcessInfo.processInfo.arguments
@@ -128,6 +130,14 @@ enum ScreenshotScenario: String {
 
     func playedGames() throws -> [PlayedGameRecord] {
         switch self {
+        case .tactics:
+            let date = Date(timeIntervalSinceReferenceDate: 700_000_000)
+            return [PlayedGameRecord(
+                id: "tactical-demo", startedAt: date.addingTimeInterval(-60), finishedAt: date,
+                result: nil, moveHistory: ["f3", "e5", "g4", "Nc6"], moveHistoryDetailed: [],
+                mode: .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .master)),
+                difficulty: .master
+            )]
         case .history, .replay:
             // Both launches must show the same games, including the displayed finish time.
             return try [

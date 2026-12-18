@@ -2,14 +2,14 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:0d650190-c411-4592-b8fb-258ad7277b0e",
+  "serialNumber": "urn:uuid:d79c2a60-e365-415d-b82c-7dff773ec72b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T10:47:34Z",
+    "timestamp": "2026-12-15T17:40:40Z",
     "component": {
       "type": "application",
       "name": "SixFour",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {

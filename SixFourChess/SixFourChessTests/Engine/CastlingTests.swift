@@ -119,3 +119,19 @@ import Testing
         #expect(castling!.isCastling)
     }
 }
+
+extension CastlingTests {
+    @Test func captureRevokesRightsAndUndoRestoresThem() throws {
+        var state = try ChessBoard(fen: "r3k3/8/8/8/8/8/8/R3K3 w Qq - 0 1").state
+        let move = try #require(state.getAllLegalMoves(for: .white).first { $0.to.notation == "a8" })
+        state.makeMove(move)
+        #expect(state.isWhiteRookLeftMoved && state.isBlackRookLeftMoved)
+        state.undoLastMove()
+        #expect(!state.isWhiteRookLeftMoved && !state.isBlackRookLeftMoved)
+        let castle = try #require(state.getAllLegalMoves(for: .white).first { $0.isCastling })
+        state.makeMove(castle)
+        state.undoLastMove()
+        #expect(state.getAllLegalMoves(for: .white).contains { $0.isCastling })
+        #expect(state.piece(at: pos("a1"))?.hasMoved == false)
+    }
+}

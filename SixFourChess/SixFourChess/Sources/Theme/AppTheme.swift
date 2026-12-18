@@ -35,6 +35,13 @@ enum AppTheme {
             : Color(red: 139/255, green: 90/255, blue: 43/255)   // Dark wood tone.
     }
 
+    /// Higher contrast for small action labels on replay cards and system lists.
+    static func replayActionColor(for colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark
+            ? Color(red: 1, green: 0.83, blue: 0.60)
+            : Color(red: 0.36, green: 0.19, blue: 0.06)
+    }
+
     /// Main background gradient for the game screen.
     static func backgroundGradient(for colorScheme: ColorScheme) -> LinearGradient {
         colorScheme == .dark

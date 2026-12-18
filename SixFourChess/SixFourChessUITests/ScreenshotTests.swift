@@ -90,8 +90,68 @@ final class ScreenshotTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.0)
 
             takeScreenshot(app, name: "\(lang.code)_01_GameBoard")
+            try app.performAccessibilityAudit(for: .textClipped)
+            let size = UIApplication.shared.preferredContentSizeCategory
+            if size == .extraExtraLarge && app.frame.width >= 390 && app.frame.height >= 844 {
+                let hint = app.buttons["hintButton"]
+                for id in ["newGameButton", "historyButton"] {
+                    let button = app.buttons[id]
+                    XCTAssertEqual(button.frame.midY, hint.frame.midY, accuracy: 1)
+                    XCTAssertTrue(button.isHittable && app.frame.contains(button.frame))
+                }
+            }
+            if size == .extraExtraLarge || size == .extraExtraExtraLarge || size.isAccessibilityCategory {
+                let history = app.buttons["historyButton"]
+                for _ in 0..<4 {
+                    if history.isHittable { break }
+                    app.swipeUp()
+                }
+                for identifier in ["hintButton", "newGameButton", "historyButton"] {
+                    let button = app.buttons[identifier]
+                    XCTAssertTrue(button.isHittable, identifier)
+                    XCTAssertTrue(app.frame.contains(button.frame), identifier)
+                }
+                takeScreenshot(app, name: "\(lang.code)_GameControls")
+                try app.performAccessibilityAudit(for: .textClipped)
+            }
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testBoardStaysInPlaceDuringCaptureAndReply() throws {
+        let app = launchApp(language: "en", locale: "en_US", scenario: "board")
+        defer { app.terminate() }
+        let board = app.otherElements["chessBoardView"]
+        XCTAssertTrue(board.waitForExistence(timeout: 10))
+        let squares = app.descendants(matching: .any)
+        // The board identifier is inherited by every square. Track a fixed coordinate.
+        let anchor = squares.matching(NSPredicate(format: "label BEGINSWITH %@", "Square d5, ")).firstMatch
+        XCTAssertTrue(anchor.exists)
+        let initial = anchor.frame
+        XCTAssertGreaterThan(initial.width, 0)
+        func square(_ label: String) -> XCUIElement {
+            squares.matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        let bishop = square("Square a4, White Bishop")
+        XCTAssertTrue(bishop.waitForExistence(timeout: 5))
+        bishop.tap()
+        let knight = square("Square c6, Black Knight")
+        XCTAssertTrue(knight.exists)
+        knight.tap()
+
+        // Check the board itself, independently of the moving piece and the AI's reply.
+        let hint = app.buttons["hintButton"]
+        let deadline = Date().addingTimeInterval(25)
+        repeat {
+            XCTAssertEqual(anchor.frame, initial)
+            if hint.isEnabled && !knight.exists { break }
+            Thread.sleep(forTimeInterval: 0.05)
+        } while Date() < deadline
+        XCTAssertTrue(hint.isEnabled)
+        XCTAssertFalse(bishop.exists)
+        XCTAssertFalse(knight.exists)
+        XCTAssertEqual(anchor.frame, initial)
     }
 
     // MARK: - Screenshot 2: Hint System
@@ -191,8 +251,8 @@ final class ScreenshotTests: XCTestCase {
     // MARK: - Screenshot 5: Replay
 
     @MainActor
-    private func openReplay(language: String, locale: String) -> XCUIApplication {
-        let app = launchApp(language: language, locale: locale, scenario: "replay")
+    private func openReplay(language: String, locale: String, scenario: String = "replay") -> XCUIApplication {
+        let app = launchApp(language: language, locale: locale, scenario: scenario)
         XCTAssertTrue(app.otherElements["chessBoardView"].waitForExistence(timeout: 10))
         tapSettingsButton(app)
         let history = revealHistoryLink(in: app)
@@ -252,6 +312,177 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    // XCTest can sample a scrolled label against the fixed toolbar covering it.
+    // Keep every visible failure. Recheck covered text in another fully visible position.
+    @MainActor
+    private func auditReplay(_ app: XCUIApplication) throws {
+        guard UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory else {
+            try app.performAccessibilityAudit()
+            return
+        }
+
+        let scroll = app.scrollViews.firstMatch
+        let notation = app.staticTexts["replay_notation"]
+        XCTAssertTrue(notation.waitForExistence(timeout: 5))
+        let top = app.navigationBars.firstMatch.frame.maxY
+        let viewport = scroll.frame.intersection(CGRect(
+            x: 0, y: top, width: app.frame.width, height: app.frame.height - top
+        ))
+        struct Sample {
+            let visible: CGRect
+            let origin: CGFloat
+            let image: UIImage
+            let content: XCUIElementSnapshot
+        }
+        var samples: [Sample] = []
+        var covered: [(label: String, frame: CGRect, axis: Bool)] = []
+
+        func audit(_ types: XCUIAccessibilityAuditType) throws {
+            // Express all frames relative to the notation in the same scroll content.
+            let origin = notation.frame.minY
+            let visible = viewport.offsetBy(dx: 0, dy: -origin)
+            if let last = samples.last {
+                XCTAssertTrue(last.visible.intersects(visible), "Missing part of the replay")
+            }
+            let image = app.screenshot().image
+            let content = try scroll.snapshot()
+            try app.performAccessibilityAudit(for: types) { issue in
+                guard issue.auditType == .contrast, let text = issue.element,
+                      text.elementType == .staticText else { return false }
+                let rect = text.frame.offsetBy(dx: 0, dy: -origin)
+                guard !rect.isEmpty else { return false }
+                // The printed axes are intentionally hidden from the accessibility tree.
+                let label = text.label
+                let axis = text.identifier == "chessBoardView" && label.count == 1
+                    && "abcdefgh12345678".contains(label)
+                guard !label.isEmpty else { return false }
+                let overlap = text.frame.intersection(viewport)
+                if !overlap.isNull {
+                    // A sliver of the white gutter can be exposed below the navigation bar.
+                    guard axis, overlap.height < text.frame.height / 4,
+                          let pixels = try? self.grayLevels(in: overlap, image: image),
+                          let darkest = pixels.first, darkest > 235 else { return false }
+                }
+                covered.append((label, rect, axis))
+                return true
+            }
+            XCTAssertEqual(notation.frame.minY, origin, accuracy: 1)
+            samples.append(Sample(visible: visible, origin: origin, image: image, content: content))
+        }
+
+        try audit(.all)
+        // Overlap viewports so labels straddling a boundary get a full reading.
+        let start = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: viewport.midX, dy: viewport.maxY - 24))
+        let end = start.withOffset(CGVector(dx: 0, dy: -viewport.height * 0.65))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        try audit(.contrast)
+        scroll.swipeUp()
+        try audit(.contrast)
+        XCTAssertTrue(viewport.contains(app.buttons["replay_moments"].frame))
+        for (label, frame, axis) in covered {
+            let sample = try XCTUnwrap(samples.first { $0.visible.contains(frame) },
+                                       "Contrast not verified for \(label)")
+            let rect = frame.offsetBy(dx: 0, dy: sample.origin)
+            if !axis {
+                func matches(_ item: XCUIElementSnapshot) -> Bool {
+                    if item.label == label && item.frame.insetBy(dx: -1, dy: -1).contains(rect) { return true }
+                    return item.children.contains { matches($0) }
+                }
+                XCTAssertTrue(matches(sample.content), "Could not locate replay text \(label)")
+            }
+            // Sample the interior so a border or adjacent icon cannot supply the contrast.
+            let inner = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.12)
+            let values = try grayLevels(in: inner, image: sample.image)
+            let tail = values.count / 20
+            let low = Double(values[tail]) / 255
+            let high = Double(values[values.count - 1 - tail]) / 255
+            let ratio = (high + 0.05) / (low + 0.05)
+            print("Visible contrast", label, ratio)
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, "Contrast for \(label)")
+        }
+    }
+
+    @MainActor
+    private func grayLevels(in rect: CGRect, image: UIImage) throws -> [UInt8] {
+        let pixels = rect.applying(CGAffineTransform(scaleX: image.scale, y: image.scale)).integral
+        let crop = try XCTUnwrap(image.cgImage?.cropping(to: pixels))
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.linearGray))
+        let context = try XCTUnwrap(CGContext(
+            data: nil, width: crop.width, height: crop.height, bitsPerComponent: 8,
+            bytesPerRow: crop.width, space: space, bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ))
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
+        let data = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        return withExtendedLifetime(context) {
+            UnsafeBufferPointer(start: data, count: crop.width * crop.height).sorted()
+        }
+    }
+
+    @MainActor
+    func testTactics() throws {
+        for lang in languages {
+            let app = openReplay(language: lang.code, locale: lang.locale, scenario: "tactics")
+            try auditReplay(app)
+            app.buttons["replay_moments"].tap()
+            let analyze = app.buttons["tactics_analyze"]
+            revealRow(analyze, in: app)
+            XCTAssertTrue(analyze.waitForExistence(timeout: 5))
+            analyze.tap()
+            let allowed = app.buttons["replay_moment_3"]
+            let missed = app.buttons["replay_moment_4"]
+            XCTAssertTrue(allowed.waitForExistence(timeout: 10))
+            revealRow(missed, in: app)
+            XCTAssertTrue(missed.waitForExistence(timeout: 5))
+            let summary = app.buttons["tactics_summary"]
+            if !summary.isHittable { app.swipeDown() }
+            XCTAssertTrue(summary.waitForExistence(timeout: 5))
+            try app.performAccessibilityAudit()
+            summary.tap()
+            let category = app.buttons["tactics_black_missed"]
+            revealRow(category, in: app)
+            XCTAssertTrue(category.waitForExistence(timeout: 5))
+            XCTAssertTrue(category.label.contains("1"))
+            try app.performAccessibilityAudit()
+            category.tap()
+            let jump = app.buttons["tactics_jump_4"]
+            XCTAssertTrue(jump.waitForExistence(timeout: 5))
+            jump.tap()
+            let detail = app.descendants(matching: .any)["tactics_explanation"]
+            XCTAssertTrue(detail.waitForExistence(timeout: 5))
+            XCTAssertTrue(detail.label.contains("h4"))
+            XCTAssertEqual(app.staticTexts["replay_notation"].label, "Nc6")
+            let compare = app.buttons["tactics_compare_missed"]
+            XCTAssertTrue(compare.waitForExistence(timeout: 5))
+            let controls = app.buttons["replay_chevron.forward"]
+            for _ in 0..<6 {
+                if compare.isHittable && compare.frame.midY < controls.frame.minY { break }
+                app.scrollViews.firstMatch.swipeUp()
+            }
+            XCTAssertTrue(compare.isHittable)
+            compare.tap()
+            let alternative = app.buttons["tactics_alternative"]
+            let played = app.buttons["tactics_recorded"]
+            XCTAssertTrue(alternative.waitForExistence(timeout: 5))
+            XCTAssertTrue(played.isSelected && played.label.contains("c6"))
+            XCTAssertTrue(alternative.label.contains("h4"))
+            alternative.tap()
+            XCTAssertTrue(alternative.isSelected)
+            try app.performAccessibilityAudit()
+            played.tap()
+            XCTAssertTrue(played.isSelected)
+            try app.performAccessibilityAudit(for: .contrast)
+            alternative.tap()
+            app.buttons["tactics_close"].tap()
+            XCTAssertTrue(detail.waitForExistence(timeout: 5))
+            XCTAssertEqual(app.staticTexts["replay_notation"].label, "Nc6")
+            app.buttons["replay_chevron.backward"].tap()
+            XCTAssertEqual(app.staticTexts["replay_notation"].label, "g4")
+            XCTAssertTrue(detail.label.contains("h4"))
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testGuidedReplay() throws {
         let app = openReplay(language: "fr", locale: "fr_FR")
@@ -268,6 +499,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Coup 0 sur 13"].exists)
         XCTAssertFalse(start.isEnabled || previous.isEnabled || explanation.exists)
         list.tap()
+        // The last moment can be lazily loaded below the analysis action.
+        revealRow(app.buttons["replay_moment_13"], in: app)
         XCTAssertTrue(app.buttons["replay_moment_13"].waitForExistence(timeout: 5))
         let entries = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "replay_moment_"))
         XCTAssertEqual(entries.allElementsBoundByIndex.map(\.identifier), ["replay_moment_11", "replay_moment_13"])

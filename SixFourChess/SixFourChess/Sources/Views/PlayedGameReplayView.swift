@@ -7,7 +7,19 @@ struct PlayedGameReplayView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @AccessibilityFocusState(for: .voiceOver) private var explanationFocused: Bool
 
+    @Environment(\.appReduxStore) private var store
+    @State private var comparison: ReplayComparison?
+    @State private var request = UUID()
     let game: PlayedGameRecord
+
+    private var analysis: ReplayAnalysis? {
+        let value = store.state.uiState.replayAnalysis
+        return value?.id == request ? value : nil
+    }
+
+    private var selectedFindings: [TacticalFinding] {
+        analysis?.findings?.filter { $0.ply == currentPly } ?? []
+    }
 
     @State private var timeline: ReplayTimeline?
     @State private var loadFailed = false
@@ -16,7 +28,7 @@ struct PlayedGameReplayView: View {
     @State private var jumpedToMoment = false
 
     private var cardColor: Color {
-        AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.9 : 0.86)
+        AppTheme.cardBackgroundColor(for: colorScheme)
     }
 
     var body: some View {
@@ -53,7 +65,10 @@ struct PlayedGameReplayView: View {
                     }
                 }) {
                     if let timeline {
-                        ReplayMomentsSheet(moments: timeline.moments, currentPly: currentPly) { ply in
+                        ReplayMomentsSheet(timeline: timeline, currentPly: currentPly, analysis: analysis) {
+                            request = UUID()
+                            store.dispatch(AppAction.ui(.analyzeReplay(request, timeline)))
+                        } select: { ply in
                             currentPly = ply
                             jumpedToMoment = true
                             showingMoments = false
@@ -69,9 +84,16 @@ struct PlayedGameReplayView: View {
                     .padding(.vertical, 8)
             }
         }
+        .sheet(item: $comparison) { pair in
+            ReplayComparisonView(comparison: pair, board: replayBoard)
+        }
         .background(GameBackgroundView())
+        .tint(AppTheme.replayActionColor(for: colorScheme))
         .navigationTitle("history.played.detail.title".localized)
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear {
+            if analysis != nil { store.dispatch(AppAction.ui(.dismissAnalysis(request))) }
+        }
         .task {
             guard timeline == nil, !loadFailed else { return }
             do {
@@ -99,7 +121,7 @@ struct PlayedGameReplayView: View {
     }
 
     private func scrollToMove(_ reader: ScrollViewProxy) {
-        if typeSize.isAccessibilitySize, timeline?.frames[currentPly].moment != nil {
+        if !selectedFindings.isEmpty || (typeSize.isAccessibilitySize && timeline?.frames[currentPly].moment != nil) {
             // On a small screen the sentence can be taller than the viewport.
             reader.scrollTo("explanation", anchor: .top)
         } else {
@@ -118,7 +140,7 @@ struct PlayedGameReplayView: View {
                 game.finishedAt.formatted(date: .abbreviated, time: .shortened)
             ))
             .font(.caption)
-            .themedForeground(colorScheme, secondary: true)
+            .foregroundStyle(.primary)
 
             if let stoppedAt = timeline?.stoppedAt ?? (loadFailed ? 1 : nil) {
                 Text(stoppedAt > game.moveHistory.count && !loadFailed
@@ -167,7 +189,7 @@ struct PlayedGameReplayView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("history.replay.moveIndex".localized(with: currentPly, count))
                         .font(.subheadline.monospacedDigit())
-                        .themedForeground(colorScheme, secondary: true)
+                        .themedForeground(colorScheme)
 
                     Text(currentPly == 0 ? "history.replay.start".localized : frame.san)
                         .font(currentPly == 0 ? .headline : .system(.title3, design: .monospaced).weight(.semibold))
@@ -187,19 +209,57 @@ struct PlayedGameReplayView: View {
                         .background(AppTheme.accentColor(for: colorScheme).opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
-                .themedAccent(colorScheme)
+                .foregroundStyle(AppTheme.replayActionColor(for: colorScheme))
                 .accessibilityIdentifier("replay_moments")
             }
 
-            if let moment = frame.moment {
+            if frame.moment != nil || !selectedFindings.isEmpty {
                 Divider()
-                Text(moment.explanation)
-                    .font(.body)
-                    .themedForeground(colorScheme)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("replay_explanation")
-                    .accessibilityFocused($explanationFocused)
-                    .id("explanation")
+                VStack(alignment: .leading, spacing: 10) {
+                    if let moment = frame.moment {
+                        Text(moment.explanation)
+                            .accessibilityIdentifier("replay_explanation")
+                    }
+                    if !selectedFindings.isEmpty {
+                        let kinds = TacticalFinding.Kind.allCases.filter { kind in
+                            selectedFindings.contains { $0.kind == kind }
+                        }
+                        Text(kinds.map { TacticalText().title($0) }.joined(separator: " · "))
+                            .font(.headline)
+                            .foregroundStyle(.tint)
+                        Text(TacticalText().explanation(selectedFindings))
+                    }
+                }
+                .font(.body)
+                .themedForeground(colorScheme)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(selectedFindings.isEmpty ? "replay_explanation" : "tactics_explanation")
+                .accessibilityFocused($explanationFocused)
+                .id("explanation")
+
+                if let timeline {
+                    ForEach(TacticalText().examples(selectedFindings), id: \.kind) { finding in
+                        if let solution = finding.solution {
+                            Button {
+                                comparison = ReplayComparison(finding, in: timeline)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("tactics.compare".localized)
+                                    if TacticalText().examples(selectedFindings).count > 1 {
+                                        Text(TacticalText().path(solution)).font(.subheadline)
+                                    }
+                                }
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityLabel("tactics.compare".localized + ", " + TacticalText().path(solution))
+                            .accessibilityIdentifier("tactics_compare_\(finding.kind.rawValue)")
+                        }
+                    }
+                }
             }
         }
         .padding()
@@ -231,45 +291,96 @@ struct PlayedGameReplayView: View {
             }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .foregroundStyle(disabled
-                ? AppTheme.secondaryTextColor(for: colorScheme).opacity(0.5)
-                : AppTheme.accentColor(for: colorScheme))
-            .background(cardColor, in: RoundedRectangle(cornerRadius: 16))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReplayControlStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
         .accessibilityIdentifier("replay_\(icon)")
     }
 }
 
+private struct ReplayControlStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var colorScheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16)
+        configuration.label
+            .foregroundStyle(isEnabled ? AppTheme.replayActionColor(for: colorScheme) : Color.primary)
+            .background(AppTheme.cardBackgroundColor(for: colorScheme), in: shape)
+            .overlay {
+                if !isEnabled {
+                    shape.strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                }
+            }
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+    }
+}
+
 private struct ReplayMomentsSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    let moments: [ReplayMoment]
+    let timeline: ReplayTimeline
     let currentPly: Int
+    let analysis: ReplayAnalysis?
+    let analyze: () -> Void
     let select: (Int) -> Void
+
+    private var entries: [ReplayEntry] {
+        timeline.entries(with: analysis?.findings ?? [])
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                if moments.isEmpty {
+                if let analysis {
+                    if let findings = analysis.findings {
+                        if timeline.stoppedAt != nil || timeline.resultMismatch {
+                            Text("tactics.partial".localized)
+                        }
+                        NavigationLink {
+                            ReplaySummary(entries: entries,
+                                          partial: timeline.stoppedAt != nil || timeline.resultMismatch,
+                                          select: select)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "list.bullet.indent")
+                                    .foregroundStyle(.tint)
+                                    .accessibilityHidden(true)
+                                Text("tactics.summary".localized)
+                                    .lineLimit(nil)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .layoutPriority(1)
+                            }
+                            .padding(.vertical, 6)
+                        }
+                        .accessibilityIdentifier("tactics_summary")
+                        if findings.isEmpty {
+                            Text("tactics.none".localized)
+                        }
+                    } else {
+                        ProgressView("tactics.running".localized)
+                    }
+                } else if timeline.frames.count > 1 {
+                    Button(action: analyze) {
+                        Label("tactics.analyze".localized, systemImage: "magnifyingglass")
+                    }
+                    .accessibilityIdentifier("tactics_analyze")
+                    .accessibilityHint("tactics.intro".localized)
+                }
+                if entries.isEmpty && analysis == nil {
                     Text("replay.empty".localized)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("replay_empty")
                 }
-
-                ForEach(moments) { moment in
-                    Button {
-                        select(moment.ply)
-                    } label: {
-                        row(moment)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(moment.accessibilityLabel)
-                    .accessibilityAddTraits(moment.ply == currentPly ? .isSelected : [])
-                    .accessibilityIdentifier("replay_moment_\(moment.ply)")
+                ForEach(entries) { entry in
+                    Button { select(entry.ply) } label: { row(entry) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(entry.accessibilityLabel)
+                        .accessibilityAddTraits(entry.ply == currentPly ? .isSelected : [])
+                        .accessibilityIdentifier("replay_moment_\(entry.ply)")
                 }
             }
             .navigationTitle("replay.moments".localized)
@@ -283,10 +394,11 @@ private struct ReplayMomentsSheet: View {
                 }
             }
         }
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .tint(AppTheme.replayActionColor(for: colorScheme))
+        .presentationDetents([.large])
     }
 
-    private func row(_ moment: ReplayMoment) -> some View {
+    private func row(_ moment: ReplayEntry) -> some View {
         let details = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 10))
@@ -295,7 +407,7 @@ private struct ReplayMomentsSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\("replay.move".localized(with: moment.ply)) · \(moment.sideName)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .themedForeground(colorScheme)
                 details {
                     Text(moment.san)
                         .font(.system(.headline, design: .monospaced))
@@ -315,5 +427,37 @@ private struct ReplayMomentsSheet: View {
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())
+    }
+}
+
+struct ReplayEntry: Identifiable {
+    let ply: Int
+    let move: Move
+    let san: String
+    let moment: ReplayMoment?
+    let kinds: [TacticalFinding.Kind]
+
+    var id: Int { ply }
+    var sideName: String { "color.\(move.piece.color.rawValue)".localized }
+    var title: String {
+        ([moment?.title].compactMap { $0 } + kinds.map { TacticalText().title($0) }).joined(separator: " · ")
+    }
+    var accessibilityLabel: String {
+        if kinds.isEmpty, let moment { return moment.accessibilityLabel }
+        return "replay.entry".localized(with: "replay.move".localized(with: ply), sideName, TacticalText().path(move), title)
+    }
+}
+
+extension ReplayTimeline {
+    @MainActor func entries(with findings: [TacticalFinding]) -> [ReplayEntry] {
+        let groups = Dictionary(grouping: findings, by: \.ply)
+        return frames.indices.dropFirst().compactMap { ply in
+            let frame = frames[ply]
+            guard frame.moment != nil || groups[ply] != nil, let move = frame.state.lastMove else { return nil }
+            let kinds = TacticalFinding.Kind.allCases.filter { kind in
+                groups[ply]?.contains { $0.kind == kind } == true
+            }
+            return ReplayEntry(ply: ply, move: move, san: frame.san, moment: frame.moment, kinds: kinds)
+        }
     }
 }

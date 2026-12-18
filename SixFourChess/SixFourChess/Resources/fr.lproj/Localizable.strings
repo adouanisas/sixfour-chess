@@ -598,3 +598,29 @@
 "replay.stalemate.black" = "Le roi noir n’est pas en échec et les Noirs n’ont aucun coup légal. La partie est nulle par pat.";
 "replay.repetition" = "La même position s’est présentée trois fois et c’était au même camp de jouer. La partie est nulle.";
 "replay.fiftyMoves" = "Chaque camp a joué 50 coups sans prise ni mouvement de pion. La partie est nulle.";
+
+"tactics.analyze" = "Analyser cette partie";
+"tactics.intro" = "Repérez hors ligne les mats manqués, les menaces immédiates et les pièces exposées.";
+"tactics.running" = "Analyse des coups…";
+"tactics.partial" = "Analyse partielle. Seuls les coups vérifiés sont inclus.";
+"tactics.none" = "Aucun mat en un coup manqué ou évitable, ni nouvelle pièce exposée détectée.";
+"tactics.missed" = "Mat en un coup manqué";
+"tactics.allowed" = "Mat en un coup évitable";
+"tactics.exposed" = "Pièce exposée";
+"tactics.played" = "Coup joué par les %@. %@.";
+"tactics.promote" = "%@, promotion en %@";
+"tactics.mate.white" = "Les Blancs auraient pu faire mat. %@.";
+"tactics.mate.black" = "Les Noirs auraient pu faire mat. %@.";
+"tactics.capture.white" = "Les Blancs pourraient prendre %@ en %@ sans reprise immédiate. %@.";
+"tactics.capture.black" = "Les Noirs pourraient prendre %@ en %@ sans reprise immédiate. %@.";
+"tactics.example" = "Un autre coup était possible. %@.";
+"tactics.missed.white" = "Le roi blanc aurait été en échec sans aucun moyen légal d’y échapper.";
+"tactics.missed.black" = "Le roi noir aurait été en échec sans aucun moyen légal d’y échapper.";
+"tactics.effect.allowed" = "Ce coup empêche tout mat immédiat.";
+
+"tactics.effect.exposed" = "Ce coup évite cette menace sans exposer une autre pièce à une prise sans reprise immédiate.";
+
+"tactics.compare" = "Comparer sur l’échiquier";
+"tactics.recorded" = "Coup joué";
+"tactics.alternative" = "Autre possibilité";
+"tactics.summary" = "Bilan tactique";

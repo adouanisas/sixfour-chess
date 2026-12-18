@@ -101,3 +101,11 @@ xcodebuild test \
   CODE_SIGN_IDENTITY=- \
   -only-testing:SixFourChessAppUITests/ScreenshotTests/testHintSystem
 ```
+
+## Tactical replay in 2.4
+
+Keep the five Store scenes in their existing order. The fifth scene shows the recorded checking capture. The separate `testTactics` exercise uses an abandoned Master archive with the moves `f3 e5 g4 Nc6`. Run it in English, French and Italian at standard and maximum text sizes alongside the replay checks.
+
+Open Key moments, choose Analyze this game, and open the tactical summary. Follow the black missed mate to move 4. Compare the recorded knight move to c6 with the queen move to h4. The knight should remain on b8 in the alternative. Switch repeatedly, dismiss, then step back to move 3. Check that the warning describes a possible black reply. With VoiceOver enabled, confirm that the selected line, piece and squares are spoken and that returning to replay does not repeat the explanation.
+
+On an older or incomplete archive, check the warning and partial coverage. Leave a long analysis in progress and open another game. Verify that no result transfers. Repeat with an archived Master game offline on a signed device before claiming device coverage.

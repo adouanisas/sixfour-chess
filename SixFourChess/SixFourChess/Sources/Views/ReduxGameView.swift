@@ -20,6 +20,7 @@ extension FocusedValues {
 struct ReduxGameView: View {
     @Environment(\.appReduxStore) private var appStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var activeAlertBinding: Binding<GameAlert?> {
         Binding(
@@ -216,8 +217,10 @@ struct ReduxGameView: View {
             // Navigation transitions can briefly propose a zero-width container.
             let contentWidth = max(0, min(geometry.size.width - 28, 760))
             let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
+            let hasPrompt = uiState.cloudError != nil || uiState.activeAlert == .promotion
+            let expandForPrompt = hasPrompt && (typeSize >= .xxLarge || geometry.size.height < boardWidth + 320)
 
-            VStack(spacing: 0) {
+            let content = VStack(spacing: 0) {
                 Spacer(minLength: 8)
 
                 VStack(spacing: 14) {
@@ -248,10 +251,10 @@ struct ReduxGameView: View {
                                     onAnimationCompleted: { move in
                                         appStore.dispatch(appStore.state.animationCompletionActions(for: move))
                                     },
-                                    accessibilityMode: gameState.gameResult == nil && uiState.cloudError == nil ? .interactive : .disabled
+                                    accessibilityMode: gameState.gameResult == nil && !hasPrompt ? .interactive : .disabled
                                 )
-                                .allowsHitTesting(uiState.cloudError == nil)
-                                .accessibilityHidden(uiState.cloudError != nil)
+                                .allowsHitTesting(!hasPrompt)
+                                .accessibilityHidden(hasPrompt)
 
                                 if let failure = uiState.cloudError {
                                     cloudErrorOverlay(failure)
@@ -269,7 +272,8 @@ struct ReduxGameView: View {
                         }
                         .padding(5)
                     }
-                    .frame(width: boardWidth)
+                    .frame(width: boardWidth, height: expandForPrompt ? nil : boardWidth)
+                    .id("gameBoard")
                     .allowsHitTesting(gameState.gameResult == nil)
                     .opacity(gameState.gameResult == nil ? 1 : 0.92)
                     .accessibilitySortPriority(1)
@@ -286,6 +290,16 @@ struct ReduxGameView: View {
                     .frame(maxWidth: contentWidth)
                     .accessibilitySortPriority(-1)
                     .padding(.bottom, 8)
+            }
+            // Changing Dynamic Type during a clipping audit must not replace the scroll view.
+            ScrollViewReader { reader in
+                ScrollView {
+                    content.frame(minHeight: geometry.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: hasPrompt, initial: true) { _, visible in
+                    if visible { reader.scrollTo("gameBoard", anchor: .top) }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -412,7 +426,10 @@ struct ReduxGameView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
-                HStack(spacing: 16) {
+                let choices = typeSize >= .xxLarge
+                    ? AnyLayout(VStackLayout(spacing: 12))
+                    : AnyLayout(HStackLayout(spacing: 16))
+                choices {
                     ForEach(options, id: \.self) { pieceType in
                         Button {
                             appStore.dispatch(AppAction.game(.promotePawn(to: pieceType)))
@@ -425,7 +442,7 @@ struct ReduxGameView: View {
                             }
                             .padding(.vertical, 8)
                             .padding(.horizontal, 4)
-                            .frame(width: 64)
+                            .frame(width: typeSize >= .xxLarge ? nil : 64)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)

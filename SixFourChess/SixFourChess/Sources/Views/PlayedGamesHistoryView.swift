@@ -15,7 +15,7 @@ struct PlayedGamesHistoryView: View {
             } else {
                 ForEach(games) { game in
                     NavigationLink {
-                        PlayedGameReplayView(game: game)
+                        PlayedGameReplayView(game: game).id(game.id)
                     } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(game.resultText)

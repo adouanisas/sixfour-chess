@@ -38,7 +38,8 @@
   },
   "privacy_paths": {
     "2.2.x": "/privacy/v2.2/",
-    "2.3.x": "/privacy/v2.3/"
+    "2.3.x": "/privacy/v2.3/",
+    "2.4.x": "/privacy/v2.3/"
   },
   "support_base": "https://adouanisas.github.io/six-four-chess-site/support/"
 }

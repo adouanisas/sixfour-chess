@@ -598,3 +598,29 @@
 "replay.stalemate.black" = "Il re nero non è sotto scacco e il Nero non ha mosse legali. La partita è patta per stallo.";
 "replay.repetition" = "È la terza volta che tocca allo stesso giocatore in questa posizione. La partita è patta.";
 "replay.fiftyMoves" = "Ogni giocatore ha fatto 50 mosse senza catture né mosse di pedone. La partita è patta.";
+
+"tactics.analyze" = "Analizza la partita";
+"tactics.intro" = "Trova offline i matti mancati, le minacce immediate e i pezzi esposti.";
+"tactics.running" = "Analisi delle mosse…";
+"tactics.partial" = "Analisi parziale. Sono incluse solo le mosse verificate.";
+"tactics.none" = "Nessun matto in una mossa mancato o evitabile e nessun nuovo pezzo esposto.";
+"tactics.missed" = "Matto in una mossa mancato";
+"tactics.allowed" = "Matto in una mossa evitabile";
+"tactics.exposed" = "Pezzo esposto";
+"tactics.played" = "Mossa del %@. %@.";
+"tactics.promote" = "%@, con promozione a %@";
+"tactics.mate.white" = "Il Bianco avrebbe potuto dare scacco matto. %@.";
+"tactics.mate.black" = "Il Nero avrebbe potuto dare scacco matto. %@.";
+"tactics.capture.white" = "Il Bianco potrebbe catturare %@ in %@ senza ricattura immediata. %@.";
+"tactics.capture.black" = "Il Nero potrebbe catturare %@ in %@ senza ricattura immediata. %@.";
+"tactics.example" = "Una possibile alternativa era questa. %@.";
+"tactics.missed.white" = "Il re bianco sarebbe stato sotto scacco senza alcuna via di salvezza legale.";
+"tactics.missed.black" = "Il re nero sarebbe stato sotto scacco senza alcuna via di salvezza legale.";
+"tactics.effect.allowed" = "Questa mossa evita ogni matto immediato.";
+
+"tactics.effect.exposed" = "Questa mossa evita la minaccia senza esporre un altro pezzo a una cattura senza ricattura immediata.";
+
+"tactics.compare" = "Confronta sulla scacchiera";
+"tactics.recorded" = "Mossa giocata";
+"tactics.alternative" = "Alternativa";
+"tactics.summary" = "Riepilogo tattico";

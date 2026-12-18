@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Affiche les informations d'un joueur (humain ou bot)
 struct PlayerInfoView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
 
     private struct CapturedPieceGroup: Identifiable {
@@ -116,15 +117,71 @@ struct PlayerInfoView: View {
     }
 
     var body: some View {
-        HStack {
-            ZStack {
-                Circle()
-                    .fill(badgeFill)
-                    .frame(width: 40, height: 40)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        badge
+                        captures
+                    }
+                    side
+                    name
+                }
+            } else {
+                HStack(spacing: 8) {
+                    badge
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 4) {
+                            side.fixedSize()
+                            captures
+                        }
+                        name
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+        .background(panelBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(panelBorderColor, lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.08), radius: 16, y: 10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(playerAccessibilityLabel)
+        .accessibilityValue(playerAccessibilityValue)
+    }
 
-                Image(systemName: isBot ? "cpu.fill" : "person.fill")
-                    .foregroundColor(badgeIconColor)
-                    .font(.system(size: 18))
+    private var side: some View {
+        Text(color == .white ? "color.whites".localized : "color.blacks".localized)
+            .font(.caption)
+            .textCase(.uppercase)
+            .tracking(1.1)
+            .themedForeground(colorScheme)
+    }
+
+    private var name: some View {
+        Text(playerName ?? (isBot ? "bot.label".localized : "player.label".localized))
+            .font(.headline)
+            .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // Thinking replaces the icon without changing the panel's height.
+    private var badge: some View {
+        Circle()
+            .fill(badgeFill)
+            .frame(width: 40, height: 40)
+            .overlay {
+                if isThinking {
+                    ProgressView().controlSize(.small).tint(badgeIconColor)
+                } else {
+                    Image(systemName: isBot ? "cpu.fill" : "person.fill")
+                        .foregroundColor(badgeIconColor)
+                        .font(.system(size: 18))
+                }
             }
             .overlay {
                 if isCurrentPlayer {
@@ -138,85 +195,32 @@ struct PlayerInfoView: View {
                     }
                 }
             }
-            .accessibilityHidden(true)
+    }
 
-            VStack(alignment: .leading, spacing: 2) {
-                if let name = playerName {
-                    Text(name)
-                        .font(.headline)
-                    Text(color == .white ? "color.whites".localized : "color.blacks".localized)
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
-                } else {
-                    Text(color == .white ? "color.whites".localized : "color.blacks".localized)
-                        .font(.caption)
-                        .textCase(.uppercase)
-                        .tracking(1.1)
-                        .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
-
-                    Text(isBot ? "bot.label".localized : "player.label".localized)
-                        .font(.headline)
+    // Reserve the same row before and after a capture, including the first one.
+    private var captures: some View {
+        let groups = capturedPieceGroups
+        return GeometryReader { space in
+            if !groups.isEmpty {
+                // Compact the strip on narrow screens without reflowing the player's name.
+                let idealWidth = CGFloat(groups.count) * 30 + 54
+                HStack(spacing: 5) {
+                    ForEach(groups) { group in
+                        capturedPieceGroupView(group)
+                    }
+                    Text("+\(materialAdvantage / 100)")
+                        .font(.caption.weight(.semibold))
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .padding(.horizontal, 6)
+                        .background(AppTheme.lightSquareColor.opacity(colorScheme == .dark ? 0.22 : 0.50), in: Capsule())
                 }
-            }
-            .layoutPriority(1)
-            .accessibilityHidden(true)
-
-            Spacer()
-
-            HStack(spacing: 5) {
-                ForEach(capturedPieceGroups) { group in
-                    capturedPieceGroupView(group)
-                }
-            }
-            .frame(maxWidth: 150, alignment: .trailing)
-            .accessibilityHidden(true)
-
-            if materialAdvantage > 0 {
-                Text("+\(materialAdvantage / 100)")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .frame(minWidth: 28)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule()
-                            .fill(AppTheme.lightSquareColor.opacity(colorScheme == .dark ? 0.22 : 0.50))
-                    )
-                    .accessibilityHidden(true)
+                .fixedSize()
+                .scaleEffect(min(1, space.size.width / idealWidth), anchor: .trailing)
+                .frame(width: space.size.width, height: space.size.height, alignment: .trailing)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(height: 68)
-        .background(panelBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(panelBorderColor, lineWidth: 1)
-        }
-        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.08), radius: 16, y: 10)
-        .overlay(alignment: .center) {
-            if isThinking {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .scaleEffect(0.8)
-                    Text("ui.thinking".localized)
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial, in: Capsule())
-                .accessibilityHidden(true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(playerAccessibilityLabel)
-        .accessibilityValue(playerAccessibilityValue)
+        .frame(height: 24)
     }
 
     @ViewBuilder

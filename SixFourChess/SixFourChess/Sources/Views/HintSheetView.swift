@@ -5,6 +5,7 @@ struct HintSheetView: View {
     @Environment(\.appReduxStore) private var appStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let hintText: String
     let suggestedMove: Move?
@@ -114,7 +115,8 @@ struct HintSheetView: View {
             }
         }
         .accessibilityIdentifier("hintSheetView")
-        .presentationDetents([.medium, .large])
+        // Keep the first explanation above the pinned play button when text wraps.
+        .presentationDetents(typeSize >= .xxLarge ? [.large] : [.medium, .large])
     }
 
     private struct HintSection {

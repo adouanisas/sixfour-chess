@@ -57,6 +57,7 @@ struct UIState: Equatable {
         case game
     }
 
+    var replayAnalysis: ReplayAnalysis?
     var currentScreen: CurrentScreen
     var activeAlert: GameAlert?
     var activeSheet: ActiveSheet?
@@ -95,6 +96,8 @@ struct UIState: Equatable {
 }
 
 enum UIAction: ReduxAction {
+    case analyzeReplay(UUID, ReplayTimeline)
+    case dismissAnalysis(UUID)
     case showGame
     case setSettingsVisible(Bool)
     case setPromotionAlert(moves: [Move])
@@ -145,6 +148,10 @@ let uiReducer: ReduxReducer<UIState> = { state, action in
     guard let uiAction = (action as? AppAction)?.uiAction else { return }
 
     switch uiAction {
+    case .analyzeReplay(let id, _):
+        state.replayAnalysis = ReplayAnalysis(id: id)
+    case .dismissAnalysis(let id):
+        if state.replayAnalysis?.id == id { state.replayAnalysis = nil }
     case .showGame:
         state.currentScreen = .game
 

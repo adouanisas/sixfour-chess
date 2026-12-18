@@ -51,12 +51,15 @@ outside the selected lines, the script stops for manual review.
 Use `--base <commit>` to include committed work. For a branch, use
 `python3 SixFourChess/scripts/lint.py --base "$(git merge-base HEAD origin/main)"`
 with an up-to-date base. Use the same base with `--preview` or `--fix`.
-The read-only `--all` audit includes existing issues and exits nonzero on findings.
+The read-only `--all` audit checks every tracked and non-ignored untracked Swift
+file, including unchanged lines, and exits nonzero on any finding. Use it to
+reproduce the full-project CI gate locally.
 
-The separate `swift-lint` CI job compares the PR merge result with the target SHA
-or a push to main with its previous SHA. It never applies fixes. Compare
-`xcrun swift-format --version` with the job log if diagnostics differ between
-Xcode versions. Run the tooling tests with `python3 SixFourChess/scripts/test_lint.py`.
+The `swift-lint` CI job runs `--all` on every PR and push to `main`; any finding
+fails the job. CI never passes `--fix` or writes source files, so autofixing stays
+an explicit local action. Compare `xcrun swift-format --version` with the job log
+if diagnostics differ between Xcode versions. Run the tooling tests with
+`python3 SixFourChess/scripts/test_lint.py`.
 
 ## Build / tests
 

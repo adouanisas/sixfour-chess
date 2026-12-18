@@ -23,7 +23,7 @@ SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and th
 - Optional usage logs require consent and appear only in debug builds.
 - Choosing Master allows SixFour to send chess positions (FEN) to Lichess Cloud Eval and, if needed, Stockfish Online for moves and hints.
 - Tactical replay runs on the device even for Master games. It uses no hints and saves no analysis or scores.
-- Browse the [versioned privacy policies](./privacy/).
+- Read the privacy policy in [English](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/), [French](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/privacy-fr.html) or [Italian](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/privacy-it.html).
 
 ## App architecture
 

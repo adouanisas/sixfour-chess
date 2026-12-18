@@ -4,7 +4,7 @@ See the [submission checklist](./APP_STORE_SUBMISSION_V2.md) and [screenshot gui
 
 ## Privacy policies
 
-SixFour 2.2.x uses [v2.2](../privacy/v2.2/). SixFour 2.3.x and 2.4.x share [v2.3](../privacy/v2.3/). Before each release, check that the policy still describes how the app handles data. Reuse the same URLs while the policy applies. Keep the revision date in all three languages and preserve earlier policy URLs when a new policy is needed.
+The [support site](https://github.com/adouanisas/six-four-chess-site) maintains the policy pages. The app links to the last applicable policy in each language. SixFour 2.2.x uses [v2.2](https://adouanisas.github.io/six-four-chess-site/privacy/v2.2/). SixFour 2.3.x and 2.4.x share [v2.3](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/). Keep those URLs until the policy changes.
 
 ## 🧱 Project architecture
 

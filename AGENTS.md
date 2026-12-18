@@ -53,7 +53,7 @@ Use the [screenshot guide](documentation/product/SCREENSHOTS.md) for capture and
 ## Collaboration and privacy
 
 - Keep commits scoped to one logical change. Explain the change, verification and risks in the PR. Include sanitized screenshots for UI changes. CI runs on PRs targeting `main` and pushes to `main`. Preserve required checks and report failures.
-- Keep games local. Master mode can send board positions to cloud providers. Respect consent for debug usage logs and preserve [versioned privacy policies](privacy/). Follow [SECURITY.md](SECURITY.md) for private disclosure.
+- Keep games local. Master mode can send board positions to cloud providers. Respect consent for debug usage logs and preserve [versioned privacy policies](docs/README.md#privacy-policies) on the support site. Keep only the policy links in the app repository. Follow [SECURITY.md](SECURITY.md) for private disclosure.
 - Keep local signing settings in the ignored `Signing.local.xcconfig`. Never request secrets in chat or publish signing details, personal information or sensitive logs.
 - Check the current human authorization, technical access and automatic side effects before any external change. Never expand permissions or bypass protections. Xcode Cloud uses [build hooks](SixFourChess/ci_scripts/). Workflow examples in the repository do not establish live settings.
 - These instructions grant no release authority. Follow the specific mandate for any release work. The owner retains final readiness decisions, contracts and legal commitments.

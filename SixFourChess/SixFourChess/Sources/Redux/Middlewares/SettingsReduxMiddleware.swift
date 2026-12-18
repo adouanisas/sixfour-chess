@@ -24,7 +24,7 @@ import Foundation
 
 /// User-preference persistence middleware (`UserDefaults`).
 final class SettingsReduxMiddleware: ReduxMiddleware {
-    
+
     private let storage: UserSettingsStorageProtocol
 
     init(storage: UserSettingsStorageProtocol = DependencyValues.current.userSettings) {
@@ -33,7 +33,8 @@ final class SettingsReduxMiddleware: ReduxMiddleware {
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
         guard let appAction = action as? AppAction,
-              case .game(let gameAction) = appAction else {
+            case .game(let gameAction) = appAction
+        else {
             return emptyFlow()
         }
 

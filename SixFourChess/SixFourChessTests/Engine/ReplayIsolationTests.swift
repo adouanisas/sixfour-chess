@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -12,7 +13,7 @@ import Testing
             "Na3", "Na6", "Nb5", "Nb4", "Nc3", "Nc6", "Nf3", "Nf6",
             "Nb1", "Nb8", "Na3", "Na6", "Nb5", "Nb4", "Ng5", "Ng4",
             "Nc3", "Nc6", "Nb1", "Nb8", "Na3", "Na6", "Nh3", "Nh6",
-            "Nb5", "Nb4", "Nc3", "Nc6", "Nb1", "Nb8", "Ng1", "Ng8"
+            "Nb5", "Nb4", "Nc3", "Nc6", "Nb1", "Nb8", "Ng1", "Ng8",
         ]
         let pawns = [["d3", "d6"], ["d4", "d5"], ["e3", "e6"], ["e4", "e5"], ["b3", "b6"]]
         var notation = pawns.flatMap { $0 + tour }

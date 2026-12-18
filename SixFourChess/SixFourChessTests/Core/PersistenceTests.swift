@@ -1,6 +1,7 @@
-import Testing
 import Foundation
 import SwiftData
+import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -118,7 +119,7 @@ import SwiftData
     @Test(arguments: [
         ["whiteAIEnabled": true, "blackAIEnabled": false],
         ["whiteAIEnabled": true],
-        ["blackAIEnabled": false]
+        ["blackAIEnabled": false],
     ])
     func legacySnapshotKeepsHumanOnBlack(flags: [String: Bool]) throws {
         var json = try legacySnapshotJSON()

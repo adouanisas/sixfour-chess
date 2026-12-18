@@ -62,8 +62,9 @@ nonisolated struct ReplayTimeline: Sendable {
             try Task.checkCancellation()
             let detail = details.indices.contains(index) ? details[index] : nil
             guard end == nil,
-                  let resolved = ReplayNotation.resolve(text, detail: detail, legal: legal, state: state),
-                  state.makeMove(resolved.move) else { break }
+                let resolved = ReplayNotation.resolve(text, detail: detail, legal: legal, state: state),
+                state.makeMove(resolved.move)
+            else { break }
 
             let ply = index + 1
             let move = resolved.move
@@ -83,8 +84,9 @@ nonisolated struct ReplayTimeline: Sendable {
             let san = resolved.base + (unconfirmed ? "" : suffix)
             let kind = unconfirmed ? nil : ReplayMoment.classify(move, inCheck: inCheck, end: end)
             let moment = kind.map {
-                ReplayMoment(ply: ply, move: move, san: san, kind: $0, isCheck: inCheck,
-                             isDirectCheck: inCheck && position.checkDelivered(from: move.to))
+                ReplayMoment(
+                    ply: ply, move: move, san: san, kind: $0, isCheck: inCheck,
+                    isDirectCheck: inCheck && position.checkDelivered(from: move.to))
             }
             frames.append(ReplayFrame(state: position, san: san, moment: moment))
         }

@@ -1,4 +1,5 @@
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -6,7 +7,7 @@ import Testing
 
     @Test func scholarsMateViaHistory() throws {
         let board = try ChessBoard.fromMoveHistory([
-            "e2e4", "e7e5", "Bf1c4", "Nb8c6", "Qd1h5", "Ng8f6", "Qh5xf7"
+            "e2e4", "e7e5", "Bf1c4", "Nb8c6", "Qd1h5", "Ng8f6", "Qh5xf7",
         ])
         #expect(board.isCheckmate(for: .black))
         #expect(board.isInCheck(color: .black))
@@ -38,7 +39,7 @@ import Testing
 
     @Test func foolsMateViaHistory() throws {
         let board = try ChessBoard.fromMoveHistory([
-            "f2f3", "e7e5", "g2g4", "Qd8h4"
+            "f2f3", "e7e5", "g2g4", "Qd8h4",
         ])
         #expect(board.isCheckmate(for: .white))
         #expect(board.isInCheck(color: .white))

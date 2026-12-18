@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -17,18 +18,23 @@ import Testing
         let expected = try #require(possible[language])
         #expect(explanation.contains(expected))
         for side in [PieceColor.white, .black] {
-            let move = Move(from: Position(row: 1, col: 0), to: Position(row: 0, col: 0),
-                            piece: Piece(type: .pawn, color: side), promotionType: .knight)
-            let capture = Move(from: Position(row: 0, col: 3), to: move.to,
-                               piece: Piece(type: .rook, color: side.opposite),
-                               capturedPiece: Piece(type: .knight, color: side))
+            let move = Move(
+                from: Position(row: 1, col: 0), to: Position(row: 0, col: 0),
+                piece: Piece(type: .pawn, color: side), promotionType: .knight)
+            let capture = Move(
+                from: Position(row: 0, col: 3), to: move.to,
+                piece: Piece(type: .rook, color: side.opposite),
+                capturedPiece: Piece(type: .knight, color: side))
             for kind in TacticalFinding.Kind.allCases {
-                let item = TacticalFinding(ply: 1, played: move, kind: kind, threat: kind == .missed ? nil : capture,
-                                           solution: kind == .exposed ? nil : move)
+                let item = TacticalFinding(
+                    ply: 1, played: move, kind: kind, threat: kind == .missed ? nil : capture,
+                    solution: kind == .exposed ? nil : move)
                 let value = words.explanation([item])
                 #expect(!value.contains("tactics.") && !words.title(kind).contains("tactics."))
                 if kind == .missed {
-                    let conditional = ["en": "would be in check", "fr": "aurait été en échec", "it": "sarebbe stato sotto scacco"]
+                    let conditional = [
+                        "en": "would be in check", "fr": "aurait été en échec", "it": "sarebbe stato sotto scacco",
+                    ]
                     let phrase = try #require(conditional[language])
                     #expect(value.contains(phrase))
                 }

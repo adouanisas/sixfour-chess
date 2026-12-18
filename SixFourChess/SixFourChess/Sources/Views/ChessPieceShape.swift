@@ -46,12 +46,13 @@ nonisolated struct ChessPieceShape: Shape {
         let center = CGPoint(x: rect.midX, y: rect.midY)
 
         // Head (circle).
-        path.addEllipse(in: CGRect(
-            x: center.x - rect.width * 0.15,
-            y: rect.minY + rect.height * 0.1,
-            width: rect.width * 0.3,
-            height: rect.height * 0.3
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - rect.width * 0.15,
+                y: rect.minY + rect.height * 0.1,
+                width: rect.width * 0.3,
+                height: rect.height * 0.3
+            ))
 
         // Body (trapezoid).
         path.move(to: CGPoint(x: center.x - rect.width * 0.12, y: rect.minY + rect.height * 0.4))
@@ -61,12 +62,13 @@ nonisolated struct ChessPieceShape: Shape {
         path.closeSubpath()
 
         // Base
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.3,
-            y: rect.maxY - rect.height * 0.15,
-            width: rect.width * 0.6,
-            height: rect.height * 0.15
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.3,
+                y: rect.maxY - rect.height * 0.15,
+                width: rect.width * 0.6,
+                height: rect.height * 0.15
+            ))
 
         return path
     }
@@ -118,28 +120,31 @@ nonisolated struct ChessPieceShape: Shape {
         path.closeSubpath()
 
         // Eye.
-        path.addEllipse(in: CGRect(
-            x: center.x + rect.width * 0.08,
-            y: rect.minY + rect.height * 0.22,
-            width: rect.width * 0.06,
-            height: rect.height * 0.06
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x + rect.width * 0.08,
+                y: rect.minY + rect.height * 0.22,
+                width: rect.width * 0.06,
+                height: rect.height * 0.06
+            ))
 
         // Body / neck.
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.2,
-            y: rect.minY + rect.height * 0.48,
-            width: rect.width * 0.4,
-            height: rect.height * 0.37
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.2,
+                y: rect.minY + rect.height * 0.48,
+                width: rect.width * 0.4,
+                height: rect.height * 0.37
+            ))
 
         // Base.
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.3,
-            y: rect.maxY - rect.height * 0.15,
-            width: rect.width * 0.6,
-            height: rect.height * 0.15
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.3,
+                y: rect.maxY - rect.height * 0.15,
+                width: rect.width * 0.6,
+                height: rect.height * 0.15
+            ))
 
         return path
     }
@@ -149,12 +154,13 @@ nonisolated struct ChessPieceShape: Shape {
         let center = CGPoint(x: rect.midX, y: rect.midY)
 
         // Top point (small circle).
-        path.addEllipse(in: CGRect(
-            x: center.x - rect.width * 0.08,
-            y: rect.minY,
-            width: rect.width * 0.16,
-            height: rect.height * 0.16
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - rect.width * 0.08,
+                y: rect.minY,
+                width: rect.width * 0.16,
+                height: rect.height * 0.16
+            ))
 
         // Body (drop shape).
         path.move(to: CGPoint(x: center.x, y: rect.minY + rect.height * 0.16))
@@ -172,12 +178,13 @@ nonisolated struct ChessPieceShape: Shape {
         path.closeSubpath()
 
         // Base.
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.3,
-            y: rect.maxY - rect.height * 0.2,
-            width: rect.width * 0.6,
-            height: rect.height * 0.2
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.3,
+                y: rect.maxY - rect.height * 0.2,
+                width: rect.width * 0.6,
+                height: rect.height * 0.2
+            ))
 
         return path
     }
@@ -204,12 +211,13 @@ nonisolated struct ChessPieceShape: Shape {
         path.closeSubpath()
 
         // Base.
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.35,
-            y: rect.maxY - rect.height * 0.2,
-            width: rect.width * 0.7,
-            height: rect.height * 0.2
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.35,
+                y: rect.maxY - rect.height * 0.2,
+                width: rect.width * 0.7,
+                height: rect.height * 0.2
+            ))
 
         return path
     }
@@ -220,52 +228,58 @@ nonisolated struct ChessPieceShape: Shape {
 
         // Couronne avec 5 pointes arrondies
         // Outer left point
-        path.addEllipse(in: CGRect(
-            x: center.x - rect.width * 0.3 - rect.width * 0.05,
-            y: rect.minY + rect.height * 0.05,
-            width: rect.width * 0.1,
-            height: rect.height * 0.1
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - rect.width * 0.3 - rect.width * 0.05,
+                y: rect.minY + rect.height * 0.05,
+                width: rect.width * 0.1,
+                height: rect.height * 0.1
+            ))
 
         // Inner left point
-        path.addEllipse(in: CGRect(
-            x: center.x - rect.width * 0.15 - rect.width * 0.05,
-            y: rect.minY,
-            width: rect.width * 0.1,
-            height: rect.height * 0.1
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - rect.width * 0.15 - rect.width * 0.05,
+                y: rect.minY,
+                width: rect.width * 0.1,
+                height: rect.height * 0.1
+            ))
 
         // Pointe centrale
-        path.addEllipse(in: CGRect(
-            x: center.x - rect.width * 0.05,
-            y: rect.minY - rect.height * 0.02,
-            width: rect.width * 0.1,
-            height: rect.height * 0.12
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - rect.width * 0.05,
+                y: rect.minY - rect.height * 0.02,
+                width: rect.width * 0.1,
+                height: rect.height * 0.12
+            ))
 
         // Inner right point
-        path.addEllipse(in: CGRect(
-            x: center.x + rect.width * 0.05,
-            y: rect.minY,
-            width: rect.width * 0.1,
-            height: rect.height * 0.1
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x + rect.width * 0.05,
+                y: rect.minY,
+                width: rect.width * 0.1,
+                height: rect.height * 0.1
+            ))
 
         // Outer right point
-        path.addEllipse(in: CGRect(
-            x: center.x + rect.width * 0.2,
-            y: rect.minY + rect.height * 0.05,
-            width: rect.width * 0.1,
-            height: rect.height * 0.1
-        ))
+        path.addEllipse(
+            in: CGRect(
+                x: center.x + rect.width * 0.2,
+                y: rect.minY + rect.height * 0.05,
+                width: rect.width * 0.1,
+                height: rect.height * 0.1
+            ))
 
         // Base de la couronne
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.3,
-            y: rect.minY + rect.height * 0.15,
-            width: rect.width * 0.6,
-            height: rect.height * 0.08
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.3,
+                y: rect.minY + rect.height * 0.15,
+                width: rect.width * 0.6,
+                height: rect.height * 0.08
+            ))
 
         // Body (an elegant dress-like shape with curves)
         path.move(to: CGPoint(x: center.x - rect.width * 0.25, y: rect.minY + rect.height * 0.23))
@@ -283,12 +297,13 @@ nonisolated struct ChessPieceShape: Shape {
         path.closeSubpath()
 
         // Base
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.4,
-            y: rect.maxY - rect.height * 0.2,
-            width: rect.width * 0.8,
-            height: rect.height * 0.2
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.4,
+                y: rect.maxY - rect.height * 0.2,
+                width: rect.width * 0.8,
+                height: rect.height * 0.2
+            ))
 
         return path
     }
@@ -299,26 +314,29 @@ nonisolated struct ChessPieceShape: Shape {
 
         // Croix
         let crossSize = rect.width * 0.15
-        path.addRect(CGRect(
-            x: center.x - crossSize * 0.2,
-            y: rect.minY,
-            width: crossSize * 0.4,
-            height: crossSize
-        ))
-        path.addRect(CGRect(
-            x: center.x - crossSize * 0.5,
-            y: rect.minY + crossSize * 0.3,
-            width: crossSize,
-            height: crossSize * 0.4
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - crossSize * 0.2,
+                y: rect.minY,
+                width: crossSize * 0.4,
+                height: crossSize
+            ))
+        path.addRect(
+            CGRect(
+                x: center.x - crossSize * 0.5,
+                y: rect.minY + crossSize * 0.3,
+                width: crossSize,
+                height: crossSize * 0.4
+            ))
 
         // Couronne
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.25,
-            y: rect.minY + rect.height * 0.2,
-            width: rect.width * 0.5,
-            height: rect.height * 0.15
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.25,
+                y: rect.minY + rect.height * 0.2,
+                width: rect.width * 0.5,
+                height: rect.height * 0.15
+            ))
 
         // Corps
         path.move(to: CGPoint(x: center.x - rect.width * 0.2, y: rect.minY + rect.height * 0.35))
@@ -328,12 +346,13 @@ nonisolated struct ChessPieceShape: Shape {
         path.closeSubpath()
 
         // Base
-        path.addRect(CGRect(
-            x: center.x - rect.width * 0.35,
-            y: rect.maxY - rect.height * 0.2,
-            width: rect.width * 0.7,
-            height: rect.height * 0.2
-        ))
+        path.addRect(
+            CGRect(
+                x: center.x - rect.width * 0.35,
+                y: rect.maxY - rect.height * 0.2,
+                width: rect.width * 0.7,
+                height: rect.height * 0.2
+            ))
 
         return path
     }

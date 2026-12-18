@@ -23,7 +23,8 @@ final class EffectsReduxMiddleware: ReduxMiddleware {
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
         guard let appAction = action as? AppAction,
-              case .game(let gameAction) = appAction else {
+            case .game(let gameAction) = appAction
+        else {
             return emptyFlow()
         }
 
@@ -67,7 +68,7 @@ final class EffectsReduxMiddleware: ReduxMiddleware {
     private func persistenceEffect(gameAction: GameAction, gameState: GameState) {
         switch gameAction {
         case .makeMove, .resetGame, .newGame, .changeGameMode, .changeDifficulty, .continueOffline,
-             .endGame, .setHint, .setArchivedInHistory, .restoreSnapshot:
+            .endGame, .setHint, .setArchivedInHistory, .restoreSnapshot:
             // Snapshot now, while the shared board still belongs to this action.
             persistence.save(gameState: gameState)
         default:

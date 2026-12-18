@@ -28,17 +28,21 @@ final class AnalyticsReduxMiddleware: ReduxMiddleware {
     private func handleGameAction(_ action: GameAction, state: GameState) {
         switch action {
         case .newGame(let mode, let difficulty):
-            analytics.logEvent(AnalyticsService.Event.gameStarted, parameters: [
-                AnalyticsService.Param.gameMode: mode.rawValue,
-                AnalyticsService.Param.difficulty: difficulty.rawValue
-            ])
+            analytics.logEvent(
+                AnalyticsService.Event.gameStarted,
+                parameters: [
+                    AnalyticsService.Param.gameMode: mode.rawValue,
+                    AnalyticsService.Param.difficulty: difficulty.rawValue,
+                ])
 
         case .endGame(let result):
-            analytics.logEvent(AnalyticsService.Event.gameFinished, parameters: [
-                AnalyticsService.Param.result: result.description,
-                AnalyticsService.Param.moveCount: state.board.moveHistory.count,
-                AnalyticsService.Param.gameMode: "ai"
-            ])
+            analytics.logEvent(
+                AnalyticsService.Event.gameFinished,
+                parameters: [
+                    AnalyticsService.Param.result: result.description,
+                    AnalyticsService.Param.moveCount: state.board.moveHistory.count,
+                    AnalyticsService.Param.gameMode: "ai",
+                ])
 
         case .requestHint:
             analytics.logEvent("game_hint_requested", parameters: nil)

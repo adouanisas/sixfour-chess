@@ -56,16 +56,16 @@ actor BoardEncoder {
         //              770 = black kingside, 771 = black queenside
         //    Right present = king AND matching rook have not moved.
         if !state.isWhiteKingMoved && !state.isWhiteRookRightMoved {
-            hash ^= Self.random64[768]  // White O-O
+            hash ^= Self.random64[768] // White O-O
         }
         if !state.isWhiteKingMoved && !state.isWhiteRookLeftMoved {
-            hash ^= Self.random64[769]  // White O-O-O
+            hash ^= Self.random64[769] // White O-O-O
         }
         if !state.isBlackKingMoved && !state.isBlackRookRightMoved {
-            hash ^= Self.random64[770]  // Black O-O
+            hash ^= Self.random64[770] // Black O-O
         }
         if !state.isBlackKingMoved && !state.isBlackRookLeftMoved {
-            hash ^= Self.random64[771]  // Black O-O-O
+            hash ^= Self.random64[771] // Black O-O-O
         }
 
         // 3. En passant, only if an opposing pawn can actually capture.
@@ -151,8 +151,9 @@ actor BoardEncoder {
             let col = epSquare.col + colOffset
             guard col >= 0, col < 8, pawnRow >= 0, pawnRow < 8 else { continue }
             if let piece = state.board[pawnRow][col],
-               piece.type == .pawn,
-               piece.color == capturingColor {
+                piece.type == .pawn,
+                piece.color == capturingColor
+            {
                 return true
             }
         }
@@ -165,12 +166,12 @@ actor BoardEncoder {
     private static func polyglotPieceIndex(type: PieceType, color: PieceColor) -> Int {
         let kind: Int
         switch type {
-        case .pawn:   kind = 0
+        case .pawn: kind = 0
         case .knight: kind = 1
         case .bishop: kind = 2
-        case .rook:   kind = 3
-        case .queen:  kind = 4
-        case .king:   kind = 5
+        case .rook: kind = 3
+        case .queen: kind = 4
+        case .king: kind = 5
         }
         let colorBit = color == .white ? 1 : 0
         return kind * 2 + colorBit
@@ -182,12 +183,12 @@ actor BoardEncoder {
     private static func nnueChannelIndex(type: PieceType, color: PieceColor) -> Int {
         let base = color == .white ? 0 : 6
         switch type {
-        case .pawn:   return base + 0
+        case .pawn: return base + 0
         case .knight: return base + 1
         case .bishop: return base + 2
-        case .rook:   return base + 3
-        case .queen:  return base + 4
-        case .king:   return base + 5
+        case .rook: return base + 3
+        case .queen: return base + 4
+        case .king: return base + 5
         }
     }
 }

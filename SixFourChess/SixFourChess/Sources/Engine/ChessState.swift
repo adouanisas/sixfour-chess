@@ -5,8 +5,8 @@ import Foundation
 nonisolated struct ChessState: Codable, Equatable, Sendable {
     var board: [[Piece?]]
     var currentPlayer: PieceColor
-    var moveHistory: [String]  // Standard algebraic notation
-    var moveHistoryDetailed: [Move]  // Detailed history for undo
+    var moveHistory: [String] // Standard algebraic notation
+    var moveHistoryDetailed: [Move] // Detailed history for undo
     var capturedPieces: [Piece]
     var lastMove: Move?
 
@@ -89,8 +89,9 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
         for row in 0..<8 {
             for col in 0..<8 {
                 if let piece = board[row][col],
-                   piece.type == .king,
-                   piece.color == color {
+                    piece.type == .king,
+                    piece.color == color
+                {
                     return Position(row: row, col: col)
                 }
             }
@@ -106,7 +107,8 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
             for col in 0..<8 {
                 let pos = Position(row: row, col: col)
                 if let piece = piece(at: pos),
-                   piece.color == color.opposite {
+                    piece.color == color.opposite
+                {
                     // We use a static helper on MoveGenerator that accepts ChessState
                     let moves = MoveGenerator.generatePseudoLegalMoves(
                         for: piece,
@@ -121,7 +123,7 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
         }
         return false
     }
-    
+
     func isCheckmate(for color: PieceColor) -> Bool {
         guard isInCheck(color: color) else { return false }
         return getAllLegalMoves(for: color).isEmpty
@@ -174,7 +176,7 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
         )
 
         // --- Step 2: Apply move and update board state ---
-        
+
         if piece.type == .pawn || move.capturedPiece != nil {
             halfMoveClock = 0
         } else {
@@ -211,13 +213,15 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
             if move.to.col > move.from.col { // Kingside
                 if let rook = self.piece(at: Position(row: row, col: 7)) {
                     setPiece(nil, at: Position(row: row, col: 7))
-                    var movedRook = rook; movedRook.hasMoved = true
+                    var movedRook = rook
+                    movedRook.hasMoved = true
                     setPiece(movedRook, at: Position(row: row, col: 5))
                 }
             } else { // Queenside
                 if let rook = self.piece(at: Position(row: row, col: 0)) {
                     setPiece(nil, at: Position(row: row, col: 0))
-                    var movedRook = rook; movedRook.hasMoved = true
+                    var movedRook = rook
+                    movedRook.hasMoved = true
                     setPiece(movedRook, at: Position(row: row, col: 3))
                 }
             }
@@ -230,14 +234,14 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
         } else {
             enPassantTarget = nil
         }
-        
+
         currentPlayer = currentPlayer.opposite
         if piece.color == .black {
             fullMoveNumber += 1
         }
 
         // --- Step 3: Capture post-move state and create detailed move object ---
-        
+
         let positionHash = getBoardHash()
 
         let moveWithState = Move(
@@ -259,7 +263,7 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
             previousBlackRookLeftMoved: preMoveState.isBlackRookLeftMoved,
             previousBlackRookRightMoved: preMoveState.isBlackRookRightMoved
         )
-        
+
         moveHistory.append(algebraic)
         moveHistoryDetailed.append(moveWithState)
         lastMove = moveWithState
@@ -444,8 +448,9 @@ nonisolated struct ChessState: Codable, Equatable, Sendable {
             let col = epSquare.col + colOffset
             guard col >= 0 && col < 8 && pawnRow >= 0 && pawnRow < 8 else { continue }
             if let piece = board[pawnRow][col],
-               piece.type == .pawn,
-               piece.color == capturingColor {
+                piece.type == .pawn,
+                piece.color == capturingColor
+            {
                 return true
             }
         }

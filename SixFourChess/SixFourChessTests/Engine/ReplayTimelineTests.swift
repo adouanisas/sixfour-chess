@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -84,16 +85,18 @@ import Testing
         persistence.save(gameState: active)
 
         // Legacy record with no moveHistoryDetailed field and a mixture of SAN and LAN.
-        let data = Data("""
-        {"id":"legacy","startedAt":0,"finishedAt":60,"difficulty":"master",
-         "moveHistory":["f2f3","e5","g4","Qd8h4"],"result":{"type":"checkmate","winner":"black"}}
-        """.utf8)
+        let data = Data(
+            """
+            {"id":"legacy","startedAt":0,"finishedAt":60,"difficulty":"master",
+             "moveHistory":["f2f3","e5","g4","Qd8h4"],"result":{"type":"checkmate","winner":"black"}}
+            """.utf8)
         let context = container.mainContext
         let start = Date(timeIntervalSinceReferenceDate: 0)
-        context.insert(PlayedGameEntity(
-            id: "legacy", data: data, startedAt: start, finishedAt: start.addingTimeInterval(60),
-            moveCount: 4, resultText: ""
-        ))
+        context.insert(
+            PlayedGameEntity(
+                id: "legacy", data: data, startedAt: start, finishedAt: start.addingTimeInterval(60),
+                moveCount: 4, resultText: ""
+            ))
         try context.save()
         let saved = try context.fetch(FetchDescriptor<SavedGameEntity>())
         let snapshot = try #require(saved.first?.data)
@@ -142,7 +145,7 @@ import Testing
             Move(from: Position(row: -1, col: 8), to: pos("e4"), piece: pawn),
             Move(from: pos("e2"), to: pos("e4"), piece: pawn, isEnPassant: true),
             Move(from: pos("e2"), to: pos("e4"), piece: pawn, isCastling: true),
-            Move(from: pos("e2"), to: pos("e4"), piece: pawn, promotionType: .queen)
+            Move(from: pos("e2"), to: pos("e4"), piece: pawn, promotionType: .queen),
         ]
         for detail in moves {
             let timeline = try ReplayTimeline.build(notation: ["e4"], details: [detail], result: nil)

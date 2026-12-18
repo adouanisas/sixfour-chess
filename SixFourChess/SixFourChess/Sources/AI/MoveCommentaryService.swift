@@ -209,10 +209,8 @@ struct MoveCommentaryService {
         let centralRanks = Set([3, 4]) // 5th/4th from matrix perspective
         let startingRow = move.piece.color == .white ? 6 : 1
 
-        return move.from.row == startingRow &&
-            centralFiles.contains(move.from.col) &&
-            centralFiles.contains(move.to.col) &&
-            centralRanks.contains(move.to.row)
+        return move.from.row == startingRow && centralFiles.contains(move.from.col) && centralFiles.contains(move.to.col)
+            && centralRanks.contains(move.to.row)
     }
 
     private func isMinorPieceDevelopment(_ move: Move) -> Bool {

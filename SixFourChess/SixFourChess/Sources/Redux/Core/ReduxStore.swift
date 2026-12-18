@@ -106,6 +106,9 @@ class ReduxStore<State>: Dispatching {
     func makeAppState(from state: State) -> AppState {
         // By default, assume `State` is `AppState`.
         // Subclasses can override this when needed.
-        return state as! AppState
+        guard let appState = state as? AppState else {
+            preconditionFailure("The default makeAppState implementation requires AppState.")
+        }
+        return appState
     }
 }

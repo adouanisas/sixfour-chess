@@ -71,7 +71,8 @@ struct PlayerInfoView: View {
     }
 
     private func capturedPiecesDescription() -> String {
-        let descriptions = capturedPieceGroups
+        let descriptions =
+            capturedPieceGroups
             .map { group -> String in
                 let pieceName: String
                 switch group.type {
@@ -92,7 +93,7 @@ struct PlayerInfoView: View {
         LinearGradient(
             colors: [
                 AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.88 : 0.78),
-                AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.70 : 0.60)
+                AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.70 : 0.60),
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

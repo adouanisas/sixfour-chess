@@ -32,6 +32,6 @@ struct ConsentCategory: Identifiable, Equatable, Hashable {
     /// All categories.
     static let allCategories: [ConsentCategory] = [
         .strictlyNecessary,
-        .performance
+        .performance,
     ]
 }

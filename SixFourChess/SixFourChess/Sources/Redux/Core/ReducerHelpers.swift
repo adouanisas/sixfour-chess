@@ -70,7 +70,8 @@ func onMutation<State, M: Mutation, Case>(
 ) -> MutationReducer<State> {
     return { state, mutation in
         if let specificMutation = mutation as? M,
-           let caseValue = casePath(specificMutation) {
+            let caseValue = casePath(specificMutation)
+        {
             handler(&state, caseValue)
         }
     }

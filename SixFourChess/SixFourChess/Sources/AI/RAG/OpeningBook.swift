@@ -36,7 +36,7 @@
 
 import Foundation
 
-    // MARK: - Types
+// MARK: - Types
 
 /// Errors specific to loading and querying the opening book.
 /// `nonisolated`: Sendable type used from non-MainActor actors.
@@ -119,17 +119,17 @@ actor OpeningBook {
             // learn (offset+12, 4 bytes): ignored.
 
             // Decode the move, using the format described in the header.
-            let toFile   = Int(rawMove & 0x7)         // bits 0-2
-            let toRank   = Int((rawMove >> 3) & 0x7)   // bits 3-5
-            let fromFile = Int((rawMove >> 6) & 0x7)   // bits 6-8
-            let fromRank = Int((rawMove >> 9) & 0x7)   // bits 9-11
-            let promoBits = Int((rawMove >> 12) & 0x7)  // bits 12-14
+            let toFile = Int(rawMove & 0x7) // bits 0-2
+            let toRank = Int((rawMove >> 3) & 0x7) // bits 3-5
+            let fromFile = Int((rawMove >> 6) & 0x7) // bits 6-8
+            let fromRank = Int((rawMove >> 9) & 0x7) // bits 9-11
+            let promoBits = Int((rawMove >> 12) & 0x7) // bits 12-14
 
             // Convert Polyglot coordinates to app coordinates.
             // Polyglot: rank 0 = rank 1, file 0 = file a
             // App:      row 0 = rank 8, col 0 = file a
             let fromPos = Position(row: 7 - fromRank, col: fromFile)
-            let toPos   = Position(row: 7 - toRank, col: toFile)
+            let toPos = Position(row: 7 - toRank, col: toFile)
 
             // Decode promotion: 0=none, 1=knight, 2=bishop, 3=rook, 4=queen
             let promotion: PieceType? = {
@@ -142,13 +142,14 @@ actor OpeningBook {
                 }
             }()
 
-            parsed.append(PolyglotEntry(
-                key: key,
-                from: fromPos,
-                to: toPos,
-                promotion: promotion,
-                weight: weight
-            ))
+            parsed.append(
+                PolyglotEntry(
+                    key: key,
+                    from: fromPos,
+                    to: toPos,
+                    promotion: promotion,
+                    weight: weight
+                ))
         }
 
         // Sort by key (a valid `.bin` should already be sorted, but we enforce it).
@@ -258,12 +259,14 @@ actor OpeningBook {
         let capturedPiece = state.board[entry.to.row][entry.to.col]
 
         // En passant detection: pawn captures diagonally on an empty square.
-        let isEnPassant = piece.type == .pawn
+        let isEnPassant =
+            piece.type == .pawn
             && entry.from.col != entry.to.col
             && capturedPiece == nil
 
         // Castling detection: the king moves two squares.
-        let isCastling = piece.type == .king
+        let isCastling =
+            piece.type == .king
             && abs(entry.to.col - entry.from.col) == 2
 
         // En passant capture piece (on the source pawn rank).
@@ -297,8 +300,8 @@ actor OpeningBook {
         // in some positions because of hash collisions.
         let isLegal = legalMoves.contains { legal in
             legal.from == move.from
-            && legal.to == move.to
-            && legal.promotionType == move.promotionType
+                && legal.to == move.to
+                && legal.promotionType == move.promotionType
         }
 
         return isLegal ? move : nil

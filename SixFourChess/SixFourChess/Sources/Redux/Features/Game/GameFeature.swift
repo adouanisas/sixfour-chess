@@ -136,9 +136,10 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
 
     case .resetGame:
         if let config = state.mode.aiConfig, let preferred = config.nextGameDifficulty {
-            state.mode = .ai(AIConfig(
-                whiteEnabled: config.whiteEnabled, blackEnabled: config.blackEnabled, difficulty: preferred
-            ))
+            state.mode = .ai(
+                AIConfig(
+                    whiteEnabled: config.whiteEnabled, blackEnabled: config.blackEnabled, difficulty: preferred
+                ))
         }
         state.board.state = ChessState()
         state.isActive = true
@@ -214,19 +215,21 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
     case .continueOffline:
         guard let config = state.mode.aiConfig, config.difficulty == .master else { return }
         state.isCalculatingHint = false
-        state.mode = .ai(AIConfig(
-            whiteEnabled: config.whiteEnabled, blackEnabled: config.blackEnabled,
-            difficulty: .expert, nextGameDifficulty: config.difficulty
-        ))
+        state.mode = .ai(
+            AIConfig(
+                whiteEnabled: config.whiteEnabled, blackEnabled: config.blackEnabled,
+                difficulty: .expert, nextGameDifficulty: config.difficulty
+            ))
 
     case .changeDifficulty(let difficulty):
         state.isCalculatingHint = false
         if case .ai(let config) = state.mode {
-            state.mode = .ai(AIConfig(
-                whiteEnabled: config.whiteEnabled,
-                blackEnabled: config.blackEnabled,
-                difficulty: difficulty
-            ))
+            state.mode = .ai(
+                AIConfig(
+                    whiteEnabled: config.whiteEnabled,
+                    blackEnabled: config.blackEnabled,
+                    difficulty: difficulty
+                ))
         }
     }
 }

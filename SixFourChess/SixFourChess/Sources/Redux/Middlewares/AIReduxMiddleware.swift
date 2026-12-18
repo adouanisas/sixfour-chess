@@ -147,22 +147,26 @@ final class AIReduxMiddleware: ReduxMiddleware {
         switch gameAction {
         case .triggerAIMove:
             guard gameState.isActive, gameState.isCurrentPlayerAI, !gameState.isThinking,
-                  searchTask == nil, state.uiState.animatingMove == nil,
-                  !state.uiState.showAIPromotionAlert, state.uiState.cloudError == nil else { return emptyFlow() }
+                searchTask == nil, state.uiState.animatingMove == nil,
+                !state.uiState.showAIPromotionAlert, state.uiState.cloudError == nil
+            else { return emptyFlow() }
             Logger.debug("AI move triggered for \(gameState.board.currentPlayer)", subsystem: .game)
             calculateAIMove(gameState: gameState)
             return emptyFlow()
 
         case .requestHint:
             guard gameState.isActive, !gameState.isCurrentPlayerAI, !gameState.isThinking,
-                  !gameState.isCalculatingHint, state.uiState.animatingMove == nil,
-                  !state.uiState.showPromotionAlert, state.uiState.cloudError == nil else { return emptyFlow() }
+                !gameState.isCalculatingHint, state.uiState.animatingMove == nil,
+                !state.uiState.showPromotionAlert, state.uiState.cloudError == nil
+            else { return emptyFlow() }
             Logger.info("Hint requested", subsystem: .game)
             guard gameState.hintsRemaining > 0 else {
-                dispatchContext.dispatchNow(AppAction.ui(.setErrorAlert(
-                    title: "help.limit.title".localized,
-                    message: "help.limit.message".localized
-                )))
+                dispatchContext.dispatchNow(
+                    AppAction.ui(
+                        .setErrorAlert(
+                            title: "help.limit.title".localized,
+                            message: "help.limit.message".localized
+                        )))
                 return emptyFlow()
             }
             calculateHint(gameState: gameState)
@@ -183,7 +187,8 @@ final class AIReduxMiddleware: ReduxMiddleware {
     private func initializeRAGInfrastructureIfNeeded() {
         // Already ready or already initializing — nothing to do.
         guard aiManager.ragInfrastructure == nil,
-              !aiManager.isInitializingRAG else { return }
+            !aiManager.isInitializingRAG
+        else { return }
 
         aiManager.isInitializingRAG = true
         Logger.info("Initializing RAG infrastructure...", subsystem: .game)
@@ -240,7 +245,9 @@ final class AIReduxMiddleware: ReduxMiddleware {
             await MainActor.run {
                 self.aiManager.ragInfrastructure = infra
                 self.aiManager.isInitializingRAG = false
-                Logger.success("RAG infrastructure ready (book: \(openingBook != nil), nnue: \(nnueEvaluator != nil), vectorStore: \(vectorStore != nil))", subsystem: .game)
+                Logger.success(
+                    "RAG infrastructure ready (book: \(openingBook != nil), nnue: \(nnueEvaluator != nil), vectorStore: \(vectorStore != nil))",
+                    subsystem: .game)
             }
         }
     }
@@ -338,13 +345,16 @@ final class AIReduxMiddleware: ReduxMiddleware {
         }
 
         // AI selection order: Cloud > RAG > Legacy
-        let cloudAI: StockfishCloudAI? = currentPlayer == .white
+        let cloudAI: StockfishCloudAI? =
+            currentPlayer == .white
             ? aiManager.whiteCloudAI
             : aiManager.blackCloudAI
-        let ragAI: RAGChessAI? = currentPlayer == .white
+        let ragAI: RAGChessAI? =
+            currentPlayer == .white
             ? aiManager.whiteRAGAI
             : aiManager.blackRAGAI
-        let legacyAI: ChessAI? = currentPlayer == .white
+        let legacyAI: ChessAI? =
+            currentPlayer == .white
             ? aiManager.whiteAI
             : aiManager.blackAI
 
@@ -390,7 +400,9 @@ final class AIReduxMiddleware: ReduxMiddleware {
                 }
 
                 if let bestMove = bestMove {
-                    Logger.success("AI found move: \(bestMove.piece.type) \(positionToChessNotation(bestMove.from))->\(positionToChessNotation(bestMove.to))", subsystem: .game)
+                    Logger.success(
+                        "AI found move: \(bestMove.piece.type) \(positionToChessNotation(bestMove.from))->\(positionToChessNotation(bestMove.to))",
+                        subsystem: .game)
                     dispatchContext.dispatchNow(AppAction.game(.setAIThinking(isThinking: false)))
 
                     // Check whether this is a promotion and show the alert before playing it.
@@ -456,7 +468,9 @@ final class AIReduxMiddleware: ReduxMiddleware {
             }
 
             if let hintMove = hintMove {
-                Logger.success("Hint found: \(hintMove.piece.type) \(positionToChessNotation(hintMove.from))->\(positionToChessNotation(hintMove.to))", subsystem: .game)
+                Logger.success(
+                    "Hint found: \(hintMove.piece.type) \(positionToChessNotation(hintMove.from))->\(positionToChessNotation(hintMove.to))",
+                    subsystem: .game)
                 let hintText = formatDetailedHintText(for: hintMove, board: gameState.board)
 
                 dispatchContext.dispatchNow(AppAction.game(.setHint(move: hintMove)))
@@ -497,7 +511,7 @@ final class AIReduxMiddleware: ReduxMiddleware {
             .rook: "piece.rook".localized,
             .bishop: "piece.bishop".localized,
             .knight: "piece.knight".localized,
-            .pawn: "piece.pawn".localized
+            .pawn: "piece.pawn".localized,
         ]
 
         let pieceName = pieceNames[move.piece.type] ?? "Piece"
@@ -506,9 +520,10 @@ final class AIReduxMiddleware: ReduxMiddleware {
 
         if move.isCastling {
             return move.to.col > move.from.col ? "move.shortCastle".localized : "move.longCastle".localized
-        } else if move.capturedPiece != nil {
-            let capturedName = pieceNames[move.capturedPiece!.type] ?? "piece"
-            return "\(pieceName) \("move.from".localized) \(fromSquare) \("move.captures".localized) \(capturedName) \("move.to".localized) \(toSquare)"
+        } else if let capturedPiece = move.capturedPiece {
+            let capturedName = pieceNames[capturedPiece.type] ?? "piece"
+            return
+                "\(pieceName) \("move.from".localized) \(fromSquare) \("move.captures".localized) \(capturedName) \("move.to".localized) \(toSquare)"
         } else {
             return "\(pieceName) \("move.from".localized) \(fromSquare) \("move.to".localized) \(toSquare)"
         }

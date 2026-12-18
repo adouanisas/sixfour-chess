@@ -43,14 +43,17 @@ struct TacticalText {
             if finding.kind == .allowed {
                 parts.append(text("tactics.mate.\(opponent)", path(threat)))
             } else if let victim = threat.capturedPiece, let square = finding.exposedSquare {
-                parts.append(text("tactics.capture.\(opponent)", text("replay.target.\(victim.type.rawValue)"),
-                                  square.notation, path(threat)))
+                parts.append(
+                    text(
+                        "tactics.capture.\(opponent)", text("replay.target.\(victim.type.rawValue)"),
+                        square.notation, path(threat)))
             }
         }
         for example in examples(findings) {
             guard let move = example.solution else { continue }
             parts.append(text("tactics.example", path(move)))
-            for kind in TacticalFinding.Kind.allCases where findings.contains(where: {
+            for kind in TacticalFinding.Kind.allCases
+            where findings.contains(where: {
                 $0.kind == kind && $0.solution?.notation == move.notation
             }) {
                 parts.append(text(kind == .missed ? "tactics.missed.\(opponent)" : "tactics.effect.\(kind.rawValue)"))

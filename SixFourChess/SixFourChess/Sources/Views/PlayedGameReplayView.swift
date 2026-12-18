@@ -55,15 +55,18 @@ struct PlayedGameReplayView: View {
                     // Scroll only as far as necessary when the explanation grows.
                     scrollToMove(reader)
                 }
-                .sheet(isPresented: $showingMoments, onDismiss: {
-                    guard jumpedToMoment else { return }
-                    jumpedToMoment = false
-                    scrollToMove(reader)
-                    // The explanation is already on screen. Focus is its only announcement.
-                    if voiceOverEnabled {
-                        explanationFocused = true
+                .sheet(
+                    isPresented: $showingMoments,
+                    onDismiss: {
+                        guard jumpedToMoment else { return }
+                        jumpedToMoment = false
+                        scrollToMove(reader)
+                        // The explanation is already on screen. Focus is its only announcement.
+                        if voiceOverEnabled {
+                            explanationFocused = true
+                        }
                     }
-                }) {
+                ) {
                     if let timeline {
                         ReplayMomentsSheet(timeline: timeline, currentPly: currentPly, analysis: analysis) {
                             request = UUID()
@@ -135,19 +138,23 @@ struct PlayedGameReplayView: View {
                 .font(.headline)
                 .themedForeground(colorScheme)
 
-            Text("history.played.meta".localized(
-                with: game.difficulty.localizedName,
-                game.finishedAt.formatted(date: .abbreviated, time: .shortened)
-            ))
+            Text(
+                "history.played.meta".localized(
+                    with: game.difficulty.localizedName,
+                    game.finishedAt.formatted(date: .abbreviated, time: .shortened)
+                )
+            )
             .font(.caption)
             .foregroundStyle(.primary)
 
             if let stoppedAt = timeline?.stoppedAt ?? (loadFailed ? 1 : nil) {
-                Text(stoppedAt > game.moveHistory.count && !loadFailed
-                     ? "replay.missingNotation".localized
-                     : "replay.stopped".localized(with: stoppedAt))
-                    .font(.subheadline)
-                    .accessibilityIdentifier("replay_stopped")
+                Text(
+                    stoppedAt > game.moveHistory.count && !loadFailed
+                        ? "replay.missingNotation".localized
+                        : "replay.stopped".localized(with: stoppedAt)
+                )
+                .font(.subheadline)
+                .accessibilityIdentifier("replay_stopped")
             } else if timeline?.resultMismatch == true {
                 Text("replay.mismatch".localized)
                     .font(.subheadline)
@@ -180,7 +187,8 @@ struct PlayedGameReplayView: View {
     }
 
     private func moveStatusCard(_ frame: ReplayFrame, count: Int) -> some View {
-        let header = typeSize >= .xxLarge
+        let header =
+            typeSize >= .xxLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(spacing: 10))
 
@@ -341,9 +349,10 @@ private struct ReplayMomentsSheet: View {
                             Text("tactics.partial".localized)
                         }
                         NavigationLink {
-                            ReplaySummary(entries: entries,
-                                          partial: timeline.stoppedAt != nil || timeline.resultMismatch,
-                                          select: select)
+                            ReplaySummary(
+                                entries: entries,
+                                partial: timeline.stoppedAt != nil || timeline.resultMismatch,
+                                select: select)
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "list.bullet.indent")
@@ -376,11 +385,15 @@ private struct ReplayMomentsSheet: View {
                         .accessibilityIdentifier("replay_empty")
                 }
                 ForEach(entries) { entry in
-                    Button { select(entry.ply) } label: { row(entry) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(entry.accessibilityLabel)
-                        .accessibilityAddTraits(entry.ply == currentPly ? .isSelected : [])
-                        .accessibilityIdentifier("replay_moment_\(entry.ply)")
+                    Button {
+                        select(entry.ply)
+                    } label: {
+                        row(entry)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(entry.accessibilityLabel)
+                    .accessibilityAddTraits(entry.ply == currentPly ? .isSelected : [])
+                    .accessibilityIdentifier("replay_moment_\(entry.ply)")
                 }
             }
             .navigationTitle("replay.moments".localized)
@@ -399,7 +412,8 @@ private struct ReplayMomentsSheet: View {
     }
 
     private func row(_ moment: ReplayEntry) -> some View {
-        let details = typeSize.isAccessibilitySize
+        let details =
+            typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 10))
 

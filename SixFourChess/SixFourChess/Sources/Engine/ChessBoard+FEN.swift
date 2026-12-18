@@ -100,7 +100,7 @@ extension ChessBoard {
         isWhiteKingMoved = !castlingString.contains("K") && !castlingString.contains("Q")
         isWhiteRookRightMoved = !castlingString.contains("K")
         isWhiteRookLeftMoved = !castlingString.contains("Q")
-        
+
         isBlackKingMoved = !castlingString.contains("k") && !castlingString.contains("q")
         isBlackRookRightMoved = !castlingString.contains("k")
         isBlackRookLeftMoved = !castlingString.contains("q")
@@ -115,8 +115,9 @@ extension ChessBoard {
         }
 
         guard let halfMove = Int(halfMoveComponent),
-              let fullMove = Int(fullMoveComponent),
-              fullMove >= 1 else {
+            let fullMove = Int(fullMoveComponent),
+            fullMove >= 1
+        else {
             throw FENError.invalidNumber
         }
 
@@ -230,12 +231,12 @@ extension ChessBoard {
 
     private func rebuildCapturedPieces(from board: [[Piece?]]) -> [Piece] {
         let initialCounts: [PieceType: Int] = [
-            .pawn: 8, .knight: 2, .bishop: 2, .rook: 2, .queen: 1, .king: 1
+            .pawn: 8, .knight: 2, .bishop: 2, .rook: 2, .queen: 1, .king: 1,
         ]
 
         var currentCounts: [PieceColor: [PieceType: Int]] = [
             .white: [:],
-            .black: [:]
+            .black: [:],
         ]
 
         for row in board {

@@ -43,7 +43,9 @@ struct ReplaySummary: View {
         } else {
             NavigationLink {
                 List(moves) { move in
-                    Button { select(move.ply) } label: {
+                    Button {
+                        select(move.ply)
+                    } label: {
                         VStack(alignment: .leading) {
                             Text("replay.move".localized(with: move.ply))
                             Text(TacticalText().path(move.move)).font(.subheadline)

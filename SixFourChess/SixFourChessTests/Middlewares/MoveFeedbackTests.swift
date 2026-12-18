@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -19,7 +20,7 @@ import Testing
             actionReducer: appActionReducer(),
             middlewares: [
                 GameLogicReduxMiddleware(dispatchContext: context, commentsEnabled: { commentsEnabled }),
-                EffectsReduxMiddleware(dispatchContext: context, persistence: persistence)
+                EffectsReduxMiddleware(dispatchContext: context, persistence: persistence),
             ]
         )
         context.dispatcher = store

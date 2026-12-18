@@ -26,6 +26,6 @@ struct MoveComment: Equatable, Sendable {
     let kind: Kind
     let quality: Quality
     let message: String
-    let icon: String        // SF Symbol name.
+    let icon: String // SF Symbol name.
     let accentColor: String // Hex color, for example "#FFD700".
 }

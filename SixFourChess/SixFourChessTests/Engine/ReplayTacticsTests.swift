@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -13,9 +14,10 @@ import Testing
             guard let example = finding.solution else { continue }
             var board = replay.frames[finding.ply - 1].state
             let legal = board.getAllLegalMoves(for: board.currentPlayer)
-            #expect(legal.contains {
-                $0.from == example.from && $0.to == example.to && $0.promotionType == example.promotionType
-            })
+            #expect(
+                legal.contains {
+                    $0.from == example.from && $0.to == example.to && $0.promotionType == example.promotionType
+                })
             let applied = board.makeMove(example)
             try #require(applied)
             if finding.kind == .missed {
@@ -35,8 +37,10 @@ import Testing
     }
 
     @Test func quietDecisionsForBothSides() throws {
-        for (line, square) in [(["f3", "e5", "g4", "Nc6"], "h4"),
-                               (["e4", "f6", "d4", "g5", "Nc3"], "h5")] {
+        for (line, square) in [
+            (["f3", "e5", "g4", "Nc6"], "h4"),
+            (["e4", "f6", "d4", "g5", "Nc3"], "h5"),
+        ] {
             let findings = try analyze(line)
             let allowed = try #require(findings.first { $0.kind == .allowed })
             let missed = try #require(findings.first { $0.kind == .missed })

@@ -76,7 +76,8 @@ nonisolated enum MoveGenerator {
             for col in 0..<8 {
                 let fromPos = Position(row: row, col: col)
                 guard let piece = state.piece(at: fromPos),
-                      piece.color == attackerColor else {
+                    piece.color == attackerColor
+                else {
                     continue
                 }
 
@@ -123,12 +124,13 @@ nonisolated enum MoveGenerator {
         if oneForward.isValid && state.piece(at: oneForward) == nil {
             if oneForward.row == promotionRow {
                 for promotionType in [PieceType.queen, .rook, .bishop, .knight] {
-                    moves.append(Move(
-                        from: position,
-                        to: oneForward,
-                        piece: piece,
-                        promotionType: promotionType
-                    ))
+                    moves.append(
+                        Move(
+                            from: position,
+                            to: oneForward,
+                            piece: piece,
+                            promotionType: promotionType
+                        ))
                 }
             } else {
                 moves.append(Move(from: position, to: oneForward, piece: piece))
@@ -146,38 +148,43 @@ nonisolated enum MoveGenerator {
             let capturePos = position.offset(row: direction, col: colOffset)
             if capturePos.isValid {
                 if let capturedPiece = state.piece(at: capturePos),
-                   capturedPiece.color != piece.color {
+                    capturedPiece.color != piece.color
+                {
                     if capturePos.row == promotionRow {
                         for promotionType in [PieceType.queen, .rook, .bishop, .knight] {
-                            moves.append(Move(
+                            moves.append(
+                                Move(
+                                    from: position,
+                                    to: capturePos,
+                                    piece: piece,
+                                    capturedPiece: capturedPiece,
+                                    promotionType: promotionType
+                                ))
+                        }
+                    } else {
+                        moves.append(
+                            Move(
                                 from: position,
                                 to: capturePos,
                                 piece: piece,
-                                capturedPiece: capturedPiece,
-                                promotionType: promotionType
+                                capturedPiece: capturedPiece
                             ))
-                        }
-                    } else {
-                        moves.append(Move(
-                            from: position,
-                            to: capturePos,
-                            piece: piece,
-                            capturedPiece: capturedPiece
-                        ))
                     }
                 }
 
                 if let enPassantTarget = state.enPassantTarget,
-                   capturePos == enPassantTarget {
+                    capturePos == enPassantTarget
+                {
                     let capturedPawnPos = Position(row: position.row, col: capturePos.col)
                     if let capturedPawn = state.piece(at: capturedPawnPos) {
-                        moves.append(Move(
-                            from: position,
-                            to: capturePos,
-                            piece: piece,
-                            capturedPiece: capturedPawn,
-                            isEnPassant: true
-                        ))
+                        moves.append(
+                            Move(
+                                from: position,
+                                to: capturePos,
+                                piece: piece,
+                                capturedPiece: capturedPawn,
+                                isEnPassant: true
+                            ))
                     }
                 }
             }
@@ -193,7 +200,7 @@ nonisolated enum MoveGenerator {
     ) -> [Move] {
         let offsets = [
             (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-            (1, -2), (1, 2), (2, -1), (2, 1)
+            (1, -2), (1, 2), (2, -1), (2, 1),
         ]
         return generateMovesWithOffsets(for: piece, at: position, on: state, offsets: offsets, sliding: false)
     }
@@ -224,7 +231,7 @@ nonisolated enum MoveGenerator {
         let offsets = [
             (-1, -1), (-1, 0), (-1, 1),
             (0, -1), (0, 1),
-            (1, -1), (1, 0), (1, 1)
+            (1, -1), (1, 0), (1, 1),
         ]
         return generateMovesWithOffsets(for: piece, at: position, on: state, offsets: offsets, sliding: true)
     }
@@ -239,16 +246,17 @@ nonisolated enum MoveGenerator {
         let offsets = [
             (-1, -1), (-1, 0), (-1, 1),
             (0, -1), (0, 1),
-            (1, -1), (1, 0), (1, 1)
+            (1, -1), (1, 0), (1, 1),
         ]
 
-        moves.append(contentsOf: generateMovesWithOffsets(
-            for: piece,
-            at: position,
-            on: state,
-            offsets: offsets,
-            sliding: false
-        ))
+        moves.append(
+            contentsOf: generateMovesWithOffsets(
+                for: piece,
+                at: position,
+                on: state,
+                offsets: offsets,
+                sliding: false
+            ))
 
         if !piece.hasMoved, position == Position(row: piece.color == .white ? 7 : 0, col: 4) {
             let row = position.row
@@ -261,21 +269,22 @@ nonisolated enum MoveGenerator {
                     let pos5 = Position(row: row, col: 5)
                     let pos6 = Position(row: row, col: 6)
 
-                    if state.piece(at: pos5) == nil &&
-                       state.piece(at: pos6) == nil &&
-                       state.piece(at: Position(row: row, col: 7)) == Piece(type: .rook, color: piece.color) {
-                        
+                    if state.piece(at: pos5) == nil && state.piece(at: pos6) == nil
+                        && state.piece(at: Position(row: row, col: 7)) == Piece(type: .rook, color: piece.color)
+                    {
+
                         let kingIsAttacked = isPositionAttacked(position: position, by: piece.color.opposite, on: state)
                         let pos5IsAttacked = isPositionAttacked(position: pos5, by: piece.color.opposite, on: state)
                         let pos6IsAttacked = isPositionAttacked(position: pos6, by: piece.color.opposite, on: state)
-                        
+
                         if !kingIsAttacked && !pos5IsAttacked && !pos6IsAttacked {
-                            moves.append(Move(
-                                from: position,
-                                to: pos6,
-                                piece: piece,
-                                isCastling: true
-                            ))
+                            moves.append(
+                                Move(
+                                    from: position,
+                                    to: pos6,
+                                    piece: piece,
+                                    isCastling: true
+                                ))
                         }
                     }
                 }
@@ -287,22 +296,22 @@ nonisolated enum MoveGenerator {
                     let pos2 = Position(row: row, col: 2)
                     let pos3 = Position(row: row, col: 3)
 
-                    if state.piece(at: pos1) == nil &&
-                       state.piece(at: pos2) == nil &&
-                       state.piece(at: pos3) == nil &&
-                       state.piece(at: Position(row: row, col: 0)) == Piece(type: .rook, color: piece.color) {
-                        
+                    if state.piece(at: pos1) == nil && state.piece(at: pos2) == nil && state.piece(at: pos3) == nil
+                        && state.piece(at: Position(row: row, col: 0)) == Piece(type: .rook, color: piece.color)
+                    {
+
                         let kingIsAttacked = isPositionAttacked(position: position, by: piece.color.opposite, on: state)
                         let pos3IsAttacked = isPositionAttacked(position: pos3, by: piece.color.opposite, on: state)
                         let pos2IsAttacked = isPositionAttacked(position: pos2, by: piece.color.opposite, on: state)
-                        
+
                         if !kingIsAttacked && !pos3IsAttacked && !pos2IsAttacked {
-                            moves.append(Move(
-                                from: position,
-                                to: pos2,
-                                piece: piece,
-                                isCastling: true
-                            ))
+                            moves.append(
+                                Move(
+                                    from: position,
+                                    to: pos2,
+                                    piece: piece,
+                                    isCastling: true
+                                ))
                         }
                     }
                 }
@@ -327,12 +336,13 @@ nonisolated enum MoveGenerator {
             while currentPos.isValid {
                 if let targetPiece = state.piece(at: currentPos) {
                     if targetPiece.color != piece.color {
-                        moves.append(Move(
-                            from: position,
-                            to: currentPos,
-                            piece: piece,
-                            capturedPiece: targetPiece
-                        ))
+                        moves.append(
+                            Move(
+                                from: position,
+                                to: currentPos,
+                                piece: piece,
+                                capturedPiece: targetPiece
+                            ))
                     }
                     break
                 } else {

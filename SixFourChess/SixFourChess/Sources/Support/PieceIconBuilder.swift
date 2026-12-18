@@ -28,11 +28,13 @@ struct PieceIconBuilder {
             let innerHighlight = Color.white.opacity(0.55)
 
             ChessPieceShape(type: type)
-                .fill(LinearGradient(
-                    gradient: Gradient(colors: [lightTop, lightMid, darkBase]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ))
+                .fill(
+                    LinearGradient(
+                        gradient: Gradient(colors: [lightTop, lightMid, darkBase]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
                 .frame(width: size, height: size)
                 .overlay(
                     // Rim highlight to accentuate top edges
@@ -40,8 +42,9 @@ struct PieceIconBuilder {
                         .stroke(innerHighlight, lineWidth: size * 0.04)
                         .blur(radius: 0.6)
                         .offset(x: -size * 0.04, y: -size * 0.04)
-                        .mask(ChessPieceShape(type: type)
-                            .stroke(style: StrokeStyle(lineWidth: size * 0.12)))
+                        .mask(
+                            ChessPieceShape(type: type)
+                                .stroke(style: StrokeStyle(lineWidth: size * 0.12)))
                 )
                 .overlay(
                     // Subtle inner shading to give depth
@@ -51,7 +54,7 @@ struct PieceIconBuilder {
                                 gradient: Gradient(colors: [
                                     Color.black.opacity(0.0),
                                     Color.black.opacity(0.10),
-                                    Color.black.opacity(0.18)
+                                    Color.black.opacity(0.18),
                                 ]),
                                 startPoint: .topTrailing,
                                 endPoint: .bottomLeading

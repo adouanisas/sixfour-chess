@@ -1,5 +1,6 @@
-import Testing
 import SwiftData
+import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -25,8 +26,9 @@ import SwiftData
         #expect(otherSave == nil)
         #expect(next.loadPlayedGames().isEmpty)
         #expect(UserSettingsStorage(defaults: second.preferences).loadSoundEnabled())
-        #expect(UserDefaultsConsentStorage(userDefaults: second.preferences)
-            .getConsent(for: .performanceAnalytics) == .notAsked)
+        #expect(
+            UserDefaultsConsentStorage(userDefaults: second.preferences)
+                .getConsent(for: .performanceAnalytics) == .notAsked)
         #expect(previous.loadPlayedGames().count == 1)
         #expect(!settings.loadSoundEnabled())
     }

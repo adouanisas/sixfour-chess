@@ -26,7 +26,8 @@ final class GameLogicReduxMiddleware: ReduxMiddleware {
 
     func invoke(action: ReduxAction, state: AppState) -> ReduxFlow<Mutation> {
         guard let appAction = action as? AppAction,
-              case .game(let gameAction) = appAction else {
+            case .game(let gameAction) = appAction
+        else {
             return emptyFlow()
         }
 
@@ -36,10 +37,12 @@ final class GameLogicReduxMiddleware: ReduxMiddleware {
         case .selectSquare(let position):
             // When a square is selected, calculate available moves
             if let piece = gameState.board.piece(at: position),
-               piece.color == gameState.board.currentPlayer {
+                piece.color == gameState.board.currentPlayer
+            {
                 let allMoves = gameState.board.getAllLegalMoves(for: piece.color)
                 let movesForPiece = allMoves.filter { $0.from == position }
-                Logger.debug("Selected \(piece.type) at \(position.notation) - \(movesForPiece.count) moves available", subsystem: .game)
+                Logger.debug(
+                    "Selected \(piece.type) at \(position.notation) - \(movesForPiece.count) moves available", subsystem: .game)
 
                 // Always show available move dots on the board.
                 // For promotion moves, deduplicate by destination (engine generates 4 per square).

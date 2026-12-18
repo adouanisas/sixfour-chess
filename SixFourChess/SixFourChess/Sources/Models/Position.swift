@@ -17,18 +17,20 @@ nonisolated struct Position: Codable, Equatable, Hashable, Sendable {
         col = try container.decode(Int.self, forKey: .col)
         // Move generation uses off-board offsets, but stored positions must be real squares.
         guard isValid else {
-            throw DecodingError.dataCorrupted(.init(
-                codingPath: decoder.codingPath, debugDescription: "Expected board coordinates in 0...7"
-            ))
+            throw DecodingError.dataCorrupted(
+                .init(
+                    codingPath: decoder.codingPath, debugDescription: "Expected board coordinates in 0...7"
+                ))
         }
     }
 
     nonisolated init?(notation: String) {
         guard notation.count == 2,
-              let colChar = notation.first,
-              let rowChar = notation.last,
-              let col = "abcdefgh".firstIndex(of: colChar),
-              let row = Int(String(rowChar)), (1...8).contains(row) else {
+            let colChar = notation.first,
+            let rowChar = notation.last,
+            let col = "abcdefgh".firstIndex(of: colChar),
+            let row = Int(String(rowChar)), (1...8).contains(row)
+        else {
             return nil
         }
         self.col = "abcdefgh".distance(from: "abcdefgh".startIndex, to: col)

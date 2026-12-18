@@ -13,7 +13,9 @@ final class SixFourChessAppUITests: XCTestCase {
     func testNewGameConfirmation() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["--uitesting", "--screenshot-scenario", "board", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launchArguments += [
+            "--uitesting", "--screenshot-scenario", "board", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR",
+        ]
         app.launch()
 
         let reset = app.buttons["newGameButton"]
@@ -35,8 +37,10 @@ final class SixFourChessAppUITests: XCTestCase {
         continueAfterFailure = false
         for preselect in [false, true] {
             let app = XCUIApplication()
-            app.launchArguments = ["--uitesting", "--screenshot-scenario", "hint",
-                                   "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            app.launchArguments = [
+                "--uitesting", "--screenshot-scenario", "hint",
+                "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            ]
             if preselect { app.launchArguments.append("--preselect-hint") }
             app.launch()
 

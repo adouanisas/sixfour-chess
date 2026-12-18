@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -217,8 +218,9 @@ import Foundation
         // Capture-promotion: e7xd8=Q
         let capturedPiece = Piece(type: .rook, color: .black)
         let promotionMoves = [PieceType.queen, .rook, .bishop, .knight].map { type in
-            Move(from: pos("e7"), to: pos("d8"), piece: Piece(type: .pawn, color: .white),
-                 capturedPiece: capturedPiece, promotionType: type)
+            Move(
+                from: pos("e7"), to: pos("d8"), piece: Piece(type: .pawn, color: .white),
+                capturedPiece: capturedPiece, promotionType: type)
         }
         state.uiState.promotionMoves = promotionMoves
 

@@ -1,4 +1,5 @@
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -91,7 +92,7 @@ import Testing
         ("r3k2r/6P1/8/8/8/8/8/4K3 b kq - 0 42", ["c8"]),
         // The a-pawn attacks b, which only the rook crosses.
         ("4k3/8/8/8/8/8/p7/R3K2R w KQ - 0 42", ["c1", "g1"]),
-        ("r3k2r/P7/8/8/8/8/8/4K3 b kq - 0 42", ["c8", "g8"])
+        ("r3k2r/P7/8/8/8/8/8/4K3 b kq - 0 42", ["c8", "g8"]),
     ])
     func castlingRespectsPawnAttacks(fen: String, expectedDestinations: [String]) throws {
         let board = try ChessBoard(fen: fen)

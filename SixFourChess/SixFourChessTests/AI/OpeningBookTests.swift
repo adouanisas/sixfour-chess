@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -18,7 +19,7 @@ import Foundation
             return
         }
         let book = try OpeningBook(url: bookURL)
-        _ = book  // Pas de crash = succès
+        _ = book // Pas de crash = succès
     }
 
     /// La position initiale doit avoir au moins 1 entrée dans le book.

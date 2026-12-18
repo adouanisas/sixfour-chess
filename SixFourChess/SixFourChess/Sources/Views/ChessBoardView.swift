@@ -180,7 +180,9 @@ struct ChessBoardView: View {
         }
     }
 
-    private func centerOfSquare(at position: Position, squareSize: CGFloat, boardSize: CGFloat, geometry: GeometryProxy) -> CGPoint {
+    private func centerOfSquare(at position: Position, squareSize: CGFloat, boardSize: CGFloat, geometry: GeometryProxy)
+        -> CGPoint
+    {
         let boardOrigin = CGPoint(x: (geometry.size.width - boardSize) / 2, y: (geometry.size.height - boardSize) / 2)
 
         // Account for flipped board
@@ -199,7 +201,8 @@ struct ChessBoardView: View {
 
     private func isKingInCheck(at position: Position) -> Bool {
         guard let piece = board.piece(at: position),
-              piece.type == .king else {
+            piece.type == .king
+        else {
             return false
         }
         return board.isInCheck(color: piece.color)
@@ -239,7 +242,8 @@ struct SquareView: View {
     // MARK: - Accessibility
 
     private var squareSortPriority: Double {
-        let index = isFlipped
+        let index =
+            isFlipped
             ? position.row * 8 + (7 - position.col)
             : (7 - position.row) * 8 + position.col
         return Double(index)

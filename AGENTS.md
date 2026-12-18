@@ -57,3 +57,15 @@ Use the [screenshot guide](documentation/product/SCREENSHOTS.md) for capture and
 - Keep local signing settings in the ignored `Signing.local.xcconfig`. Never request secrets in chat or publish signing details, personal information or sensitive logs.
 - Check the current human authorization, technical access and automatic side effects before any external change. Never expand permissions or bypass protections. Xcode Cloud uses [build hooks](SixFourChess/ci_scripts/). Workflow examples in the repository do not establish live settings.
 - These instructions grant no release authority. Follow the specific mandate for any release work. The owner retains final readiness decisions, contracts and legal commitments.
+
+## Release Persistent State
+
+Private release documents are stored outside the Git repository:
+
+~/Library/Application Support/ios-release/SixFour/<version>/
+
+When resuming a release, locate and read the applicable
+release-mandate.md, plan.md, and handoff.md.
+
+Do not assume that the latest version is the active release.
+Ask the developer if the active release is ambiguous.

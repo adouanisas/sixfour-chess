@@ -42,9 +42,12 @@ python3 SixFourChess/scripts/lint.py           # check again before staging
 ```
 
 The check covers staged and unstaged changes together, including new non-ignored
-Swift files. New and renamed files are checked in full. Existing warnings outside
-edited lines are left alone. Syntax errors in a selected file always fail.
-Review the diff and stage your changes yourself. Some findings such as forced
+Swift files. New and renamed files relative to the selected base are checked and
+formatted in full, including import sorting, even after staging. For existing
+files, formatting and warnings are limited to edited lines. Syntax errors in a
+selected file always fail.
+Review the diff and stage changes again after `--fix`, which leaves the Git
+index untouched. Some findings such as forced
 unwraps, casts and `try!` need a manual fix. If a formatting edit would extend
 outside the selected lines, the script stops for manual review.
 

@@ -29,19 +29,23 @@ def changed_lines(base, path):
 
 
 def targets(base):
-    untracked = paths("ls-files", "--others", "--exclude-standard")
+    whole_files = paths("ls-files", "--others", "--exclude-standard")
+    modified = set()
     if base is None:
-        tracked = paths("ls-files", "--cached")
+        whole_files.update(paths("ls-files", "--cached"))
     else:
-        tracked = paths("diff", "--name-only", "--no-renames", "--diff-filter=d", base)
+        # With renames disabled, a rename's destination is an addition. Even a
+        # full range of --lines skips file-wide rules such as import sorting.
+        diff = ("diff", "--name-only", "--no-renames")
+        whole_files.update(paths(*diff, "--diff-filter=A", base))
+        modified = paths(*diff, "--diff-filter=ad", base)
 
     selected = {}
-    for path in sorted(tracked | untracked):
+    for path in sorted(modified | whole_files):
         file = Path(path)
         if file.is_symlink() or not file.is_file():
             continue
-        # None means every line, including for files not yet in the index.
-        selected[path] = None if base is None or path in untracked else list(changed_lines(base, path))
+        selected[path] = None if path in whole_files else list(changed_lines(base, path))
     return selected
 
 

@@ -68,6 +68,34 @@ class LintTests(unittest.TestCase):
         self.git("add", new.name)
         self.assertIn(new.name, self.lint(status=1))
 
+    def test_import_sorting_is_identical_before_and_after_staging(self):
+        new = self.root / "New file.swift"
+        original = "import Foundation\nimport Combine\n\nlet a = 1\n"
+        new.write_text(original)
+        preview = self.lint("--preview")
+        self.assertIn("+import Combine", preview)
+        self.git("add", new.name)
+        self.assertEqual(self.lint("--preview"), preview)
+        self.assertEqual(new.read_text(), original)
+        self.lint("--fix")
+        self.assertEqual(new.read_text(), "import Combine\nimport Foundation\n\nlet a = 1\n")
+        index = subprocess.check_output(["git", "show", ":" + new.name], cwd=self.root)
+        self.assertEqual(index.decode(), original)
+        self.assertEqual(self.lint(), "")
+
+    def test_committed_rename_formats_whole_file_against_base(self):
+        self.source.write_text("import Foundation\nimport Combine\n\nlet a = 1\n")
+        self.git("add", self.source.name)
+        self.commit()
+        renamed = self.root / "Renamed file.swift"
+        self.git("mv", self.source.name, renamed.name)
+        self.commit()
+        self.assertEqual(self.lint("--preview"), "")
+        self.assertIn("[OrderedImports]", self.lint("--base", "HEAD^", status=1))
+        self.lint("--base", "HEAD^", "--fix")
+        self.assertEqual(renamed.read_text(), "import Combine\nimport Foundation\n\nlet a = 1\n")
+        self.assertEqual(self.lint("--base", "HEAD^"), "")
+
     def test_missing_base_fails_even_with_clean_tree(self):
         self.lint("--base", "missing-revision", status=2)
         self.lint("--base", "", status=2)

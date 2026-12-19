@@ -35,8 +35,9 @@ nonisolated enum ReplayTactics {
             var next = state
             guard next.makeMove(played) else { break }
             let replies = next.getAllLegalMoves(for: next.currentPlayer)
-            let end = next.gameResult(inCheck: next.isInCheck(color: next.currentPlayer),
-                                      hasLegalMoves: !replies.isEmpty)
+            let end = next.gameResult(
+                inCheck: next.isInCheck(color: next.currentPlayer),
+                hasLegalMoves: !replies.isEmpty)
             if let mate, end != .checkmate(winner: state.currentPlayer) {
                 findings.append(.init(ply: ply, played: played, kind: .missed, threat: nil, solution: mate))
             }
@@ -55,16 +56,21 @@ nonisolated enum ReplayTactics {
                 let alreadyExposed = Set(old.map(TacticalFinding.target))
                 let new = captures.filter { !alreadyExposed.contains(TacticalFinding.target($0)) }
                 if threat != nil || !new.isEmpty {
-                    let choices = try alternatives(in: state, legal: legal, played: played,
-                                                   needCaptureDefense: !new.isEmpty)
+                    let choices = try alternatives(
+                        in: state, legal: legal, played: played,
+                        needCaptureDefense: !new.isEmpty)
                     if let threat, let defense = choices.defense {
-                        findings.append(.init(ply: ply, played: played, kind: .allowed,
-                                              threat: threat, solution: defense))
+                        findings.append(
+                            .init(
+                                ply: ply, played: played, kind: .allowed,
+                                threat: threat, solution: defense))
                     }
                     var seen = Set<Position>()
                     for capture in new where seen.insert(TacticalFinding.target(capture)).inserted {
-                        findings.append(.init(ply: ply, played: played, kind: .exposed,
-                                              threat: capture, solution: choices.safe))
+                        findings.append(
+                            .init(
+                                ply: ply, played: played, kind: .exposed,
+                                threat: capture, solution: choices.safe))
                     }
                 }
             }
@@ -109,8 +115,9 @@ nonisolated enum ReplayTactics {
             var copy = state
             guard copy.makeMove(move) else { continue }
             let replies = copy.getAllLegalMoves(for: copy.currentPlayer)
-            let end = copy.gameResult(inCheck: copy.isInCheck(color: copy.currentPlayer),
-                                      hasLegalMoves: !replies.isEmpty)
+            let end = copy.gameResult(
+                inCheck: copy.isInCheck(color: copy.currentPlayer),
+                hasLegalMoves: !replies.isEmpty)
             if end != nil { return (defense ?? move, move) }
             guard try matingMove(in: copy, legal: replies) == nil else { continue }
             defense = defense ?? move
@@ -133,8 +140,9 @@ nonisolated struct ReplayComparison: Identifiable, Sendable {
     init?(_ finding: TacticalFinding, in timeline: ReplayTimeline) {
         let ply = finding.ply
         guard ply > 0, timeline.frames.indices.contains(ply),
-              let solution = finding.solution,
-              timeline.frames[ply].state.lastMove == finding.played else { return nil }
+            let solution = finding.solution,
+            timeline.frames[ply].state.lastMove == finding.played
+        else { return nil }
         var copy = timeline.frames[ply - 1].state
         guard copy.makeMove(solution) else { return nil }
         self.id = ply

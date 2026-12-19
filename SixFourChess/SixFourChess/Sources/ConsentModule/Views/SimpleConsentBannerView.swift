@@ -15,7 +15,7 @@ struct SimpleConsentBannerView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                        // Scrollable content.
+                // Scrollable content.
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         // Header.
@@ -66,7 +66,7 @@ struct SimpleConsentBannerView: View {
         .onAppear {
             // Load the current state from the manager to reflect previous choices.
             var initialSelection: Set<String> = []
-            
+
             for category in ConsentCategory.allCategories {
                 // A category is active if it is required or if the user has already consented.
                 let isGranted = category.permissions.allSatisfy { manager.hasConsent(for: $0) }
@@ -74,7 +74,7 @@ struct SimpleConsentBannerView: View {
                     initialSelection.insert(category.id)
                 }
             }
-            
+
             selectedCategories = initialSelection
         }
     }
@@ -184,7 +184,7 @@ struct SimpleConsentBannerView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("a11y.consent.save".localized)
-            
+
             // Secondary button: accept all.
             Button {
                 acceptAll()
@@ -220,20 +220,20 @@ struct SimpleConsentBannerView: View {
     }
 
     // MARK: - Actions
-    
+
     private func saveSelection() {
         // 1. Identify granted permissions.
         let grantedCategories = ConsentCategory.allCategories.filter { selectedCategories.contains($0.id) }
         let grantedPermissions = Set(grantedCategories.flatMap { $0.permissions })
-        
+
         // 2. Identify refused permissions (explicitly not selected).
         let refusedCategories = ConsentCategory.allCategories.filter { !selectedCategories.contains($0.id) }
         let refusedPermissions = Set(refusedCategories.flatMap { $0.permissions })
-        
+
         // 3. Apply the selection.
         manager.grantConsent(for: grantedPermissions)
         manager.revokeConsent(for: refusedPermissions)
-        
+
         Logger.success("Custom selection saved", subsystem: .consent)
         onConsentGiven()
         dismiss()

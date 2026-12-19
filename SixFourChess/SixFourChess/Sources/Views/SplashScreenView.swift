@@ -1,5 +1,5 @@
-import SwiftUI
 import AVFoundation
+import SwiftUI
 
 /// Splash screen view with a logo animation.
 struct SplashScreenView: View {

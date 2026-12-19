@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -24,8 +25,7 @@ import Testing
 
         let french = try text(check, "fr")
         #expect(french.accessibilityLabel == "Coup 11, Blancs, Fou de c4 à f7, Échec avec prise")
-        #expect(french.explanation ==
-            "Le fou blanc prend le pion en f7 et donne échec. Les Noirs doivent parer l’échec.")
+        #expect(french.explanation == "Le fou blanc prend le pion en f7 et donne échec. Les Noirs doivent parer l’échec.")
         let final = try text(mate, "fr")
         #expect(final.title == "Échec et mat")
         #expect(final.explanation == "Le roi noir est en échec et aucun coup légal ne peut le sauver. C’est mat.")
@@ -35,11 +35,9 @@ import Testing
         let english = try text(check, "en")
         let italian = try text(check, "it")
         #expect(english.accessibilityLabel == "Move 11, White, Bishop from c4 to f7, Capture with check")
-        #expect(english.explanation ==
-            "The white bishop captures the pawn on f7 and gives check. Black must get out of check.")
+        #expect(english.explanation == "The white bishop captures the pawn on f7 and gives check. Black must get out of check.")
         #expect(italian.accessibilityLabel == "Mossa 11, Bianco, Alfiere da c4 a f7, Cattura con scacco")
-        #expect(italian.explanation ==
-            "L’alfiere bianco cattura il pedone in f7 e dà scacco. Il Nero deve parare lo scacco.")
+        #expect(italian.explanation == "L’alfiere bianco cattura il pedone in f7 e dà scacco. Il Nero deve parare lo scacco.")
     }
 
     @Test func blackCaptureAndUnderpromotionWithCheck() throws {
@@ -54,12 +52,14 @@ import Testing
         let english = try text(check, "en")
         let italian = try text(check, "it")
         #expect(french.sideName == "Noirs")
-        #expect(french.explanation ==
-            "Le pion noir prend la tour en d1 et est promu en cavalier. Les Blancs doivent parer l’échec.")
-        #expect(english.explanation ==
-            "The black pawn captures the rook on d1 and promotes to a knight. White must get out of check.")
-        #expect(italian.explanation ==
-            "Il pedone nero cattura la torre in d1 e viene promosso a cavallo. Il Bianco deve parare lo scacco.")
+        #expect(
+            french.explanation == "Le pion noir prend la tour en d1 et est promu en cavalier. Les Blancs doivent parer l’échec.")
+        #expect(
+            english.explanation == "The black pawn captures the rook on d1 and promotes to a knight. White must get out of check."
+        )
+        #expect(
+            italian.explanation
+                == "Il pedone nero cattura la torre in d1 e viene promosso a cavallo. Il Bianco deve parare lo scacco.")
     }
 
     @Test func discoveredCheckDoesNotCreditTheCapturingPiece() throws {
@@ -71,8 +71,9 @@ import Testing
             ply: 17, move: move, san: "exd6+", kind: .check, isCheck: true, isDirectCheck: false
         )
         let french = try text(check, "fr")
-        #expect(french.explanation == "Le pion blanc va en d6 et prend en passant le pion qui se trouvait en d5. "
-            + "Ce coup permet à une autre pièce de donner échec. Les Noirs doivent parer l’échec.")
+        #expect(
+            french.explanation == "Le pion blanc va en d6 et prend en passant le pion qui se trouvait en d5. "
+                + "Ce coup permet à une autre pièce de donner échec. Les Noirs doivent parer l’échec.")
         for language in ["en", "it"] {
             let translated = try text(check, language)
             #expect(translated.explanation.contains("d6"))
@@ -95,8 +96,7 @@ import Testing
         #expect(black.title == "Petit roque")
         #expect(black.explanation == "Le roi noir passe de e8 à g8 et la tour de h8 à f8.")
         #expect(white.title == "Échec")
-        #expect(white.explanation ==
-            "Le roi blanc passe de e1 à c1 et la tour de a1 à d1. Les Noirs doivent parer l’échec.")
+        #expect(white.explanation == "Le roi blanc passe de e1 à c1 et la tour de a1 à d1. Les Noirs doivent parer l’échec.")
     }
 
     @Test func terminalPositionsDoNotAskForAReply() throws {
@@ -105,8 +105,9 @@ import Testing
             ply: 99, move: move, san: "Ra8", kind: .stalemate, isCheck: false, isDirectCheck: false
         )
         let french = try text(stalemate, "fr")
-        #expect(french.explanation ==
-            "Le roi noir n’est pas en échec et les Noirs n’ont aucun coup légal. La partie est nulle par pat.")
+        #expect(
+            french.explanation
+                == "Le roi noir n’est pas en échec et les Noirs n’ont aucun coup légal. La partie est nulle par pat.")
         for kind in [ReplayMoment.Kind.repetition, .fiftyMoves] {
             let draw = ReplayMoment(ply: 101, move: move, san: "Ra8+", kind: kind, isCheck: true, isDirectCheck: true)
             let translated = try text(draw, "fr")

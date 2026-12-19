@@ -52,9 +52,9 @@ enum Logger {
         line: Int = #line
     ) {
         #if DEBUG
-        let fileName = (file as NSString).lastPathComponent
-        let prefix = "\(level.rawValue) [\(subsystem.rawValue) \(fileName):\(line)]"
-        print("\(prefix) \(message)")
+            let fileName = (file as NSString).lastPathComponent
+            let prefix = "\(level.rawValue) [\(subsystem.rawValue) \(fileName):\(line)]"
+            print("\(prefix) \(message)")
         #endif
     }
 

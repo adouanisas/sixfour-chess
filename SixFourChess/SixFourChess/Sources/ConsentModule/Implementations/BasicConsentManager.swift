@@ -18,7 +18,7 @@ final class BasicConsentManager: ConsentManagerProtocol {
 
     func hasConsent(for permission: ConsentPermission) -> Bool {
         // Accessing a tracked property to register dependency
-        _ = lastUpdate 
+        _ = lastUpdate
         let status = storage.getConsent(for: permission)
         return status == .granted
     }

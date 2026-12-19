@@ -7,8 +7,8 @@
 //  Uses opening book lookup, position retrieval, and negamax evaluation.
 //
 
-import Foundation
 import CoreML
+import Foundation
 
 // MARK: - Support Types
 
@@ -76,7 +76,7 @@ nonisolated struct RAGDifficultyConfig: Sendable {
                 useRAGBias: false,
                 ragBiasWeight: 0.0,
                 timeBudget: 0.3,
-                evaluationNoise: 150  // ±1.5 pion → erreurs fréquentes
+                evaluationNoise: 150 // ±1.5 pion → erreurs fréquentes
             )
         case .medium:
             return RAGDifficultyConfig(
@@ -86,7 +86,7 @@ nonisolated struct RAGDifficultyConfig: Sendable {
                 useRAGBias: false,
                 ragBiasWeight: 0.0,
                 timeBudget: 0.8,
-                evaluationNoise: 50   // ±0.5 pion → erreurs occasionnelles
+                evaluationNoise: 50 // ±0.5 pion → erreurs occasionnelles
             )
         case .hard:
             return RAGDifficultyConfig(
@@ -96,7 +96,7 @@ nonisolated struct RAGDifficultyConfig: Sendable {
                 useRAGBias: true,
                 ragBiasWeight: 0.10,
                 timeBudget: 1.5,
-                evaluationNoise: 0    // évaluation exacte
+                evaluationNoise: 0 // évaluation exacte
             )
         case .expert, .master:
             // .master uses Stockfish Cloud, but this is a fallback.
@@ -107,7 +107,7 @@ nonisolated struct RAGDifficultyConfig: Sendable {
                 useRAGBias: true,
                 ragBiasWeight: 0.20,
                 timeBudget: 3.5,
-                evaluationNoise: 0    // évaluation exacte
+                evaluationNoise: 0 // évaluation exacte
             )
         }
     }
@@ -197,74 +197,74 @@ actor RAGChessAI {
 
     /// Table pion : bonus positionnel par case (perspective blanche, row 0 = rang 8)
     private static let pawnTable: [[Int]] = [
-        [0,  0,  0,  0,  0,  0,  0,  0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
         [50, 50, 50, 50, 50, 50, 50, 50],
         [10, 10, 20, 30, 30, 20, 10, 10],
-        [5,  5, 10, 25, 25, 10,  5,  5],
-        [0,  0,  0, 20, 20,  0,  0,  0],
-        [5, -5,-10,  0,  0,-10, -5,  5],
-        [5, 10, 10,-20,-20, 10, 10,  5],
-        [0,  0,  0,  0,  0,  0,  0,  0]
+        [5, 5, 10, 25, 25, 10, 5, 5],
+        [0, 0, 0, 20, 20, 0, 0, 0],
+        [5, -5, -10, 0, 0, -10, -5, 5],
+        [5, 10, 10, -20, -20, 10, 10, 5],
+        [0, 0, 0, 0, 0, 0, 0, 0],
     ]
 
     /// Table cavalier : bonus positionnel (centre = fort)
     private static let knightTable: [[Int]] = [
-        [-50,-40,-30,-30,-30,-30,-40,-50],
-        [-40,-20,  0,  0,  0,  0,-20,-40],
-        [-30,  0, 10, 15, 15, 10,  0,-30],
-        [-30,  5, 15, 20, 20, 15,  5,-30],
-        [-30,  0, 15, 20, 20, 15,  0,-30],
-        [-30,  5, 10, 15, 15, 10,  5,-30],
-        [-40,-20,  0,  5,  5,  0,-20,-40],
-        [-50,-40,-30,-30,-30,-30,-40,-50]
+        [-50, -40, -30, -30, -30, -30, -40, -50],
+        [-40, -20, 0, 0, 0, 0, -20, -40],
+        [-30, 0, 10, 15, 15, 10, 0, -30],
+        [-30, 5, 15, 20, 20, 15, 5, -30],
+        [-30, 0, 15, 20, 20, 15, 0, -30],
+        [-30, 5, 10, 15, 15, 10, 5, -30],
+        [-40, -20, 0, 5, 5, 0, -20, -40],
+        [-50, -40, -30, -30, -30, -30, -40, -50],
     ]
 
     /// Table roi milieu de partie : sécurité = rester sur le flanc
     private static let kingMiddleGameTable: [[Int]] = [
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-20,-30,-30,-40,-40,-30,-30,-20],
-        [-10,-20,-20,-20,-20,-20,-20,-10],
-        [20, 20,  0,  0,  0,  0, 20, 20],
-        [20, 30, 10,  0,  0, 10, 30, 20]
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-20, -30, -30, -40, -40, -30, -30, -20],
+        [-10, -20, -20, -20, -20, -20, -20, -10],
+        [20, 20, 0, 0, 0, 0, 20, 20],
+        [20, 30, 10, 0, 0, 10, 30, 20],
     ]
 
     /// Table tour : colonnes centrales et 7ème rangée (pénétration)
     private static let rookTable: [[Int]] = [
-        [ 0,  0,  0,  0,  0,  0,  0,  0],
-        [ 5, 10, 10, 10, 10, 10, 10,  5],
-        [-5,  0,  0,  0,  0,  0,  0, -5],
-        [-5,  0,  0,  0,  0,  0,  0, -5],
-        [-5,  0,  0,  0,  0,  0,  0, -5],
-        [-5,  0,  0,  0,  0,  0,  0, -5],
-        [-5,  0,  0,  0,  0,  0,  0, -5],
-        [ 0,  0,  0,  5,  5,  0,  0,  0]
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [5, 10, 10, 10, 10, 10, 10, 5],
+        [-5, 0, 0, 0, 0, 0, 0, -5],
+        [-5, 0, 0, 0, 0, 0, 0, -5],
+        [-5, 0, 0, 0, 0, 0, 0, -5],
+        [-5, 0, 0, 0, 0, 0, 0, -5],
+        [-5, 0, 0, 0, 0, 0, 0, -5],
+        [0, 0, 0, 5, 5, 0, 0, 0],
     ]
 
     /// Table fou : diagonales longues, éviter les bords
     private static let bishopTable: [[Int]] = [
-        [-20,-10,-10,-10,-10,-10,-10,-20],
-        [-10,  0,  0,  0,  0,  0,  0,-10],
-        [-10,  0,  5, 10, 10,  5,  0,-10],
-        [-10,  5,  5, 10, 10,  5,  5,-10],
-        [-10,  0, 10, 10, 10, 10,  0,-10],
-        [-10, 10, 10, 10, 10, 10, 10,-10],
-        [-10,  5,  0,  0,  0,  0,  5,-10],
-        [-20,-10,-10,-10,-10,-10,-10,-20]
+        [-20, -10, -10, -10, -10, -10, -10, -20],
+        [-10, 0, 0, 0, 0, 0, 0, -10],
+        [-10, 0, 5, 10, 10, 5, 0, -10],
+        [-10, 5, 5, 10, 10, 5, 5, -10],
+        [-10, 0, 10, 10, 10, 10, 0, -10],
+        [-10, 10, 10, 10, 10, 10, 10, -10],
+        [-10, 5, 0, 0, 0, 0, 5, -10],
+        [-20, -10, -10, -10, -10, -10, -10, -20],
     ]
 
     /// Table dame : centre préféré, pas trop tôt sur les bords
     private static let queenTable: [[Int]] = [
-        [-20,-10,-10, -5, -5,-10,-10,-20],
-        [-10,  0,  0,  0,  0,  0,  0,-10],
-        [-10,  0,  5,  5,  5,  5,  0,-10],
-        [ -5,  0,  5,  5,  5,  5,  0, -5],
-        [  0,  0,  5,  5,  5,  5,  0, -5],
-        [-10,  5,  5,  5,  5,  5,  0,-10],
-        [-10,  0,  5,  0,  0,  0,  0,-10],
-        [-20,-10,-10, -5, -5,-10,-10,-20]
+        [-20, -10, -10, -5, -5, -10, -10, -20],
+        [-10, 0, 0, 0, 0, 0, 0, -10],
+        [-10, 0, 5, 5, 5, 5, 0, -10],
+        [-5, 0, 5, 5, 5, 5, 0, -5],
+        [0, 0, 5, 5, 5, 5, 0, -5],
+        [-10, 5, 5, 5, 5, 5, 0, -10],
+        [-10, 0, 5, 0, 0, 0, 0, -10],
+        [-20, -10, -10, -5, -5, -10, -10, -20],
     ]
 
     // MARK: - Initialization
@@ -331,8 +331,10 @@ actor RAGChessAI {
         // 1 seul await vers NNUEEvaluator, puis TOUT le negamax est synchrone.
         await setupLocalNNUE()
         #if DEBUG
-        print("[RAGChessAI] NNUE model: \(searchModel != nil ? "✅ loaded" : "❌ NOT available → heuristic fallback")")
-        print("[RAGChessAI] Config: depth=\(config.searchDepth) timeBudget=\(config.timeBudget)s noise=\(config.evaluationNoise) legalMoves=\(legalMoves.count)")
+            print("[RAGChessAI] NNUE model: \(searchModel != nil ? "✅ loaded" : "❌ NOT available → heuristic fallback")")
+            print(
+                "[RAGChessAI] Config: depth=\(config.searchDepth) timeBudget=\(config.timeBudget)s noise=\(config.evaluationNoise) legalMoves=\(legalMoves.count)"
+            )
         #endif
 
         // ── Étape 1 : Détection de phase ──
@@ -419,9 +421,10 @@ actor RAGChessAI {
                 // est biaisée contre les oscillations.
                 var score = rawScore
                 if let lastMove = aiLastMove,
-                   move.piece.type == lastMove.piece.type,
-                   move.from == lastMove.to,
-                   move.to == lastMove.from {
+                    move.piece.type == lastMove.piece.type,
+                    move.from == lastMove.to,
+                    move.to == lastMove.from
+                {
                     score -= 200
                 }
 
@@ -432,11 +435,13 @@ actor RAGChessAI {
             }
 
             #if DEBUG
-            // ── Log de fin d'itération ──
-            let elapsed = timeProvider.now() - searchStartTime
-            if let move = bestMoveInIteration {
-                print("[RAGChessAI] depth=\(currentDepth) best=\(move.notation) score=\(bestScore) nodes=\(searchNodeCount) time=\(String(format: "%.2f", elapsed))s\(searchTimedOut ? " ⏱️TIMEOUT" : "")")
-            }
+                // ── Log de fin d'itération ──
+                let elapsed = timeProvider.now() - searchStartTime
+                if let move = bestMoveInIteration {
+                    print(
+                        "[RAGChessAI] depth=\(currentDepth) best=\(move.notation) score=\(bestScore) nodes=\(searchNodeCount) time=\(String(format: "%.2f", elapsed))s\(searchTimedOut ? " ⏱️TIMEOUT" : "")"
+                    )
+                }
             #endif
 
             // Ne mettre à jour que si l'itération a pu se terminer
@@ -447,10 +452,12 @@ actor RAGChessAI {
         }
 
         #if DEBUG
-        let totalTime = timeProvider.now() - searchStartTime
-        if let move = bestMoveSoFar {
-            print("[RAGChessAI] ✅ Selected: \(move.notation) (nodes=\(searchNodeCount) time=\(String(format: "%.2f", totalTime))s)")
-        }
+            let totalTime = timeProvider.now() - searchStartTime
+            if let move = bestMoveSoFar {
+                print(
+                    "[RAGChessAI] ✅ Selected: \(move.notation) (nodes=\(searchNodeCount) time=\(String(format: "%.2f", totalTime))s)"
+                )
+            }
         #endif
 
         return bestMoveSoFar
@@ -607,8 +614,9 @@ actor RAGChessAI {
                 for row in 0..<8 {
                     for col in 0..<8 {
                         if let piece = state.board[row][col],
-                           piece.color == color,
-                           piece.type != .king && piece.type != .pawn {
+                            piece.color == color,
+                            piece.type != .king && piece.type != .pawn
+                        {
                             return true
                         }
                     }
@@ -620,7 +628,7 @@ actor RAGChessAI {
                 // Créer l'état "null move" : passer son tour
                 var nullState = state
                 nullState.currentPlayer = color.opposite
-                nullState.enPassantTarget = nil  // EP invalide après un tour passé
+                nullState.enPassantTarget = nil // EP invalide après un tour passé
 
                 // R=2 : chercher à depth - 1 - R = depth - 3, zero window
                 let nullScore = -negamax(
@@ -631,11 +639,11 @@ actor RAGChessAI {
                     beta: -beta + 1,
                     color: color.opposite,
                     ragBias: ragBias,
-                    allowNullMove: false  // Pas de double null-move
+                    allowNullMove: false // Pas de double null-move
                 )
 
                 if nullScore >= beta {
-                    return beta  // Prune : la position est trop bonne
+                    return beta // Prune : la position est trop bonne
                 }
             }
         }
@@ -646,7 +654,7 @@ actor RAGChessAI {
         let legalMoves = state.getAllLegalMoves(for: color)
         if legalMoves.isEmpty {
             if inCheck {
-                return -100_000 + ply  // mat : plus ply est petit, plus le mat est proche
+                return -100_000 + ply // mat : plus ply est petit, plus le mat est proche
             }
             return 0 // pat
         }
@@ -662,9 +670,9 @@ actor RAGChessAI {
         let maxQuietMoves: Int
         switch depth {
         case 5...: maxQuietMoves = 10
-        case 4:    maxQuietMoves = 12
-        case 3:    maxQuietMoves = 18
-        default:   maxQuietMoves = orderedMoves.count
+        case 4: maxQuietMoves = 12
+        case 3: maxQuietMoves = 18
+        default: maxQuietMoves = orderedMoves.count
         }
         var movesToAnalyze: [Move] = []
         movesToAnalyze.reserveCapacity(orderedMoves.count)
@@ -672,7 +680,7 @@ actor RAGChessAI {
         for move in orderedMoves {
             let isTactical = move.capturedPiece != nil || move.promotionType != nil
             if isTactical {
-                movesToAnalyze.append(move)  // toujours inclure
+                movesToAnalyze.append(move) // toujours inclure
             } else {
                 quietCount += 1
                 if quietCount <= maxQuietMoves {
@@ -681,7 +689,7 @@ actor RAGChessAI {
             }
         }
 
-        let originalAlpha = alpha  // Sauvegarder AVANT la boucle pour le nodeType TT
+        let originalAlpha = alpha // Sauvegarder AVANT la boucle pour le nodeType TT
         var alpha = alpha
         var maxScore = Self.negInfinity
         var bestMove: Move?
@@ -695,7 +703,8 @@ actor RAGChessAI {
             // avec une profondeur réduite. Si le score est prometteur (> alpha),
             // on relance à pleine profondeur.
             var score: Int
-            let canReduceDepth = index >= 4 && depth >= 3
+            let canReduceDepth =
+                index >= 4 && depth >= 3
                 && move.capturedPiece == nil && move.promotionType == nil
 
             if canReduceDepth {
@@ -742,12 +751,13 @@ actor RAGChessAI {
             if alpha >= beta {
                 // ── Killer move : stocker les coups silencieux qui causent un cutoff ──
                 if move.capturedPiece == nil && move.promotionType == nil
-                    && ply < searchKillerMoves.count {
+                    && ply < searchKillerMoves.count
+                {
                     let killerKey = (from: move.from, to: move.to)
                     // Décaler : slot 1 ← slot 0, slot 0 ← nouveau killer
-                    if searchKillerMoves[ply][0] == nil
-                        || searchKillerMoves[ply][0]!.from != killerKey.from
-                        || searchKillerMoves[ply][0]!.to != killerKey.to {
+                    if searchKillerMoves[ply][0]?.from != killerKey.from
+                        || searchKillerMoves[ply][0]?.to != killerKey.to
+                    {
                         searchKillerMoves[ply][1] = searchKillerMoves[ply][0]
                         searchKillerMoves[ply][0] = killerKey
                     }
@@ -823,7 +833,7 @@ actor RAGChessAI {
         // ── Stand pat : évaluation statique comme borne inférieure ──
         let standPat = evaluatePositionSync(state: state, hash: hash, for: color, ragBias: ragBias)
         if standPat >= beta {
-            return beta  // Position déjà trop bonne → cutoff
+            return beta // Position déjà trop bonne → cutoff
         }
         var alpha = max(alpha, standPat)
 
@@ -865,7 +875,7 @@ actor RAGChessAI {
             )
 
             if score >= beta {
-                return beta  // Cutoff β
+                return beta // Cutoff β
             }
             alpha = max(alpha, score)
         }
@@ -902,8 +912,9 @@ actor RAGChessAI {
         }
 
         guard let modelHandle = searchModel,
-              let multiArray = searchInput,
-              let provider = searchProvider else {
+            let multiArray = searchInput,
+            let provider = searchProvider
+        else {
             return applyEvaluationNoise(
                 to: evaluateHeuristic(state: state, for: color),
                 hash: hash
@@ -921,8 +932,9 @@ actor RAGChessAI {
 
         // ── Prédiction CoreML synchrone (même thread/actor) ──
         guard let prediction = try? modelHandle.model.prediction(from: provider),
-              let outputValue = prediction.featureValue(for: "evaluation"),
-              let outputArray = outputValue.multiArrayValue else {
+            let outputValue = prediction.featureValue(for: "evaluation"),
+            let outputArray = outputValue.multiArrayValue
+        else {
             return applyEvaluationNoise(
                 to: evaluateHeuristic(state: state, for: color),
                 hash: hash
@@ -943,17 +955,17 @@ actor RAGChessAI {
         let absNNUE = abs(rawNNUE)
         let nnueWeight: Double
         if absNNUE <= 300 {
-            nnueWeight = 0.8  // Position normale : NNUE fiable, léger apport heuristique
+            nnueWeight = 0.8 // Position normale : NNUE fiable, léger apport heuristique
         } else if absNNUE <= 800 {
             // Interpolation linéaire : 0.8 à 300cp → 0.2 à 800cp
             nnueWeight = 0.8 - 0.6 * Double(absNNUE - 300) / 500.0
         } else {
-            nnueWeight = 0.2  // Saturation NNUE : heuristique domine (80%)
+            nnueWeight = 0.2 // Saturation NNUE : heuristique domine (80%)
         }
 
         let blendedScore = Int(
             Double(rawNNUE) * nnueWeight
-            + Double(heuristicWhite) * (1.0 - nnueWeight)
+                + Double(heuristicWhite) * (1.0 - nnueWeight)
         )
         searchNNUECache[hash] = blendedScore
 
@@ -976,7 +988,7 @@ actor RAGChessAI {
             let adjustedBias = color == .white ? bias : -bias
             score = Int(
                 Double(score) * (1.0 - config.ragBiasWeight)
-                + Double(adjustedBias) * config.ragBiasWeight
+                    + Double(adjustedBias) * config.ragBiasWeight
             )
         }
 
@@ -1011,8 +1023,8 @@ actor RAGChessAI {
         var friendlyBishops = 0
         var enemyBishops = 0
         // Colonnes avec pions (pour détection colonnes ouvertes/semi-ouvertes)
-        var friendlyPawnCols: UInt8 = 0  // bitmask : bit i = pion ami sur colonne i
-        var enemyPawnCols: UInt8 = 0     // bitmask : bit i = pion ennemi sur colonne i
+        var friendlyPawnCols: UInt8 = 0 // bitmask : bit i = pion ami sur colonne i
+        var enemyPawnCols: UInt8 = 0 // bitmask : bit i = pion ennemi sur colonne i
         // Positions des tours amies pour bonus stratégiques
         var friendlyRooks: [(row: Int, col: Int)] = []
         // Position du roi ami et ennemi pour sécurité
@@ -1086,9 +1098,9 @@ actor RAGChessAI {
             let hasEnemyPawn = (enemyPawnCols & colBit) != 0
 
             if !hasFriendlyPawn && !hasEnemyPawn {
-                score += 25  // Colonne ouverte : aucun pion
+                score += 25 // Colonne ouverte : aucun pion
             } else if !hasFriendlyPawn {
-                score += 15  // Colonne semi-ouverte : pas de pion ami
+                score += 15 // Colonne semi-ouverte : pas de pion ami
             }
 
             // Tour sur la 7ème rangée (pénétration)
@@ -1133,28 +1145,30 @@ actor RAGChessAI {
         let isQueensideBlack = color == .black && kingPos.row == 0 && kingPos.col <= 2
 
         guard isKingsideWhite || isQueensideWhite || isKingsideBlack || isQueensideBlack else {
-            return 0  // Roi au centre → pas de bonus bouclier
+            return 0 // Roi au centre → pas de bonus bouclier
         }
 
         var safety = 0
         // Colonnes du bouclier (3 colonnes devant le roi)
         let shieldCols: [Int]
         if isKingsideWhite || isKingsideBlack {
-            shieldCols = [5, 6, 7]  // f, g, h
+            shieldCols = [5, 6, 7] // f, g, h
         } else {
-            shieldCols = [0, 1, 2]  // a, b, c
+            shieldCols = [0, 1, 2] // a, b, c
         }
 
-        let pawnInitialRow = color == .white ? 6 : 1  // rang 2 pour blanc, rang 7 pour noir
-        let pawnAdvancedRow = color == .white ? 5 : 2  // rang 3 pour blanc, rang 6 pour noir
+        let pawnInitialRow = color == .white ? 6 : 1 // rang 2 pour blanc, rang 7 pour noir
+        let pawnAdvancedRow = color == .white ? 5 : 2 // rang 3 pour blanc, rang 6 pour noir
 
         for col in shieldCols {
             if let piece = state.board[pawnInitialRow][col],
-               piece.type == .pawn && piece.color == color {
-                safety += 15  // Pion en place sur sa case initiale
+                piece.type == .pawn && piece.color == color
+            {
+                safety += 15 // Pion en place sur sa case initiale
             } else if let piece = state.board[pawnAdvancedRow][col],
-                      piece.type == .pawn && piece.color == color {
-                safety += 5   // Pion avancé d'une case (moins bon)
+                piece.type == .pawn && piece.color == color
+            {
+                safety += 5 // Pion avancé d'une case (moins bon)
             }
             // Pas de pion = 0 → brèche dans le bouclier
         }
@@ -1198,7 +1212,8 @@ actor RAGChessAI {
             // Killer moves : coups silencieux qui ont causé un cutoff beta à ce ply.
             // Score +800 : entre captures (~900+) et centre (~80).
             if let killers = killers,
-               move.capturedPiece == nil && move.promotionType == nil {
+                move.capturedPiece == nil && move.promotionType == nil
+            {
                 for killer in killers {
                     if let k = killer, move.from == k.from && move.to == k.to {
                         score += 800

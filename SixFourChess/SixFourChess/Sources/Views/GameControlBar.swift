@@ -32,7 +32,7 @@ struct GameControlBar: View {
                     LinearGradient(
                         colors: [
                             AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.92 : 0.82),
-                            AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.72 : 0.68)
+                            AppTheme.cardBackgroundColor(for: colorScheme).opacity(colorScheme == .dark ? 0.72 : 0.68),
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -105,7 +105,8 @@ struct GameControlBar: View {
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
-        let layout = stacked
+        let layout =
+            stacked
             ? AnyLayout(HStackLayout(spacing: 12))
             : AnyLayout(VStackLayout(spacing: 6))
         return Button(action: action) {

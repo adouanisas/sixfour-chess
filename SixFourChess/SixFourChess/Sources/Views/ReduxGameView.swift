@@ -93,11 +93,11 @@ struct ReduxGameView: View {
         }
 
         presentingGameAlert(on: content, gameState: gameState, uiState: uiState)
-        .focusedSceneValue(\.appReduxStore, appStore)
-        .onChange(of: gameState.gameResult) { _, newValue in
-            guard newValue != nil else { return }
-            appStore.dispatch(AppAction.ui(.showAlert(.gameResult)))
-        }
+            .focusedSceneValue(\.appReduxStore, appStore)
+            .onChange(of: gameState.gameResult) { _, newValue in
+                guard newValue != nil else { return }
+                appStore.dispatch(AppAction.ui(.showAlert(.gameResult)))
+            }
     }
 
     private var settingsNavigationLink: some View {
@@ -216,7 +216,8 @@ struct ReduxGameView: View {
         GeometryReader { geometry in
             // Navigation transitions can briefly propose a zero-width container.
             let contentWidth = max(0, min(geometry.size.width - 28, 760))
-            let boardWidth = max(0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
+            let boardWidth = max(
+                0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
             let hasPrompt = uiState.cloudError != nil || uiState.activeAlert == .promotion
             let expandForPrompt = hasPrompt && (typeSize >= .xxLarge || geometry.size.height < boardWidth + 320)
 
@@ -366,13 +367,15 @@ struct ReduxGameView: View {
                 appStore.dispatch(AppAction.game(.deselectSquare))
                 AccessibilityService.shared.enqueue("a11y.announce.deselected".localized)
             } else if let piece = gameState.board.piece(at: position),
-                      piece.color == gameState.board.currentPlayer {
+                piece.color == gameState.board.currentPlayer
+            {
                 appStore.dispatch(AppAction.game(.selectSquare(position: position)))
             } else {
                 appStore.dispatch(AppAction.game(.deselectSquare))
             }
         } else if let piece = gameState.board.piece(at: position),
-                  piece.color == gameState.board.currentPlayer {
+            piece.color == gameState.board.currentPlayer
+        {
             appStore.dispatch(AppAction.game(.selectSquare(position: position)))
         }
     }
@@ -384,12 +387,13 @@ struct ReduxGameView: View {
 
         // Resolve the move on the current board independently of the selected square.
         guard state.uiState.showHintAlert, state.uiState.animatingMove == nil,
-              state.uiState.activeAlert == nil, state.uiState.cloudError == nil,
-              game.isActive, game.gameResult == nil, game.canCurrentPlayerMove, !game.isThinking,
-              let hint = game.suggestedMove,
-              let move = game.board.getAllLegalMoves(for: game.board.currentPlayer).first(where: {
-                  $0.from == hint.from && $0.to == hint.to && $0.promotionType == hint.promotionType
-              }) else { return }
+            state.uiState.activeAlert == nil, state.uiState.cloudError == nil,
+            game.isActive, game.gameResult == nil, game.canCurrentPlayerMove, !game.isThinking,
+            let hint = game.suggestedMove,
+            let move = game.board.getAllLegalMoves(for: game.board.currentPlayer).first(where: {
+                $0.from == hint.from && $0.to == hint.to && $0.promotionType == hint.promotionType
+            })
+        else { return }
         playHumanMove(move)
     }
 
@@ -426,7 +430,8 @@ struct ReduxGameView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
-                let choices = typeSize >= .xxLarge
+                let choices =
+                    typeSize >= .xxLarge
                     ? AnyLayout(VStackLayout(spacing: 12))
                     : AnyLayout(HStackLayout(spacing: 16))
                 choices {

@@ -5,27 +5,29 @@
 //  Created by Ahmed Adouani on 02/11/2025.
 //
 
-import SwiftUI
-import SwiftData
 import AVFoundation
+import SwiftData
+import SwiftUI
 import UIKit // Required for UIApplicationDelegate
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     private let audioSessionQueue = DispatchQueue(label: "com.adsas.sixfour.audio-session")
 
-    func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
         // Configure audio session for proper mixing with other audio
         configureAudioSession()
 
         return true
     }
-    
+
     func applicationDidBecomeActive(_ application: UIApplication) {
         // Re-activate audio session when app becomes active
         configureAudioSession()
     }
-    
+
     private func configureAudioSession() {
         // Audio activation may block while the system negotiates the current route.
         audioSessionQueue.async {

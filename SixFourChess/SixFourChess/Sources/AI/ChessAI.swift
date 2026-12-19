@@ -3,45 +3,45 @@ import Foundation
 actor ChessAI {
     private let maxDepth: Int
     private let color: PieceColor
-    
+
     private static let infinityValue = 1_000_000_000
     private static let negativeInfinity = -1_000_000_000
-    
+
     // Cache for evaluations (simplified transposition table).
     private var evaluationCache: [String: Int] = [:]
 
     // Piece-square tables (simplified for performance).
     private static let pawnTable: [[Int]] = [
-        [0,  0,  0,  0,  0,  0,  0,  0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
         [50, 50, 50, 50, 50, 50, 50, 50],
         [10, 10, 20, 30, 30, 20, 10, 10],
-        [5,  5, 10, 25, 25, 10,  5,  5],
-        [0,  0,  0, 20, 20,  0,  0,  0],
-        [5, -5,-10,  0,  0,-10, -5,  5],
-        [5, 10, 10,-20,-20, 10, 10,  5],
-        [0,  0,  0,  0,  0,  0,  0,  0]
+        [5, 5, 10, 25, 25, 10, 5, 5],
+        [0, 0, 0, 20, 20, 0, 0, 0],
+        [5, -5, -10, 0, 0, -10, -5, 5],
+        [5, 10, 10, -20, -20, 10, 10, 5],
+        [0, 0, 0, 0, 0, 0, 0, 0],
     ]
 
     private static let knightTable: [[Int]] = [
-        [-50,-40,-30,-30,-30,-30,-40,-50],
-        [-40,-20,  0,  0,  0,  0,-20,-40],
-        [-30,  0, 10, 15, 15, 10,  0,-30],
-        [-30,  5, 15, 20, 20, 15,  5,-30],
-        [-30,  0, 15, 20, 20, 15,  0,-30],
-        [-30,  5, 10, 15, 15, 10,  5,-30],
-        [-40,-20,  0,  5,  5,  0,-20,-40],
-        [-50,-40,-30,-30,-30,-30,-40,-50]
+        [-50, -40, -30, -30, -30, -30, -40, -50],
+        [-40, -20, 0, 0, 0, 0, -20, -40],
+        [-30, 0, 10, 15, 15, 10, 0, -30],
+        [-30, 5, 15, 20, 20, 15, 5, -30],
+        [-30, 0, 15, 20, 20, 15, 0, -30],
+        [-30, 5, 10, 15, 15, 10, 5, -30],
+        [-40, -20, 0, 5, 5, 0, -20, -40],
+        [-50, -40, -30, -30, -30, -30, -40, -50],
     ]
 
     private static let kingMiddleGameTable: [[Int]] = [
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-30,-40,-40,-50,-50,-40,-40,-30],
-        [-20,-30,-30,-40,-40,-30,-30,-20],
-        [-10,-20,-20,-20,-20,-20,-20,-10],
-        [20, 20,  0,  0,  0,  0, 20, 20],
-        [20, 30, 10,  0,  0, 10, 30, 20]
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-30, -40, -40, -50, -50, -40, -40, -30],
+        [-20, -30, -30, -40, -40, -30, -30, -20],
+        [-10, -20, -20, -20, -20, -20, -20, -10],
+        [20, 20, 0, 0, 0, 0, 20, 20],
+        [20, 30, 10, 0, 0, 10, 30, 20],
     ]
 
     init(depth: Int = 3, color: PieceColor) {
@@ -60,7 +60,7 @@ actor ChessAI {
         for currentDepth in 1...maxDepth {
             var bestMoveInIteration: Move?
             var bestScoreForIteration = Self.negativeInfinity
-            
+
             // Order moves, prioritizing the best move found in the previous (shallower) iteration
             let orderedMoves = await orderMoves(legalMoves, on: board, with: bestMoveSoFar)
 
@@ -81,12 +81,12 @@ actor ChessAI {
                     bestMoveInIteration = move
                 }
             }
-            
+
             // If a move was found for this depth, update the overall best move
             if let move = bestMoveInIteration {
                 bestMoveSoFar = move
             }
-            
+
             // Optional: Add time management here. If time is up, break and return bestMoveSoFar.
         }
 
@@ -129,7 +129,7 @@ actor ChessAI {
 
         // Order moves, which is crucial for alpha-beta pruning.
         let orderedMoves = await orderMoves(legalMoves, on: board)
-        
+
         // Limit the number of deeply searched moves.
         let movesToAnalyze = depth > 2 ? Array(orderedMoves.prefix(20)) : orderedMoves
 
@@ -152,7 +152,7 @@ actor ChessAI {
                 break // Alpha-beta cutoff.
             }
         }
-        
+
         evaluationCache[fenKey] = maxScore
         return maxScore
     }
@@ -202,20 +202,20 @@ actor ChessAI {
         var control = 0
         let centerSquares = [
             Position(row: 3, col: 3), Position(row: 3, col: 4),
-            Position(row: 4, col: 3), Position(row: 4, col: 4)
+            Position(row: 4, col: 3), Position(row: 4, col: 4),
         ]
-        
+
         for pos in centerSquares {
             if let piece = await board.piece(at: pos), piece.color == color {
                 control += 1
             }
         }
-        
+
         return control
     }
 
     private func orderMoves(_ moves: [Move], on board: ChessBoard, with priorityMove: Move? = nil) async -> [Move] {
-        
+
         // 1. Compute all scores.
         var scoredMoves: [(move: Move, score: Int)] = []
         scoredMoves.reserveCapacity(moves.count)
@@ -227,14 +227,14 @@ actor ChessAI {
 
         // 2. Sort synchronously by score, descending.
         var sortedMoves = scoredMoves.sorted { $0.score > $1.score }.map { $0.move }
-        
+
         // 3. If there is a priority move (for example from a shallower ID search), move it to the front.
         // This is crucial for efficient alpha-beta pruning in iterative deepening.
         if let priority = priorityMove, let index = sortedMoves.firstIndex(of: priority) {
             let element = sortedMoves.remove(at: index)
             sortedMoves.insert(element, at: 0)
         }
-        
+
         return sortedMoves
     }
 

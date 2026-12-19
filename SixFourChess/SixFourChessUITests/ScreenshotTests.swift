@@ -22,7 +22,7 @@ final class ScreenshotTests: XCTestCase {
     private let languages: [(code: String, locale: String, castle: String, firstReason: String)] = [
         ("en", "en_US", "Short castle (O-O)", "Moves the king to safety"),
         ("fr", "fr_FR", "Petit roque (O-O)", "Met le roi en sécurité"),
-        ("it", "it_IT", "Arrocco corto (O-O)", "Mette il re al sicuro")
+        ("it", "it_IT", "Arrocco corto (O-O)", "Mette il re al sicuro"),
     ]
 
     override func setUpWithError() throws {
@@ -219,7 +219,7 @@ final class ScreenshotTests: XCTestCase {
             whiteWin: "Scacco matto! Il bianco ha vinto", blackWin: "Scacco matto! Il nero ha vinto",
             draw: "Patta! Ripetizione tripla della posizione", secondMove: "Mossa 2 di 13", replayProgress: "Mossa 11 di 13",
             replayExplanation: "L’alfiere bianco cattura il pedone in f7 e dà scacco. Il Nero deve parare lo scacco."
-        )
+        ),
     ]
 
     @MainActor
@@ -325,9 +325,10 @@ final class ScreenshotTests: XCTestCase {
         let notation = app.staticTexts["replay_notation"]
         XCTAssertTrue(notation.waitForExistence(timeout: 5))
         let top = app.navigationBars.firstMatch.frame.maxY
-        let viewport = scroll.frame.intersection(CGRect(
-            x: 0, y: top, width: app.frame.width, height: app.frame.height - top
-        ))
+        let viewport = scroll.frame.intersection(
+            CGRect(
+                x: 0, y: top, width: app.frame.width, height: app.frame.height - top
+            ))
         struct Sample {
             let visible: CGRect
             let origin: CGFloat
@@ -348,20 +349,23 @@ final class ScreenshotTests: XCTestCase {
             let content = try scroll.snapshot()
             try app.performAccessibilityAudit(for: types) { issue in
                 guard issue.auditType == .contrast, let text = issue.element,
-                      text.elementType == .staticText else { return false }
+                    text.elementType == .staticText
+                else { return false }
                 let rect = text.frame.offsetBy(dx: 0, dy: -origin)
                 guard !rect.isEmpty else { return false }
                 // The printed axes are intentionally hidden from the accessibility tree.
                 let label = text.label
-                let axis = text.identifier == "chessBoardView" && label.count == 1
+                let axis =
+                    text.identifier == "chessBoardView" && label.count == 1
                     && "abcdefgh12345678".contains(label)
                 guard !label.isEmpty else { return false }
                 let overlap = text.frame.intersection(viewport)
                 if !overlap.isNull {
                     // A sliver of the white gutter can be exposed below the navigation bar.
                     guard axis, overlap.height < text.frame.height / 4,
-                          let pixels = try? self.grayLevels(in: overlap, image: image),
-                          let darkest = pixels.first, darkest > 235 else { return false }
+                        let pixels = try? self.grayLevels(in: overlap, image: image),
+                        let darkest = pixels.first, darkest > 235
+                    else { return false }
                 }
                 covered.append((label, rect, axis))
                 return true
@@ -381,8 +385,9 @@ final class ScreenshotTests: XCTestCase {
         try audit(.contrast)
         XCTAssertTrue(viewport.contains(app.buttons["replay_moments"].frame))
         for (label, frame, axis) in covered {
-            let sample = try XCTUnwrap(samples.first { $0.visible.contains(frame) },
-                                       "Contrast not verified for \(label)")
+            let sample = try XCTUnwrap(
+                samples.first { $0.visible.contains(frame) },
+                "Contrast not verified for \(label)")
             let rect = frame.offsetBy(dx: 0, dy: sample.origin)
             if !axis {
                 func matches(_ item: XCUIElementSnapshot) -> Bool {
@@ -408,10 +413,11 @@ final class ScreenshotTests: XCTestCase {
         let pixels = rect.applying(CGAffineTransform(scaleX: image.scale, y: image.scale)).integral
         let crop = try XCTUnwrap(image.cgImage?.cropping(to: pixels))
         let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.linearGray))
-        let context = try XCTUnwrap(CGContext(
-            data: nil, width: crop.width, height: crop.height, bitsPerComponent: 8,
-            bytesPerRow: crop.width, space: space, bitmapInfo: CGImageAlphaInfo.none.rawValue
-        ))
+        let context = try XCTUnwrap(
+            CGContext(
+                data: nil, width: crop.width, height: crop.height, bitsPerComponent: 8,
+                bytesPerRow: crop.width, space: space, bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ))
         context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
         let data = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
         return withExtendedLifetime(context) {

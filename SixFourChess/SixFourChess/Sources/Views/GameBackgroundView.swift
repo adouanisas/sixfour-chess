@@ -43,7 +43,7 @@ struct GameBackgroundView: View {
                     colors: [
                         .clear,
                         .clear,
-                        Color.black.opacity(colorScheme == .dark ? 0.32 : 0.14)
+                        Color.black.opacity(colorScheme == .dark ? 0.32 : 0.14),
                     ],
                     center: .center,
                     startRadius: 180,
@@ -89,7 +89,7 @@ struct GameBackgroundView: View {
                     .black.opacity(0.2),
                     .black,
                     .black,
-                    .black.opacity(0.3)
+                    .black.opacity(0.3),
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing

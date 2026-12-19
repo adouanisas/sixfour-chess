@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -66,7 +67,8 @@ import Testing
     @Test func restoreSnapshot() {
         var state = makeState()
         let board = ChessBoard()
-        board.makeMove(Move(from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white)))
+        board.makeMove(
+            Move(from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white)))
 
         let snapshot = GameStateSnapshot(
             board: board.snapshot,
@@ -95,7 +97,8 @@ import Testing
 
     @Test func setHintStoresMove() {
         var state = makeState()
-        let hintMove = Move(from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white))
+        let hintMove = Move(
+            from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white))
 
         gameActionReducer(&state, AppAction.game(.setHint(move: hintMove)))
 
@@ -104,7 +107,8 @@ import Testing
 
     @Test func clearHintRemovesMove() {
         var state = makeState()
-        state.suggestedMove = Move(from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white))
+        state.suggestedMove = Move(
+            from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white))
 
         gameActionReducer(&state, AppAction.game(.clearHint))
 

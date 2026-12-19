@@ -26,12 +26,12 @@ nonisolated enum PieceType: String, Codable, CaseIterable, Sendable {
     // SwiftUI applies the color.
     nonisolated var symbol: String {
         switch self {
-        case .pawn:   return "♟"
+        case .pawn: return "♟"
         case .knight: return "♞"
         case .bishop: return "♝"
-        case .rook:   return "♜"
-        case .queen:  return "♛"
-        case .king:   return "♚"
+        case .rook: return "♜"
+        case .queen: return "♛"
+        case .king: return "♚"
         }
     }
 }

@@ -29,12 +29,10 @@ nonisolated struct ReplayNotation {
     }
 
     private static func matches(_ stored: Move, _ legal: Move) -> Bool {
-        stored.from == legal.from && stored.to == legal.to &&
-            stored.piece.color == legal.piece.color && stored.piece.type == legal.piece.type &&
-            stored.capturedPiece?.type == legal.capturedPiece?.type &&
-            stored.capturedPiece?.color == legal.capturedPiece?.color &&
-            stored.promotionType == legal.promotionType &&
-            stored.isEnPassant == legal.isEnPassant && stored.isCastling == legal.isCastling
+        stored.from == legal.from && stored.to == legal.to && stored.piece.color == legal.piece.color
+            && stored.piece.type == legal.piece.type && stored.capturedPiece?.type == legal.capturedPiece?.type
+            && stored.capturedPiece?.color == legal.capturedPiece?.color && stored.promotionType == legal.promotionType
+            && stored.isEnPassant == legal.isEnPassant && stored.isCastling == legal.isCastling
     }
 
     // Some historical games include the pawn's entire starting square and omit '='.

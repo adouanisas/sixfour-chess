@@ -9,7 +9,7 @@ let package = Package(
     products: [
         .library(
             name: "SixFourChess",
-            targets: ["SixFourChess"]),
+            targets: ["SixFourChess"])
     ],
     targets: [
         .target(

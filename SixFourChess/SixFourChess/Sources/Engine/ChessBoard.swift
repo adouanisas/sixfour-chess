@@ -7,77 +7,77 @@ final class ChessBoard {
     var state: ChessState
 
     // MARK: - Forwarding Properties
-    
+
     var board: [[Piece?]] {
         get { state.board }
         set { state.board = newValue }
     }
-    
+
     var currentPlayer: PieceColor {
         get { state.currentPlayer }
         set { state.currentPlayer = newValue }
     }
-    
+
     var moveHistory: [String] {
         get { state.moveHistory }
         set { state.moveHistory = newValue }
     }
-    
+
     var moveHistoryDetailed: [Move] {
         get { state.moveHistoryDetailed }
         set { state.moveHistoryDetailed = newValue }
     }
-    
+
     var capturedPieces: [Piece] {
         get { state.capturedPieces }
         set { state.capturedPieces = newValue }
     }
-    
+
     var lastMove: Move? {
         get { state.lastMove }
         set { state.lastMove = newValue }
     }
-    
+
     var enPassantTarget: Position? {
         get { state.enPassantTarget }
         set { state.enPassantTarget = newValue }
     }
-    
+
     var isWhiteKingMoved: Bool {
         get { state.isWhiteKingMoved }
         set { state.isWhiteKingMoved = newValue }
     }
-    
+
     var isBlackKingMoved: Bool {
         get { state.isBlackKingMoved }
         set { state.isBlackKingMoved = newValue }
     }
-    
+
     var isWhiteRookLeftMoved: Bool {
         get { state.isWhiteRookLeftMoved }
         set { state.isWhiteRookLeftMoved = newValue }
     }
-    
+
     var isWhiteRookRightMoved: Bool {
         get { state.isWhiteRookRightMoved }
         set { state.isWhiteRookRightMoved = newValue }
     }
-    
+
     var isBlackRookLeftMoved: Bool {
         get { state.isBlackRookLeftMoved }
         set { state.isBlackRookLeftMoved = newValue }
     }
-    
+
     var isBlackRookRightMoved: Bool {
         get { state.isBlackRookRightMoved }
         set { state.isBlackRookRightMoved = newValue }
     }
-    
+
     var halfMoveClock: Int {
         get { state.halfMoveClock }
         set { state.halfMoveClock = newValue }
     }
-    
+
     var fullMoveNumber: Int {
         get { state.fullMoveNumber }
         set { state.fullMoveNumber = newValue }
@@ -126,7 +126,7 @@ final class ChessBoard {
         newState.isBlackRookRightMoved = isBlackRookRightMoved
         newState.halfMoveClock = halfMoveClock
         newState.fullMoveNumber = fullMoveNumber
-        
+
         self.init(state: newState)
     }
 
@@ -187,7 +187,7 @@ final class ChessBoard {
 
     static func fromMoveHistory(_ moves: [String]) throws -> ChessBoard {
         let board = ChessBoard()
-        
+
         for (index, algebraic) in moves.enumerated() {
             // Note: AlgebraicNotationParser.parseMove depends on ChessBoard methods
             // board has state, so its methods work.

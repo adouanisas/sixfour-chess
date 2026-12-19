@@ -96,7 +96,8 @@ final class AccessibilityService: AccessibilityServiceProtocol {
     func announceMove(move: Move, isPlayerMove: Bool, mode: GameModeState) {
         _ = mode
         let pieceName = move.piece.type.localizedName
-        let message = isPlayerMove
+        let message =
+            isPlayerMove
             ? "a11y.announce.yourMove".localized(with: pieceName, move.from.notation, move.to.notation)
             : "a11y.announce.botMove".localized(with: pieceName, move.from.notation, move.to.notation)
         enqueue(message)
@@ -195,7 +196,8 @@ final class AccessibilityService: AccessibilityServiceProtocol {
         }
 
         let isPlayerTurn = !(gameState.mode.aiConfig?.isAIEnabled(for: gameState.board.currentPlayer) ?? false)
-        parts.append(isPlayerTurn ? "a11y.announce.gameSummary.yourTurn".localized : "a11y.announce.gameSummary.opponentTurn".localized)
+        parts.append(
+            isPlayerTurn ? "a11y.announce.gameSummary.yourTurn".localized : "a11y.announce.gameSummary.opponentTurn".localized)
 
         if gameState.board.isInCheck(color: gameState.board.currentPlayer) {
             parts.append("a11y.announce.gameSummary.inCheck".localized)

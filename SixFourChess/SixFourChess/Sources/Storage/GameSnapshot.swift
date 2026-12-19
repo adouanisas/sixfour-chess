@@ -5,8 +5,8 @@ import Foundation
 struct ChessBoardSnapshot: Codable {
     let board: [[Piece?]]
     let currentPlayer: PieceColor
-    let moveHistory: [String]  // Algebraic notation.
-    let moveHistoryDetailed: [Move]  // For undo.
+    let moveHistory: [String] // Algebraic notation.
+    let moveHistoryDetailed: [Move] // For undo.
     let capturedPieces: [Piece]
     let lastMove: Move?
     let enPassantTarget: Position?
@@ -22,7 +22,7 @@ struct ChessBoardSnapshot: Codable {
 
 struct GameStateSnapshot: Codable {
     let board: ChessBoardSnapshot
-    let mode: GameModeState  // Save the full GameModeState instead of the legacy GameMode.
+    let mode: GameModeState // Save the full GameModeState instead of the legacy GameMode.
     let isActive: Bool
     let gameResult: GameResult?
     let suggestedMove: Move?
@@ -177,7 +177,7 @@ extension GameState {
     func snapshot() -> GameStateSnapshot {
         GameStateSnapshot(
             board: board.snapshot,
-            mode: mode,  // 🆕 Save full GameModeState
+            mode: mode, // 🆕 Save full GameModeState
             isActive: isActive,
             gameResult: gameResult,
             suggestedMove: suggestedMove,
@@ -266,7 +266,9 @@ struct PlayedGameRecord: Codable, Identifiable {
         result = try container.decodeIfPresent(GameResult.self, forKey: .result)
         moveHistory = try container.decode([String].self, forKey: .moveHistory)
         moveHistoryDetailed = try container.decodeIfPresent([Move].self, forKey: .moveHistoryDetailed) ?? []
-        mode = try container.decodeIfPresent(GameModeState.self, forKey: .mode) ?? .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .medium))
+        mode =
+            try container.decodeIfPresent(GameModeState.self, forKey: .mode)
+            ?? .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .medium))
         difficulty = try container.decodeIfPresent(AIDifficulty.self, forKey: .difficulty) ?? .medium
     }
 }

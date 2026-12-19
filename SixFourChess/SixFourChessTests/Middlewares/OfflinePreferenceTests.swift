@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -29,7 +30,7 @@ import Testing
             reducer: appMutationReducer(), actionReducer: appActionReducer(),
             middlewares: [
                 SettingsReduxMiddleware(storage: settings),
-                EffectsReduxMiddleware(dispatchContext: context, persistence: persistence)
+                EffectsReduxMiddleware(dispatchContext: context, persistence: persistence),
             ]
         )
         context.dispatcher = store

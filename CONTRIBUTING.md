@@ -6,7 +6,7 @@ Thank you for your interest in this project.
 
 - Xcode 27 or later with Swift 6 and the iOS and Simulator SDKs at version 27 or later. The iOS 27 toolbar uses SDK symbols guarded by availability checks.
 - An iPhone simulator with iOS 27 for the full CI checks. The app supports iOS 17 and later. The unit test host requires iOS 26 or later.
-- SwiftLint (optional)
+- Python 3.9+ and Xcode’s bundled swift-format for the [Swift checks](#swift-formatting-and-lint)
 
 ## Getting started
 
@@ -27,6 +27,42 @@ Copy `SixFourChess/Configurations/Signing.local.xcconfig.example` to `Signing.lo
 - Add tests when user-visible behavior changes.
 - Follow existing patterns: Swift Concurrency, Redux/MVI architecture, Swift naming conventions.
 - Update documentation when behavior changes.
+
+## Swift formatting and lint
+
+Use Xcode's [swift-format](https://github.com/swiftlang/swift-format) with the shared
+[configuration](.swift-format). No editor plugin or build phase is required.
+Run from the repository root with Python 3.9+ and Git.
+
+```bash
+python3 SixFourChess/scripts/lint.py           # check local changes against HEAD
+python3 SixFourChess/scripts/lint.py --preview # show a formatting diff
+python3 SixFourChess/scripts/lint.py --fix     # apply formatting locally
+python3 SixFourChess/scripts/lint.py           # check again before staging
+```
+
+The check covers staged and unstaged changes together, including new non-ignored
+Swift files. New and renamed files relative to the selected base are checked and
+formatted in full, including import sorting, even after staging. For existing
+files, formatting and warnings are limited to edited lines. Syntax errors in a
+selected file always fail.
+Review the diff and stage changes again after `--fix`, which leaves the Git
+index untouched. Some findings such as forced
+unwraps, casts and `try!` need a manual fix. If a formatting edit would extend
+outside the selected lines, the script stops for manual review.
+
+Use `--base <commit>` to include committed work. For a branch, use
+`python3 SixFourChess/scripts/lint.py --base "$(git merge-base HEAD origin/main)"`
+with an up-to-date base. Use the same base with `--preview` or `--fix`.
+The read-only `--all` audit checks every tracked and non-ignored untracked Swift
+file, including unchanged lines, and exits nonzero on any finding. Use it to
+reproduce the full-project CI gate locally.
+
+The `swift-lint` CI job runs `--all` on every PR and push to `main`; any finding
+fails the job. CI never passes `--fix` or writes source files, so autofixing stays
+an explicit local action. Compare `xcrun swift-format --version` with the job log
+if diagnostics differ between Xcode versions. Run the tooling tests with
+`python3 SixFourChess/scripts/test_lint.py`.
 
 ## Build / tests
 

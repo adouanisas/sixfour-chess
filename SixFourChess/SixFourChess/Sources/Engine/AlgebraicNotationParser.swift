@@ -100,7 +100,10 @@ nonisolated struct AlgebraicNotationParser {
 
     private static func columnNotation(_ col: Int) -> String {
         guard col >= 0 && col < 8 else { return "" }
-        return String(UnicodeScalar(UInt8(Character("a").asciiValue!) + UInt8(col)))
+        guard let firstColumn = Character("a").asciiValue else {
+            preconditionFailure("Algebraic file notation requires an ASCII base letter.")
+        }
+        return String(UnicodeScalar(firstColumn + UInt8(col)))
     }
 
     private static func rowNotation(_ row: Int) -> String {
@@ -265,10 +268,11 @@ nonisolated struct AlgebraicNotationParser {
 
         // File specified, for example "b" in "Nbd7" or pawn "exd5".
         if hint.count == 1,
-           let char = hint.first,
-           char.isLowercase,
-           let charValue = char.asciiValue,
-           let aValue = Character("a").asciiValue {
+            let char = hint.first,
+            char.isLowercase,
+            let charValue = char.asciiValue,
+            let aValue = Character("a").asciiValue
+        {
             let col = Int(charValue - aValue)
             if let match = moves.first(where: { $0.from.col == col }) {
                 return match
@@ -277,9 +281,10 @@ nonisolated struct AlgebraicNotationParser {
 
         // Rank specified, for example "1" in "R1a3".
         if hint.count == 1,
-           let char = hint.first,
-           char.isNumber,
-           let rowNum = Int(String(char)) {
+            let char = hint.first,
+            char.isNumber,
+            let rowNum = Int(String(char))
+        {
             let row = 8 - rowNum
             if let match = moves.first(where: { $0.from.row == row }) {
                 return match
@@ -304,13 +309,14 @@ nonisolated struct AlgebraicNotationParser {
 
     private static func parsePosition(_ notation: String) -> Position? {
         guard notation.count == 2,
-              let col = notation.first,
-              let row = notation.last,
-              col.isLowercase,
-              row.isNumber,
-              let colValue = col.asciiValue,
-              let aValue = Character("a").asciiValue,
-              let rowNum = Int(String(row)) else {
+            let col = notation.first,
+            let row = notation.last,
+            col.isLowercase,
+            row.isNumber,
+            let colValue = col.asciiValue,
+            let aValue = Character("a").asciiValue,
+            let rowNum = Int(String(row))
+        else {
             return nil
         }
 

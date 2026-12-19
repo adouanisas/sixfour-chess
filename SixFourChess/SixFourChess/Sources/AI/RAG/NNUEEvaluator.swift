@@ -20,8 +20,8 @@
 //    - Synchronous prediction on the actor
 //
 
-import Foundation
 import CoreML
+import Foundation
 
 /// Sendable ownership token for Core ML's thread-safe model object.
 /// Each actor still owns and reuses its own input buffers and feature provider.
@@ -159,8 +159,9 @@ actor NNUEEvaluator {
         biasWeight: Double
     ) -> Int? {
         guard let model = model,
-              let multiArray = reusableInput,
-              let provider = reusableProvider else { return nil }
+            let multiArray = reusableInput,
+            let provider = reusableProvider
+        else { return nil }
 
         // ── Cache lookup ──
         if let cached = evaluationCache[hash] {
@@ -182,7 +183,8 @@ actor NNUEEvaluator {
 
         // Extraire le score : le modèle produit un MLMultiArray [1,1] en pawns.
         guard let outputValue = prediction.featureValue(for: outputFeatureName),
-              let outputArray = outputValue.multiArrayValue else {
+            let outputArray = outputValue.multiArrayValue
+        else {
             return nil
         }
 

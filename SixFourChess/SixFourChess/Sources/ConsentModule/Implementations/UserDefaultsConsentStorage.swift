@@ -17,7 +17,8 @@ final class UserDefaultsConsentStorage: ConsentStorageProtocol {
     func getConsent(for permission: ConsentPermission) -> ConsentStatus {
         let key = keyPrefix + permission.rawValue
         guard let rawValue = userDefaults.object(forKey: key) as? String,
-              let status = ConsentStatus(rawValue: rawValue) else {
+            let status = ConsentStatus(rawValue: rawValue)
+        else {
             return .notAsked
         }
         return status

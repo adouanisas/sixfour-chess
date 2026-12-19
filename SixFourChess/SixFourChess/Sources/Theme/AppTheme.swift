@@ -10,29 +10,29 @@ enum AppTheme {
     /// Adaptive primary background color.
     static func backgroundColor(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark
-            ? Color(red: 30/255, green: 30/255, blue: 35/255)
-            : Color(red: 250/255, green: 247/255, blue: 240/255)
+            ? Color(red: 30 / 255, green: 30 / 255, blue: 35 / 255)
+            : Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255)
     }
 
     /// Adaptive primary text color.
     static func primaryTextColor(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark
-            ? Color(red: 220/255, green: 215/255, blue: 210/255)
-            : Color(red: 51/255, green: 40/255, blue: 34/255)
+            ? Color(red: 220 / 255, green: 215 / 255, blue: 210 / 255)
+            : Color(red: 51 / 255, green: 40 / 255, blue: 34 / 255)
     }
 
     /// Adaptive secondary text color.
     static func secondaryTextColor(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark
-            ? Color(red: 160/255, green: 155/255, blue: 150/255)
-            : Color(red: 100/255, green: 90/255, blue: 80/255)
+            ? Color(red: 160 / 255, green: 155 / 255, blue: 150 / 255)
+            : Color(red: 100 / 255, green: 90 / 255, blue: 80 / 255)
     }
 
     /// Adaptive accent color based on the wood palette.
     static func accentColor(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark
-            ? Color(red: 180/255, green: 140/255, blue: 100/255) // Light wood tone.
-            : Color(red: 139/255, green: 90/255, blue: 43/255)   // Dark wood tone.
+            ? Color(red: 180 / 255, green: 140 / 255, blue: 100 / 255) // Light wood tone.
+            : Color(red: 139 / 255, green: 90 / 255, blue: 43 / 255) // Dark wood tone.
     }
 
     /// Higher contrast for small action labels on replay cards and system lists.
@@ -49,7 +49,7 @@ enum AppTheme {
                 colors: [
                     darkModeDarkSquareColor,
                     darkModeLightSquareColor,
-                    darkModeDarkSquareColor.opacity(0.95)
+                    darkModeDarkSquareColor.opacity(0.95),
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -58,7 +58,7 @@ enum AppTheme {
                 colors: [
                     darkSquareColor.opacity(0.92),
                     lightSquareColor,
-                    darkSquareColor.opacity(0.82)
+                    darkSquareColor.opacity(0.82),
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -68,8 +68,8 @@ enum AppTheme {
     /// Adaptive card background color.
     static func cardBackgroundColor(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark
-            ? Color(red: 40/255, green: 40/255, blue: 45/255)
-            : Color(red: 255/255, green: 253/255, blue: 250/255)
+            ? Color(red: 40 / 255, green: 40 / 255, blue: 45 / 255)
+            : Color(red: 255 / 255, green: 253 / 255, blue: 250 / 255)
     }
 }
 

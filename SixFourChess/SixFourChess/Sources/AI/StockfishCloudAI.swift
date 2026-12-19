@@ -30,7 +30,7 @@ actor StockfishCloudAI {
         .cannotFindHost,
         .cannotConnectToHost,
         .dnsLookupFailed,
-        .dataNotAllowed
+        .dataNotAllowed,
     ]
 
     init(color: PieceColor) {
@@ -99,7 +99,7 @@ actor StockfishCloudAI {
         guard var components = URLComponents(string: Self.lichessURL) else { return .noResult }
         components.queryItems = [
             URLQueryItem(name: "fen", value: fen),
-            URLQueryItem(name: "multiPv", value: "1")
+            URLQueryItem(name: "multiPv", value: "1"),
         ]
         guard let url = components.url else { return .noResult }
 
@@ -113,10 +113,11 @@ actor StockfishCloudAI {
             }
 
             if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let pvs = json["pvs"] as? [[String: Any]],
-               let firstPV = pvs.first,
-               let moves = firstPV["moves"] as? String,
-               let firstMove = moves.split(separator: " ").first {
+                let pvs = json["pvs"] as? [[String: Any]],
+                let firstPV = pvs.first,
+                let moves = firstPV["moves"] as? String,
+                let firstMove = moves.split(separator: " ").first
+            {
                 return .success(String(firstMove))
             }
             return .noResult
@@ -134,7 +135,7 @@ actor StockfishCloudAI {
         guard var components = URLComponents(string: Self.stockfishOnlineURL) else { return .noResult }
         components.queryItems = [
             URLQueryItem(name: "fen", value: fen),
-            URLQueryItem(name: "depth", value: "12")
+            URLQueryItem(name: "depth", value: "12"),
         ]
         guard let url = components.url else { return .noResult }
 
@@ -148,8 +149,9 @@ actor StockfishCloudAI {
             }
 
             if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let success = json["success"] as? Bool, success,
-               let bestmoveRaw = json["bestmove"] as? String {
+                let success = json["success"] as? Bool, success,
+                let bestmoveRaw = json["bestmove"] as? String
+            {
                 let parts = bestmoveRaw.split(separator: " ")
                 if parts.count >= 2 {
                     return .success(String(parts[1]))
@@ -173,7 +175,8 @@ actor StockfishCloudAI {
         let toNotation = String(uci.dropFirst(2).prefix(2))
 
         guard let fromPos = Position(notation: fromNotation),
-              let toPos = Position(notation: toNotation) else {
+            let toPos = Position(notation: toNotation)
+        else {
             return nil
         }
 

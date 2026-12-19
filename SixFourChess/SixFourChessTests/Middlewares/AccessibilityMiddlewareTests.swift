@@ -1,4 +1,5 @@
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -14,7 +15,7 @@ import Testing
             actionReducer: appActionReducer(),
             middlewares: [
                 AccessibilityReduxMiddleware(accessibility: spy, isVoiceOverRunning: { true }),
-                GameLogicReduxMiddleware(dispatchContext: context, commentsEnabled: { true })
+                GameLogicReduxMiddleware(dispatchContext: context, commentsEnabled: { true }),
             ]
         )
         context.dispatcher = store
@@ -40,11 +41,12 @@ import Testing
         try play("g6", "g7", in: store)
 
         #expect(store.state.gameState.gameResult == .checkmate(winner: .white))
-        #expect(spy.events == [
-            .move("g6", isPlayerMove: true), .check, .turn(.black),
-            .move("h8", isPlayerMove: false), .turn(.white), .comment(quietComment.message),
-            .move("g7", isPlayerMove: true), .checkmate(.white)
-        ])
+        #expect(
+            spy.events == [
+                .move("g6", isPlayerMove: true), .check, .turn(.black),
+                .move("h8", isPlayerMove: false), .turn(.white), .comment(quietComment.message),
+                .move("g7", isPlayerMove: true), .checkmate(.white),
+            ])
     }
 
     @Test func queenCheckAnnouncedOnceAndKnightBlockRestoresAdvice() throws {
@@ -61,10 +63,11 @@ import Testing
         #expect(!board.isInCheck(color: .white))
         let advice = "moveComment.developsPiece".localized
         #expect(store.state.uiState.currentMoveComment?.message == advice)
-        #expect(spy.events == [
-            .move("a5", isPlayerMove: false), .check, .turn(.white),
-            .move("c3", isPlayerMove: true), .turn(.black), .comment(advice)
-        ])
+        #expect(
+            spy.events == [
+                .move("a5", isPlayerMove: false), .check, .turn(.white),
+                .move("c3", isPlayerMove: true), .turn(.black), .comment(advice),
+            ])
     }
 
     @Test func captureWithCheckDoesNotRepeatEitherAnnouncement() throws {

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -21,10 +22,10 @@ import Testing
         let dates = try [
             Date("2026-04-30T12:15:00Z", strategy: .iso8601),
             Date("2026-04-29T16:42:00Z", strategy: .iso8601),
-            Date("2026-04-27T09:30:00Z", strategy: .iso8601)
+            Date("2026-04-27T09:30:00Z", strategy: .iso8601),
         ]
         let results: [GameResult] = [
-            .checkmate(winner: .white), .checkmate(winner: .black), .drawByRepetition
+            .checkmate(winner: .white), .checkmate(winner: .black), .drawByRepetition,
         ]
         #expect(history.map(\.finishedAt) == dates)
         #expect(replay.map(\.finishedAt) == dates)

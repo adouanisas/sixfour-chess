@@ -35,9 +35,9 @@
 //    Only the 200 candidate rows are read per query.
 //
 
+import Accelerate // vDSP for vectorized cosine similarity
 import Foundation
 import SQLite3
-import Accelerate  // vDSP for vectorized cosine similarity
 
 // MARK: - Types
 
@@ -119,7 +119,8 @@ actor PositionVectorStore {
         )
 
         guard result == SQLITE_OK, let openedDatabase else {
-            let message = openedDatabase.map { String(cString: sqlite3_errmsg($0)) }
+            let message =
+                openedDatabase.map { String(cString: sqlite3_errmsg($0)) }
                 ?? String(cString: sqlite3_errstr(result))
             if let openedDatabase {
                 sqlite3_close(openedDatabase)

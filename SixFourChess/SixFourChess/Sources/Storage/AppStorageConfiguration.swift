@@ -15,7 +15,8 @@ struct AppStorageConfiguration {
     init(arguments: [String], environment: [String: String] = [:]) {
         isUITesting = arguments.contains("--uitesting")
         // Launch measurements exercise the real startup path without loading a player's game.
-        isInMemory = isUITesting || arguments.contains("--isolated-storage")
+        isInMemory =
+            isUITesting || arguments.contains("--isolated-storage")
             || environment["XCTestConfigurationFilePath"] != nil
             || environment["XCTestBundlePath"] != nil
         preferences = isInMemory ? InMemoryPreferences() : UserDefaults.standard

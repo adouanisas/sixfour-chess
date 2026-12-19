@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -134,11 +135,13 @@ import Foundation
 
         let move = await ai.findBestMove(for: board)
         #expect(move != nil, "Expert doit retourner un coup")
-        #expect(move?.capturedPiece != nil,
-                "Expert doit capturer la dame non défendue, pas jouer un coup passif")
+        #expect(
+            move?.capturedPiece != nil,
+            "Expert doit capturer la dame non défendue, pas jouer un coup passif")
         if let move = move {
-            #expect(move.to == pos("d4"),
-                    "Expert doit capturer la dame en d4 (a joué \(move.notation))")
+            #expect(
+                move.to == pos("d4"),
+                "Expert doit capturer la dame en d4 (a joué \(move.notation))")
         }
     }
 
@@ -151,8 +154,9 @@ import Foundation
             let ai = makeRAGAI(difficulty: difficulty, color: .black)
             let move = await ai.findBestMove(for: board)
             #expect(move != nil, "\(difficulty) doit retourner un coup")
-            #expect(move?.capturedPiece != nil,
-                    "\(difficulty) doit capturer la tour non défendue (a joué \(move?.notation ?? "nil"))")
+            #expect(
+                move?.capturedPiece != nil,
+                "\(difficulty) doit capturer la tour non défendue (a joué \(move?.notation ?? "nil"))")
         }
     }
 
@@ -166,8 +170,9 @@ import Foundation
         #expect(move != nil, "Expert doit retourner un coup")
         if let move = move {
             // La fourchette est Nc4-d2 (attaque roi f1 + tour b1)
-            #expect(move.from == pos("e4") && move.to == pos("d2"),
-                    "Expert doit jouer la fourchette Ne4-d2 (a joué \(move.notation))")
+            #expect(
+                move.from == pos("e4") && move.to == pos("d2"),
+                "Expert doit jouer la fourchette Ne4-d2 (a joué \(move.notation))")
         }
     }
 
@@ -181,10 +186,12 @@ import Foundation
         #expect(move != nil, "Expert doit retourner un coup")
         if let move = move {
             let corners = [pos("a1"), pos("a8"), pos("h1"), pos("h8")]
-            let isPassiveCornerMove = corners.contains(where: { $0 == move.to })
+            let isPassiveCornerMove =
+                corners.contains(where: { $0 == move.to })
                 && move.capturedPiece == nil
-            #expect(!isPassiveCornerMove,
-                    "Expert ne doit pas jouer un coup passif vers un coin en gagnant (a joué \(move.notation))")
+            #expect(
+                !isPassiveCornerMove,
+                "Expert ne doit pas jouer un coup passif vers un coin en gagnant (a joué \(move.notation))")
         }
     }
 
@@ -214,8 +221,9 @@ import Foundation
         let move = await ai.findBestMove(for: board)
         #expect(move != nil, "Expert doit retourner un coup")
         if let move = move {
-            #expect(move.from == pos("a1") && move.to == pos("a8"),
-                    "Expert doit jouer Ra1-a8# (mat en 1), a joué \(move.notation)")
+            #expect(
+                move.from == pos("a1") && move.to == pos("a8"),
+                "Expert doit jouer Ra1-a8# (mat en 1), a joué \(move.notation)")
         }
     }
 
@@ -231,8 +239,9 @@ import Foundation
         let move = await ai.findBestMove(for: board)
         #expect(move != nil, "Doit trouver un coup")
         if let move = move {
-            #expect(move.from == pos("a1") && move.to == pos("a8"),
-                    "Doit jouer Ra1-a8# (mat), a joué \(move.notation)")
+            #expect(
+                move.from == pos("a1") && move.to == pos("a8"),
+                "Doit jouer Ra1-a8# (mat), a joué \(move.notation)")
         }
     }
 
@@ -265,8 +274,9 @@ import Foundation
         let board = try ChessBoard(fen: "4k3/8/8/5n2/3Q4/8/8/4K3 b - - 0 1")
         let ai = makeRAGAI(difficulty: .expert, color: .black)
         let move = await ai.findBestMove(for: board)
-        #expect(move?.capturedPiece != nil,
-                "Doit capturer la dame non défendue avec killer moves actifs (a joué \(move?.notation ?? "nil"))")
+        #expect(
+            move?.capturedPiece != nil,
+            "Doit capturer la dame non défendue avec killer moves actifs (a joué \(move?.notation ?? "nil"))")
     }
 
     // MARK: - Opening Book intégré
@@ -281,7 +291,7 @@ import Foundation
         let book = try OpeningBook(url: bookURL)
         let encoder = BoardEncoder()
         let ai = RAGChessAI(
-            difficulty: .hard,  // hard = useOpeningBook + useBestBookMove
+            difficulty: .hard, // hard = useOpeningBook + useBestBookMove
             color: .white,
             encoder: encoder,
             openingBook: book,

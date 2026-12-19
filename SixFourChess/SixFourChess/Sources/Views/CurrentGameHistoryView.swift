@@ -4,7 +4,7 @@ import SwiftUI
 struct CurrentGameHistoryView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) private var colorScheme
-    let moveHistory: [String]  // Algebraic notation.
+    let moveHistory: [String] // Algebraic notation.
     var title: String = "game.history.full".localized
     var subtitle: String? = nil
 

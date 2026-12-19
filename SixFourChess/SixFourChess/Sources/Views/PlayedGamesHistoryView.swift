@@ -22,9 +22,13 @@ struct PlayedGamesHistoryView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.primaryTextColor(for: colorScheme))
 
-                            Text("history.played.summary".localized(with: game.moveCount, game.difficulty.localizedName, game.finishedAt.formatted(date: .abbreviated, time: .shortened)))
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
+                            Text(
+                                "history.played.summary".localized(
+                                    with: game.moveCount, game.difficulty.localizedName,
+                                    game.finishedAt.formatted(date: .abbreviated, time: .shortened))
+                            )
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryTextColor(for: colorScheme))
                         }
                         .padding(.vertical, 2)
                     }

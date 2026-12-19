@@ -4,13 +4,14 @@
 //
 
 import Foundation
+
 @testable import SixFour
 
 class MockAnalyticsService: AnalyticsServiceProtocol {
     var events: [String] = []
     var screens: [String] = []
 
-    func logEvent(_ name: String, parameters: [String : Any]?) {
+    func logEvent(_ name: String, parameters: [String: Any]?) {
         events.append(name)
     }
 
@@ -86,7 +87,7 @@ class MockConsentManager: ConsentManagerProtocol {
         }
     }
 
-    func getAllConsents() -> [ConsentPermission : ConsentStatus] {
+    func getAllConsents() -> [ConsentPermission: ConsentStatus] {
         [:]
     }
 }

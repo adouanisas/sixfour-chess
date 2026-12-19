@@ -42,9 +42,10 @@ final class GamePersistenceController: GamePersistenceProtocol {
             if let existing = try fetchEntity(withID: saveID, in: context) {
                 // Preserve unreadable bytes in the same transaction as the first new save.
                 if needsRecoveryCopy {
-                    context.insert(SavedGameEntity(
-                        id: "recovery-\(UUID().uuidString)", data: existing.data, updatedAt: existing.updatedAt
-                    ))
+                    context.insert(
+                        SavedGameEntity(
+                            id: "recovery-\(UUID().uuidString)", data: existing.data, updatedAt: existing.updatedAt
+                        ))
                 }
                 entity = existing
             } else {

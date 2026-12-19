@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import SixFour
 
 @MainActor
@@ -127,7 +128,8 @@ import Foundation
 
             // La position initiale est ~égale, le score devrait être dans [-100, 100] cp
             if let score = score {
-                #expect(abs(score) < 100,
+                #expect(
+                    abs(score) < 100,
                     "Position initiale devrait être quasi-égale (score=\(score) cp)")
             }
         }
@@ -158,7 +160,8 @@ import Foundation
 
             // Sans dame, score blanc devrait être très négatif (< -200 cp)
             if let whiteScore = whiteScore {
-                #expect(whiteScore < -200,
+                #expect(
+                    whiteScore < -200,
                     "Sans dame blanche, score blanc devrait être très négatif (score=\(whiteScore) cp)")
             }
         }

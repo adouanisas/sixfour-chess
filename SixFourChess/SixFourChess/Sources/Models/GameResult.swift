@@ -6,7 +6,7 @@ nonisolated enum GameResult: Equatable, Codable, Sendable {
     case stalemate
     case drawByRepetition
     case drawByFiftyMoves
-    case corruptedMatch  // 🆕 Match corrompu (erreur de reconstruction)
+    case corruptedMatch // 🆕 Match corrompu (erreur de reconstruction)
 
     @MainActor var description: String {
         switch self {

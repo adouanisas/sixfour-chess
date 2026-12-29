@@ -53,6 +53,15 @@ struct GameStateSnapshot: Codable {
         case blackAIEnabled
     }
 
+    private static func normalizedMode(
+        _ mode: GameModeState,
+        isActive: Bool,
+        gameResult: GameResult?
+    ) -> GameModeState {
+        guard isActive, gameResult == nil else { return mode }
+        return mode.normalizedForCurrentRelease
+    }
+
     init(
         board: ChessBoardSnapshot,
         mode: GameModeState,
@@ -69,7 +78,7 @@ struct GameStateSnapshot: Codable {
         blackAIEnabled: Bool?
     ) {
         self.board = board
-        self.mode = mode
+        self.mode = Self.normalizedMode(mode, isActive: isActive, gameResult: gameResult)
         self.isActive = isActive
         self.gameResult = gameResult
         self.suggestedMove = suggestedMove
@@ -100,7 +109,7 @@ struct GameStateSnapshot: Codable {
         hintsRemaining = try container.decodeIfPresent(Int.self, forKey: .hintsRemaining) ?? 3
         // A modern mode is authoritative, even if obsolete settings are still present.
         if let savedMode = try container.decodeIfPresent(GameModeState.self, forKey: .mode) {
-            mode = savedMode
+            mode = Self.normalizedMode(savedMode, isActive: isActive, gameResult: gameResult)
             gameMode = nil
             difficulty = nil
             whiteAIEnabled = nil
@@ -123,7 +132,10 @@ struct GameStateSnapshot: Codable {
                 forKey: .gameMode, in: container, debugDescription: "Expected exactly one AI player"
             )
         }
-        mode = .ai(AIConfig(whiteEnabled: white, blackEnabled: black, difficulty: difficulty ?? .medium))
+        let legacyState = GameModeState.ai(
+            AIConfig(whiteEnabled: white, blackEnabled: black, difficulty: difficulty ?? .medium)
+        )
+        mode = Self.normalizedMode(legacyState, isActive: isActive, gameResult: gameResult)
     }
 }
 

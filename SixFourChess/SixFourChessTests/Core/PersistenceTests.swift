@@ -100,6 +100,29 @@ import Testing
         return json
     }
 
+    private func modernSnapshotJSON(
+        difficulty: AIDifficulty = .medium,
+        nextGameDifficulty: AIDifficulty? = nil
+    ) throws -> [String: Any] {
+        var game = GameState.initial
+        game.mode = aiMode
+        game.board = try ChessBoard.fromMoveHistory(["e4", "e5"])
+        game.hintsRemaining = 1
+        let data = try JSONEncoder().encode(game.snapshot())
+        var json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var mode = try #require(json["mode"] as? [String: Any])
+        var ai = try #require(mode["ai"] as? [String: Any])
+        var config = try #require(ai["_0"] as? [String: Any])
+        config["difficulty"] = difficulty.rawValue
+        if let nextGameDifficulty {
+            config["nextGameDifficulty"] = nextGameDifficulty.rawValue
+        }
+        ai["_0"] = config
+        mode["ai"] = ai
+        json["mode"] = mode
+        return json
+    }
+
     @Test func legacySnapshotRestoresGameModeAndDifficulty() throws {
         var json = try legacySnapshotJSON()
         json.removeValue(forKey: "startedAt")
@@ -128,7 +151,7 @@ import Testing
         let snapshot = try JSONDecoder().decode(GameStateSnapshot.self, from: data)
         var game = GameState.initial
         game.applySnapshot(snapshot)
-        #expect(game.mode == .ai(AIConfig(whiteEnabled: true, blackEnabled: false, difficulty: .master)))
+        #expect(game.mode == .ai(AIConfig(whiteEnabled: true, blackEnabled: false, difficulty: .expert)))
         #expect(game.board.currentPlayer == .black)
         #expect(!game.isCurrentPlayerAI)
     }
@@ -156,6 +179,64 @@ import Testing
         let mixed = try JSONSerialization.data(withJSONObject: json)
         let snapshot = try JSONDecoder().decode(GameStateSnapshot.self, from: mixed)
         #expect(snapshot.mode == aiMode)
+    }
+
+    @Test func modernActiveMasterSnapshotRestoresAsExpertWithoutLosingProgress() throws {
+        let json = try modernSnapshotJSON(difficulty: .master)
+        let data = try JSONSerialization.data(withJSONObject: json)
+
+        let snapshot = try JSONDecoder().decode(GameStateSnapshot.self, from: data)
+        let expectedBoard = try ChessBoard.fromMoveHistory(["e4", "e5"])
+
+        #expect(snapshot.mode == .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .expert)))
+        #expect(snapshot.board.moveHistory == ["e4", "e5"])
+        #expect(snapshot.board.currentPlayer == .white)
+        #expect(ChessBoard(snapshot: snapshot.board).toFEN() == expectedBoard.toFEN())
+        #expect(snapshot.hintsRemaining == 1)
+    }
+
+    @Test func obsoleteNextGameDifficultyIsIgnoredWhenDecoding() throws {
+        let json = try modernSnapshotJSON(difficulty: .hard, nextGameDifficulty: .master)
+        let data = try JSONSerialization.data(withJSONObject: json)
+
+        let snapshot = try JSONDecoder().decode(GameStateSnapshot.self, from: data)
+
+        #expect(snapshot.mode == .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .hard)))
+    }
+
+    @Test func finishedMasterSnapshotRetainsHistoricalDifficulty() throws {
+        var game = GameState.initial
+        game.mode = .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .master))
+        game.board = try ChessBoard.fromMoveHistory(["f3", "e5", "g4", "Qh4#"])
+        game.gameResult = .checkmate(winner: .black)
+        game.isActive = false
+        game.hintsRemaining = 1
+
+        let snapshot = try JSONDecoder().decode(GameStateSnapshot.self, from: JSONEncoder().encode(game.snapshot()))
+
+        #expect(snapshot.mode == game.mode)
+        #expect(snapshot.difficulty == nil)
+        #expect(snapshot.mode.aiConfig?.difficulty == .master)
+        #expect(snapshot.gameResult == game.gameResult)
+        #expect(snapshot.board.moveHistory == game.board.moveHistory)
+        #expect(snapshot.hintsRemaining == 1)
+    }
+
+    @Test func swiftDataRestoresActiveMasterSnapshotAsExpertWithoutRewritingSource() throws {
+        let persistence = try makePersistence()
+        let context = persistence.container.mainContext
+        let data = try JSONSerialization.data(withJSONObject: modernSnapshotJSON(difficulty: .master))
+        context.insert(SavedGameEntity(id: SavedGameEntity.currentGameID, data: data))
+        try context.save()
+
+        let loaded = try #require(try persistence.loadOrCreateSnapshot(for: .initial))
+        let stored = try #require(try context.fetch(FetchDescriptor<SavedGameEntity>()).first)
+
+        #expect(loaded.mode.aiConfig?.difficulty == .expert)
+        #expect(loaded.board.moveHistory == ["e4", "e5"])
+        #expect(loaded.board.currentPlayer == .white)
+        #expect(loaded.hintsRemaining == 1)
+        #expect(stored.data == data)
     }
 
     @Test(arguments: [(-1, 0), (8, 7), (0, -1), (7, 8)])

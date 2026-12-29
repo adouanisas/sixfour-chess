@@ -1,16 +1,16 @@
 # SixFourChess Architecture (Current Release)
 
-Last updated: 2026-12-15
+Last updated: 2026-12-28
 
 ## Overview
 
 SixFourChess is a local-first SwiftUI chess app on iOS with a Redux-style state machine.
 
-Current shipped behavior:
+Current behavior on this branch:
 - Single gameplay loop: player vs AI.
-- AI opponent can be configured by difficulty and color.
-- Optional Master analysis through Lichess Cloud Eval, with Stockfish Online as a fallback.
+- AI opponent can be configured by four local difficulty levels and color.
 - Move history, replay, and board persistence are local-first (SwiftData + `UserDefaults`).
+- Active Master snapshots and preferences from earlier releases migrate to Expert. Finished Master archives retain their historical label and replay offline.
 - In debug builds, local usage logs require consent.
 
 ## Core Architecture
@@ -31,7 +31,7 @@ The app follows a unidirectional data flow:
 
 ```
 SixFourChess/SixFourChess/Sources/
-  AI/                AI stack: Stockfish, RAG, NNUE, opening book, cloud fallback
+  AI/                Local AI stack: RAG, NNUE, opening book and heuristic fallback
   ConsentModule/     CMP and privacy preferences
   Engine/            Core chess engine and move validation
   Models/            Domain types (moves, pieces, results, board positions)
@@ -84,15 +84,14 @@ Replay frames omit undo history. ReplayTactics rebuilds one history from the val
 
 For exposure, compare legal captures before and after the move. Check immediate legal recaptures on the resulting board, including captures after promotion and en passant. Show only a factual observation when no example eliminates the threat without allowing an immediate mate or an unreciprocated capture. A sacrifice can have compensation.
 
-One chronological row per half-move combines the original event and tactical categories. The summary counts each decision once per side and category, even if several pieces are exposed. A comparison derives a separate board from the preceding frame. Results stay in memory and never enter game actions, hints, cloud evaluation, analytics or persistence.
+One chronological row per half-move combines the original event and tactical categories. The summary counts each decision once per side and category, even if several pieces are exposed. A comparison derives a separate board from the preceding frame. Results stay in memory and never enter game actions, hints, analytics or persistence.
 
 ## AI Stack
 
-- `AIReduxMiddleware` owns AI providers by color:
-  - Legacy `ChessAI` (Negamax + evaluation) as fallback.
+- `AIReduxMiddleware` owns local AI providers by color:
   - RAG stack when available (`RAGChessAI`, board encoder, opening book, optional NNUE).
-  - Cloud AI (`StockfishCloudAI`) for `.master` when remote analysis is needed.
-- Provider selection logic is dynamic and degrades safely if optional assets are missing.
+  - Legacy `ChessAI` (Negamax + evaluation) as fallback.
+- Provider selection logic degrades safely if optional assets are missing.
 
 ## Persistence
 
@@ -105,16 +104,13 @@ One chronological row per half-move combines the original event and tactical cat
 - `AccessibilityReduxMiddleware` and `AudioHapticReduxMiddleware` provide:
   - VoiceOver announcements
   - Haptic and sound feedback
-- `ConsentModule` controls optional usage logs. The selected difficulty controls remote analysis.
+- `ConsentModule` controls optional usage logs independently of the selected difficulty.
 
 ## Security and Privacy Boundaries
 
-What is still remote:
-- Master can send a FEN position to Lichess Cloud Eval and then Stockfish Online for moves and hints.
-
-What is local:
-- Chess engine and game state transitions.
-- Match history and replay data.
+All gameplay and analysis are local:
+- Chess engine, AI moves, hints and game state transitions.
+- Match history and replay data, including archived Master games.
 - UI state and user settings.
 - Optional usage logs in debug builds. The app has no analytics or crash upload service.
 

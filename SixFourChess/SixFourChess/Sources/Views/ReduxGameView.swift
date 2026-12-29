@@ -218,7 +218,7 @@ struct ReduxGameView: View {
             let contentWidth = max(0, min(geometry.size.width - 28, 760))
             let boardWidth = max(
                 0, min(contentWidth, UIDevice.current.userInterfaceIdiom == .pad ? 620 : geometry.size.width - 32))
-            let hasPrompt = uiState.cloudError != nil || uiState.activeAlert == .promotion
+            let hasPrompt = uiState.activeAlert == .promotion
             let expandForPrompt = hasPrompt && (typeSize >= .xxLarge || geometry.size.height < boardWidth + 320)
 
             let content = VStack(spacing: 0) {
@@ -256,10 +256,6 @@ struct ReduxGameView: View {
                                 )
                                 .allowsHitTesting(!hasPrompt)
                                 .accessibilityHidden(hasPrompt)
-
-                                if let failure = uiState.cloudError {
-                                    cloudErrorOverlay(failure)
-                                }
 
                                 if uiState.activeAlert == .promotion {
                                     promotionPickerOverlay(color: gameState.board.currentPlayer)
@@ -387,7 +383,7 @@ struct ReduxGameView: View {
 
         // Resolve the move on the current board independently of the selected square.
         guard state.uiState.showHintAlert, state.uiState.animatingMove == nil,
-            state.uiState.activeAlert == nil, state.uiState.cloudError == nil,
+            state.uiState.activeAlert == nil,
             game.isActive, game.gameResult == nil, game.canCurrentPlayerMove, !game.isThinking,
             let hint = game.suggestedMove,
             let move = game.board.getAllLegalMoves(for: game.board.currentPlayer).first(where: {
@@ -458,40 +454,6 @@ struct ReduxGameView: View {
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
             .shadow(color: .black.opacity(0.2), radius: 12)
         }
-    }
-
-    @ViewBuilder
-    private func cloudErrorOverlay(_ failure: CloudAIFailure) -> some View {
-        VStack(spacing: 12) {
-            Label("cloud.error.title".localized, systemImage: failure.isNetwork ? "wifi.slash" : "exclamationmark.icloud")
-                .font(.headline)
-
-            Text(failure.isNetwork ? "cloud.error.network".localized : "cloud.error.api".localized)
-                .font(.subheadline)
-
-            Button {
-                appStore.dispatch(failure.recoveryActions(offline: false))
-            } label: {
-                Label("cloud.error.retry".localized, systemImage: "arrow.clockwise")
-            }
-            .buttonStyle(.borderedProminent)
-
-            Button("cloud.error.local".localized) {
-                appStore.dispatch(failure.recoveryActions(offline: true))
-            }
-            .buttonStyle(.bordered)
-
-            if failure.operation == .hint {
-                Button("action.cancel".localized, role: .cancel) {
-                    appStore.dispatch(AppAction.ui(.setCloudError(nil)))
-                }
-            }
-        }
-        .multilineTextAlignment(.center)
-        .padding(16)
-        .frame(maxWidth: 300)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.3), radius: 12)
     }
 
     private var adaptiveSpacing: CGFloat {

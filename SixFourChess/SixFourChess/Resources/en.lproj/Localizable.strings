@@ -11,7 +11,7 @@
 
 // MARK: - Game Modes
 "mode.playerVsBot" = "Play vs Bot";
-"mode.playerVsBot.desc" = "Challenge the AI engine with 5 difficulty levels, including Master mode (cloud)";
+"mode.playerVsBot.desc" = "Challenge the AI engine with 4 difficulty levels, all calculated on your device";
 
 // MARK: - Difficulty Levels
 "difficulty.easy" = "Easy";
@@ -61,7 +61,6 @@
 "settings.title" = "Settings";
 "settings.gameMode" = "Game Mode";
 "settings.gameMode.singleMode" = "Local game against the AI";
-"settings.gameMode.masterModeSummary" = "Master moves and hints online";
 "settings.difficulty" = "Bot Difficulty";
 "settings.difficulty.locked.title" = "Game in progress";
 "settings.difficulty.locked.message" = "Difficulty can only be changed for a game that has not started yet.";
@@ -138,7 +137,6 @@
 
 "tech.ai" = "Chess AI Engine";
 "tech.ai.elo" = "Expert mode: ~2100 estimated Elo";
-"tech.ai.elo.master" = "Master mode: ~3500+ Elo (Stockfish 18 Cloud)";
 "tech.ai.nnue" = "NNUE evaluation (CoreML on-device)";
 "tech.ai.minimax" = "Negamax + Alpha-Beta pruning";
 "tech.ai.nullmove" = "Null-Move Pruning (R=2)";
@@ -265,7 +263,6 @@
 "ui.good.practice" = "Good for practice, 3 moves ahead";
 "ui.challenge.experienced" = "Challenge for experienced players, 4 moves ahead";
 "ui.very.hard" = "Very hard, calculates up to 5 moves ahead";
-"ui.master.cloud" = "Sends the board position online for AI moves and hints.";
 "ui.search.depth" = "Search depth: %d";
 
 // MARK: - Accessibility Labels
@@ -348,13 +345,6 @@
 "error.loading" = "Loading error";
 "error.cannotParseGame" = "Unable to parse this game's moves";
 
-// Cloud Stockfish (Master mode)
-"cloud.error.title" = "Master service unavailable";
-"cloud.error.network" = "Check your internet connection";
-"cloud.error.api" = "Stockfish service is temporarily unavailable";
-"cloud.error.local" = "Play this game offline on Expert";
-"settings.difficulty.offline" = "The next game will start on Master.";
-"cloud.error.retry" = "Retry";
 
 "loading.game" = "Loading game...";
 "time.agoSeconds" = "%ds ago";
@@ -374,7 +364,7 @@
 
 // Consent Banner
 "consent.banner.headline.simple" = "Your privacy choices";
-"consent.banner.message.simple" = "Choose whether to enable local usage statistics. You select Master separately in Settings. At that level, SixFour sends the board position online for AI moves and hints.";
+"consent.banner.message.simple" = "Choose whether to enable local usage statistics. Games and AI calculations stay on this device at every difficulty level.";
 "consent.banner.accept" = "Accept All";
 "consent.banner.refuse" = "Refuse All";
 "consent.banner.continue" = "Continue without accepting";
@@ -421,11 +411,10 @@
 
 // Privacy Policy - Summary View
 "privacy.policy.summary.title" = "Summary";
-"privacy.policy.summary.content" = "You can play offline or select Master for online analysis. Your choice of difficulty is independent of the local statistics setting.";
+"privacy.policy.summary.content" = "All games and AI calculations stay on your device. Your choice of difficulty is independent of the local statistics setting.";
 
 "privacy.policy.key.points" = "Key Points";
 "privacy.policy.point.offline" = "From Easy through Expert, SixFour calculates AI moves and hints on your device.";
-"privacy.policy.point.cloudai" = "At Master level, SixFour sends the board position in FEN format to lichess.org and, if needed, to stockfish.online for AI moves and hints.";
 "privacy.policy.point.consent" = "Only debug builds log usage statistics, and only if you enable them. These logs stay on your device.";
 "privacy.policy.point.no.ads" = "No advertising or tracking";
 "privacy.policy.point.localStorage" = "Your games, history and preferences are saved on this device.";

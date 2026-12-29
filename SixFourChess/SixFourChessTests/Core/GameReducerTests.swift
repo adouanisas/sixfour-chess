@@ -47,6 +47,19 @@ import Testing
         #expect(state.board.piece(at: Position(row: 6, col: 4)) != nil)
     }
 
+    @Test func resetGameNormalizesLegacyMasterMode() {
+        var state = makeState()
+        state.mode = .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .master))
+
+        gameActionReducer(&state, AppAction.game(.resetGame))
+
+        if case .ai(let config) = state.mode {
+            #expect(config.difficulty == .expert)
+        } else {
+            Issue.record("Mode should be AI")
+        }
+    }
+
     @Test func newGame() {
         var state = makeState()
         let move = Move(from: Position(row: 6, col: 4), to: Position(row: 4, col: 4), piece: Piece(type: .pawn, color: .white))

@@ -99,7 +99,7 @@ nonisolated struct RAGDifficultyConfig: Sendable {
                 evaluationNoise: 0 // évaluation exacte
             )
         case .expert, .master:
-            // .master uses Stockfish Cloud, but this is a fallback.
+            // Legacy Master values use the local Expert configuration.
             return RAGDifficultyConfig(
                 searchDepth: 5,
                 useOpeningBook: true,

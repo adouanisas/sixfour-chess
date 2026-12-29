@@ -9,7 +9,7 @@ struct ConsentCategory: Identifiable, Equatable, Hashable {
     let isRequired: Bool
     let permissions: [ConsentPermission]
 
-    /// Local game storage is always enabled. Master analysis follows the chosen difficulty.
+    /// Local game storage is always enabled. All AI levels run on the device.
     static let strictlyNecessary = ConsentCategory(
         id: "strictly_necessary",
         nameKey: "consent.category.necessary.name",

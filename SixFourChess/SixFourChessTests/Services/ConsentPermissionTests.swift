@@ -5,7 +5,7 @@ import Testing
 @Suite struct ConsentPermissionTests {
     private let legacyCloudKey = "consent_cloud_ai_analysis"
 
-    @Test func acceptingAllDoesNotGrantCloudAnalysisOrSelectMaster() {
+    @Test func acceptingAllDoesNotGrantLegacyCloudAnalysisOrChangeDifficulty() {
         let preferences = AppStorageConfiguration(arguments: ["--isolated-storage"]).preferences
         let manager = BasicConsentManager(storage: UserDefaultsConsentStorage(userDefaults: preferences))
         let permissions = Set(ConsentCategory.allCategories.flatMap(\.permissions))
@@ -17,10 +17,11 @@ import Testing
         #expect(UserSettingsStorage(defaults: preferences).load() == nil)
     }
 
-    @Test func refusingStatisticsPreservesMasterAndIgnoresLegacyCloudGrant() {
+    @Test func refusingStatisticsMigratesLegacyMasterToExpertAndIgnoresLegacyCloudGrant() {
         let preferences = AppStorageConfiguration(arguments: ["--isolated-storage"]).preferences
         let settings = UserSettingsStorage(defaults: preferences)
-        settings.save(gameMode: .playerVsAI, difficulty: .master)
+        preferences.set(GameMode.playerVsAI.rawValue, forKey: "userSettings.gameMode")
+        preferences.set("master", forKey: "userSettings.difficulty")
         preferences.set(ConsentStatus.granted.rawValue, forKey: legacyCloudKey)
         let manager = BasicConsentManager(storage: UserDefaultsConsentStorage(userDefaults: preferences))
 
@@ -30,7 +31,8 @@ import Testing
         manager.grantConsent(for: Set(categories.filter(\.isRequired).flatMap(\.permissions)))
 
         #expect(manager.getAllConsents() == [.gameDataStorage: .granted, .performanceAnalytics: .denied])
-        #expect(settings.load()?.difficulty == .master)
+        #expect(settings.load()?.difficulty == .expert)
+        #expect(preferences.object(forKey: "userSettings.difficulty") as? String == "master")
         #expect(preferences.object(forKey: legacyCloudKey) as? String == ConsentStatus.granted.rawValue)
     }
 }

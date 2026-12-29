@@ -28,7 +28,7 @@ struct UserSettingsStorage: UserSettingsStorageProtocol {
 
     func save(gameMode: GameMode, difficulty: AIDifficulty) {
         defaults.set(gameMode.rawValue, forKey: Keys.gameMode)
-        defaults.set(difficulty.rawValue, forKey: Keys.difficulty)
+        defaults.set(difficulty.normalizedForCurrentRelease.rawValue, forKey: Keys.difficulty)
     }
 
     func load() -> (gameMode: GameMode, difficulty: AIDifficulty)? {
@@ -41,7 +41,7 @@ struct UserSettingsStorage: UserSettingsStorageProtocol {
             return nil
         }
 
-        return (mode, difficulty)
+        return (mode, difficulty.normalizedForCurrentRelease)
     }
 
     func saveSoundEnabled(_ enabled: Bool) {

@@ -8,7 +8,7 @@ SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and th
 
 ## Key features
 
-- Player vs AI gameplay with multiple difficulty levels.
+- Player vs AI gameplay with four on-device difficulty levels.
 - Local move generation and legal-move validation.
 - In-game hinting and tactical suggestion.
 - Local match history and guided replay. In a finished game, open **Key moments** and choose **Analyze this game** to find missed mates in one, immediate mates that could have been prevented and newly exposed pieces. Compare a verified alternative with the recorded move or jump to a decision from the tactical summary.
@@ -18,12 +18,11 @@ SixFour runs on iPhone with iOS 17 or later. Build with Xcode 27 or later and th
 
 ## Privacy
 
-- Local-first experience by default.
+- Games, replays and all AI calculations stay on the device.
 - Games and replays are stored on the device using SwiftData.
 - Optional usage logs require consent and appear only in debug builds.
-- Choosing Master allows SixFour to send chess positions (FEN) to Lichess Cloud Eval and, if needed, Stockfish Online for moves and hints.
-- Tactical replay runs on the device even for Master games. It uses no hints and saves no analysis or scores.
-- Read the privacy policy in [English](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/), [French](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/privacy-fr.html) or [Italian](https://adouanisas.github.io/six-four-chess-site/privacy/v2.3/privacy-it.html).
+- Tactical replay also supports archived Master games offline. It uses no hints and saves no analysis or scores.
+- Read the privacy policy in [English](https://adouanisas.github.io/six-four-chess-site/privacy/v2.5/), [French](https://adouanisas.github.io/six-four-chess-site/privacy/v2.5/privacy-fr.html) or [Italian](https://adouanisas.github.io/six-four-chess-site/privacy/v2.5/privacy-it.html).
 
 ## App architecture
 
@@ -40,7 +39,7 @@ flowchart LR
     State -->|observation| View
     Store --> Middleware[Middleware chain]
     Middleware --> Engine[Chess engine]
-    Middleware --> AI[Local and cloud AI]
+    Middleware --> AI[Local AI]
     Middleware --> Services[Persistence and device services]
     Engine --> Mutation[Mutation]
     AI --> Mutation
@@ -55,8 +54,7 @@ flowchart LR
 - **Domain engine:** The chess engine handles legal moves, FEN, notation and all
   supported end-game rules independently from the views.
 - **AI:** `RAGChessAI` combines iterative Negamax, an opening book and the
-  bundled NNUE Core ML model, with a heuristic fallback. Master mode can use the
-  optional Stockfish cloud provider.
+  bundled NNUE Core ML model, with a local heuristic fallback at every level.
 - **Data and services:** SwiftData stores games locally. A lightweight dependency
   container supplies persistence, analytics, accessibility, audio and haptics.
 - **Concurrency:** UI state stays on `MainActor`; AI, Core ML and SQLite resources

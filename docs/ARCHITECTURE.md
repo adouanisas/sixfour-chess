@@ -46,7 +46,6 @@ View -> Action -> Reducer -> Middleware -> Store -> State -> View
 
 - `AnalyticsService` (consent gated).
 - `AudioService`, `HapticService`, `AccessibilityService`.
-- `StockfishCloudAI` for Master moves and hints via Lichess Cloud Eval, with Stockfish Online as a fallback.
 - `GamePersistenceController` (SwiftData + `UserDefaults`).
 
 ## Why not online mode in the current codebase

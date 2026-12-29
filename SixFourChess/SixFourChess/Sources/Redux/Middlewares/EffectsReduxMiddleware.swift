@@ -67,7 +67,7 @@ final class EffectsReduxMiddleware: ReduxMiddleware {
 
     private func persistenceEffect(gameAction: GameAction, gameState: GameState) {
         switch gameAction {
-        case .makeMove, .resetGame, .newGame, .changeGameMode, .changeDifficulty, .continueOffline,
+        case .makeMove, .resetGame, .newGame, .changeGameMode, .changeDifficulty,
             .endGame, .setHint, .setArchivedInHistory, .restoreSnapshot:
             // Snapshot now, while the shared board still belongs to this action.
             persistence.save(gameState: gameState)

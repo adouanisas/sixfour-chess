@@ -102,6 +102,12 @@ xcodebuild test \
   -only-testing:SixFourChessAppUITests/ScreenshotTests/testHintSystem
 ```
 
+## Settings and historical archives in 2.5.0
+
+For `testSettings`, verify that exactly four difficulty levels are selectable in English, French and Italian, with Expert as the maximum and no Master or cloud-analysis wording. Check the same labels at standard and maximum text sizes, including VoiceOver navigation.
+
+Keep the separate `tactics` fixture as a pre-2.5 Master archive. It must retain its historical label and replay offline; do not migrate this finished record to Expert. Distinguish this archive check from the active-game migration tests.
+
 ## Tactical replay in 2.4
 
 Keep the five Store scenes in their existing order. The fifth scene shows the recorded checking capture. The separate `testTactics` exercise uses an abandoned Master archive with the moves `f3 e5 g4 Nc6`. Run it in English, French and Italian at standard and maximum text sizes alongside the replay checks.

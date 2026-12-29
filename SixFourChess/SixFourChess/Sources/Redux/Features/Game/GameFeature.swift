@@ -82,7 +82,6 @@ enum GameAction: ReduxAction {
     case promotePawn(to: PieceType)
     case changeGameMode(mode: GameMode)
     case changeDifficulty(difficulty: AIDifficulty)
-    case continueOffline
 }
 
 enum GameMutation: Mutation {
@@ -135,13 +134,8 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
         state.isCalculatingHint = false
 
     case .resetGame:
-        if let config = state.mode.aiConfig, let preferred = config.nextGameDifficulty {
-            state.mode = .ai(
-                AIConfig(
-                    whiteEnabled: config.whiteEnabled, blackEnabled: config.blackEnabled, difficulty: preferred
-                ))
-        }
         state.board.state = ChessState()
+        state.mode = state.mode.normalizedForCurrentRelease
         state.isActive = true
         state.gameResult = nil
         state.selectedPosition = nil
@@ -209,17 +203,8 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
     case .changeGameMode(let legacyMode):
         state.mode = GameModeState.from(
             legacyMode: legacyMode.normalizedForCurrentRelease,
-            difficulty: state.mode.aiConfig?.nextGameDifficulty ?? state.difficulty
+            difficulty: state.difficulty
         )
-
-    case .continueOffline:
-        guard let config = state.mode.aiConfig, config.difficulty == .master else { return }
-        state.isCalculatingHint = false
-        state.mode = .ai(
-            AIConfig(
-                whiteEnabled: config.whiteEnabled, blackEnabled: config.blackEnabled,
-                difficulty: .expert, nextGameDifficulty: config.difficulty
-            ))
 
     case .changeDifficulty(let difficulty):
         state.isCalculatingHint = false
@@ -228,7 +213,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
                 AIConfig(
                     whiteEnabled: config.whiteEnabled,
                     blackEnabled: config.blackEnabled,
-                    difficulty: difficulty
+                    difficulty: difficulty.normalizedForCurrentRelease
                 ))
         }
     }

@@ -33,12 +33,19 @@ enum GameMode: String, Codable, CaseIterable {
     }
 }
 
-enum AIDifficulty: String, Codable, CaseIterable {
+enum AIDifficulty: String, Codable {
     case easy
     case medium
     case hard
     case expert
+    /// Persisted by releases up to 2.4. Kept only to decode existing games and history.
     case master
+
+    static let selectableCases: [AIDifficulty] = [.easy, .medium, .hard, .expert]
+
+    var normalizedForCurrentRelease: AIDifficulty {
+        self == .master ? .expert : self
+    }
 
     var localizedName: String {
         switch self {
@@ -55,8 +62,7 @@ enum AIDifficulty: String, Codable, CaseIterable {
         case .easy: return 2
         case .medium: return 3
         case .hard: return 4
-        case .expert: return 5
-        case .master: return 5
+        case .expert, .master: return 5
         }
     }
 
@@ -65,8 +71,7 @@ enum AIDifficulty: String, Codable, CaseIterable {
         case .easy: return "ui.perfect.beginners".localized
         case .medium: return "ui.good.practice".localized
         case .hard: return "ui.challenge.experienced".localized
-        case .expert: return "ui.very.hard".localized
-        case .master: return "ui.master.cloud".localized
+        case .expert, .master: return "ui.very.hard".localized
         }
     }
 
@@ -75,8 +80,7 @@ enum AIDifficulty: String, Codable, CaseIterable {
         case .easy: return "leaf.fill"
         case .medium: return "flame.fill"
         case .hard: return "bolt.fill"
-        case .expert: return "crown.fill"
-        case .master: return "network"
+        case .expert, .master: return "crown.fill"
         }
     }
 
@@ -85,8 +89,7 @@ enum AIDifficulty: String, Codable, CaseIterable {
         case .easy: return .green
         case .medium: return .orange
         case .hard: return .red
-        case .expert: return .purple
-        case .master: return .cyan
+        case .expert, .master: return .purple
         }
     }
 }

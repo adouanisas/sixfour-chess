@@ -98,12 +98,6 @@ struct PrivacyPolicyView: View {
             )
 
             KeyPointRow(
-                icon: "network",
-                text: "privacy.policy.point.cloudai",
-                color: .blue
-            )
-
-            KeyPointRow(
                 icon: "hand.raised.fill",
                 text: "privacy.policy.point.consent",
                 color: accentColor

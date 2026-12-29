@@ -7,7 +7,7 @@ This document reflects runtime behavior of the current branch.
 - App launches with splash.
 - If CMP choice is missing, consent banner is shown.
 - Consent enables optional local usage logs in debug builds.
-- Choosing Master separately enables remote position analysis for AI moves and hints.
+- All difficulty levels calculate AI moves and hints on the device.
 
 ## 2. Gameplay loop
 
@@ -22,7 +22,7 @@ The app runs a local AI loop:
 
 ## 3. Data and persistence
 
-- `GamePersistenceController` restores snapshots on startup. A modern snapshot carries its game mode. Legacy AI flags determine the side to play when the mode is missing. Inconsistent legacy flags and out-of-bounds squares fail decoding so the original data can be preserved.
+- `GamePersistenceController` restores snapshots on startup. A modern snapshot carries its game mode. Legacy AI flags determine the side to play when the mode is missing. Active Master snapshots migrate to Expert before play resumes; finished games and history retain the original Master value. Inconsistent legacy flags and out-of-bounds squares fail decoding so the original data can be preserved.
 - Every meaningful game action is persisted through `EffectsReduxMiddleware`.
 - Finished games are archived for replay.
 - Unit tests, UI scenarios and launch measurements use disposable game and preference stores.
@@ -32,10 +32,9 @@ The app runs a local AI loop:
 
 - AI is configured through `GameModeState.aiConfig`.
 - `AIReduxMiddleware` orchestrates:
-  - local fallback (`ChessAI`)
   - optional RAG pipeline (board encoder, opening book, optional NNUE/vector)
-  - optional remote provider (`StockfishCloudAI`) in high-difficulty flow
-- Fallback chain is safe: local options remain usable even if optional assets are unavailable.
+  - local fallback (`ChessAI`)
+- Every level, including Expert, remains usable when optional assets are unavailable.
 
 ## 5. Feedback and accessibility
 
@@ -47,8 +46,6 @@ The app runs a local AI loop:
 
 - Invalid actions are filtered by engine legality.
 - Starting an animation or choosing a promotion cancels a pending hint. A late response cannot open the hint sheet or spend a hint.
-- On a Master failure, `UIState.cloudError` remembers whether the player requested a hint or the AI was moving. Retry repeats that operation. Players may dismiss a failed hint.
-- Continuing offline retries the operation locally at Expert level. The saved game keeps this choice on relaunch. The next game returns to Master unless the player explicitly selects a level in Settings.
 
 ## 7. Scope and deprecations
 

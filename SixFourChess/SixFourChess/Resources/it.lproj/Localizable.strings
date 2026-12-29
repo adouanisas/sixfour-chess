@@ -11,7 +11,7 @@
 
 // MARK: - Game Modes
 "mode.playerVsBot" = "Contro un avversario virtuale";
-"mode.playerVsBot.desc" = "Sfida il motore IA con 5 livelli di difficoltà, inclusa la modalità Maestro (cloud)";
+"mode.playerVsBot.desc" = "Sfida il motore IA con 4 livelli di difficoltà, tutti calcolati sul dispositivo";
 
 // MARK: - Difficulty Levels
 "difficulty.easy" = "Facile";
@@ -61,7 +61,6 @@
 "settings.title" = "Impostazioni";
 "settings.gameMode" = "Modalità di gioco";
 "settings.gameMode.singleMode" = "Partita locale contro l'IA";
-"settings.gameMode.masterModeSummary" = "Maestro · Mosse e aiuti online";
 "settings.difficulty" = "Difficoltà avversario";
 "settings.difficulty.locked.title" = "Partita in corso";
 "settings.difficulty.locked.message" = "La difficoltà può essere modificata solo per una partita non ancora iniziata.";
@@ -138,7 +137,6 @@
 
 "tech.ai" = "Motore IA Scacchi";
 "tech.ai.elo" = "Modalità Esperto: ~2100 Elo stimato";
-"tech.ai.elo.master" = "Modalità Maestro: ~3500+ Elo (Stockfish 18 Cloud)";
 "tech.ai.nnue" = "Valutazione NNUE (CoreML on-device)";
 "tech.ai.minimax" = "Negamax + Alpha-Beta pruning";
 "tech.ai.nullmove" = "Null-Move Pruning (R=2)";
@@ -265,7 +263,6 @@
 "ui.good.practice" = "Buon livello per esercitarsi, 3 mosse in anticipo";
 "ui.challenge.experienced" = "Sfida per giocatori esperti, 4 mosse in anticipo";
 "ui.very.hard" = "Molto difficile, calcola fino a 5 mosse in anticipo";
-"ui.master.cloud" = "Invia la posizione online per le mosse dell’IA e gli aiuti.";
 "ui.search.depth" = "Profondità di ricerca: %d";
 
 // MARK: - Etichette di Accessibilità
@@ -348,13 +345,6 @@
 "error.loading" = "Errore di caricamento";
 "error.cannotParseGame" = "Impossibile analizzare le mosse di questa partita";
 
-// Cloud Stockfish (modalità Maestro)
-"cloud.error.title" = "Servizio Maestro non disponibile";
-"cloud.error.network" = "Controlla la tua connessione internet";
-"cloud.error.api" = "Il servizio Stockfish è temporaneamente non disponibile";
-"cloud.error.local" = "Gioca questa partita offline a livello Esperto";
-"settings.difficulty.offline" = "La prossima partita inizierà a livello Maestro.";
-"cloud.error.retry" = "Riprova";
 
 "loading.game" = "Caricamento partita...";
 "time.agoSeconds" = "%ds fa";
@@ -374,7 +364,7 @@
 
 // Banner del consenso
 "consent.banner.headline.simple" = "Le tue scelte sulla privacy";
-"consent.banner.message.simple" = "Scegli se attivare le statistiche locali. Il livello Maestro si seleziona separatamente nelle impostazioni. A quel livello, SixFour invia la posizione online per calcolare le mosse dell’IA e gli aiuti.";
+"consent.banner.message.simple" = "Scegli se attivare le statistiche locali. Le partite e i calcoli dell’IA restano su questo dispositivo a qualsiasi livello di difficoltà.";
 "consent.banner.accept" = "Accetta Tutto";
 "consent.banner.refuse" = "Rifiuta Tutto";
 "consent.banner.continue" = "Continua senza accettare";
@@ -421,11 +411,10 @@
 
 // Privacy Policy - Summary View
 "privacy.policy.summary.title" = "Riepilogo";
-"privacy.policy.summary.content" = "Puoi giocare offline o scegliere il livello Maestro per l’analisi online. La scelta del livello è indipendente dalle impostazioni delle statistiche locali.";
+"privacy.policy.summary.content" = "Tutte le partite e i calcoli dell’IA avvengono sul dispositivo. La scelta del livello è indipendente dalle impostazioni delle statistiche locali.";
 
 "privacy.policy.key.points" = "Punti Chiave";
 "privacy.policy.point.offline" = "Da Facile a Esperto, SixFour calcola le mosse dell’IA e gli aiuti sul dispositivo.";
-"privacy.policy.point.cloudai" = "Al livello Maestro, SixFour invia la posizione in formato FEN a lichess.org e, se necessario, a stockfish.online per calcolare le mosse dell’IA e gli aiuti.";
 "privacy.policy.point.consent" = "Solo le versioni di sviluppo registrano statistiche di utilizzo e solo se le attivi. Le statistiche restano sul dispositivo.";
 "privacy.policy.point.no.ads" = "Nessuna pubblicità o tracciamento";
 "privacy.policy.point.localStorage" = "Le partite, la cronologia e le preferenze vengono salvate su questo dispositivo.";

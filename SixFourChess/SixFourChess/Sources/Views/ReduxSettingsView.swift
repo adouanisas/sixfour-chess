@@ -72,7 +72,7 @@ struct ReduxSettingsView: View {
         }
 
         Section {
-            ForEach(AIDifficulty.allCases, id: \.self) { difficulty in
+            ForEach(AIDifficulty.selectableCases, id: \.self) { difficulty in
                 DifficultyRow(
                     difficulty: difficulty,
                     isSelected: selectedDifficulty == difficulty,
@@ -90,10 +90,6 @@ struct ReduxSettingsView: View {
             }
         } header: {
             Text("settings.difficulty".localized)
-        } footer: {
-            if gameState.mode.aiConfig?.nextGameDifficulty != nil {
-                Text("settings.difficulty.offline".localized)
-            }
         }
 
         Section("ui.history".localized) {
@@ -173,7 +169,7 @@ struct ReduxSettingsView: View {
     /// Applies the difficulty change immediately.
     private func applyDifficultyChange(to newDifficulty: AIDifficulty) {
         let game = appStore.state.gameState
-        guard newDifficulty != game.difficulty || game.mode.aiConfig?.nextGameDifficulty != nil else { return }
+        guard newDifficulty != game.difficulty else { return }
         appStore.dispatch(AppAction.game(.changeDifficulty(difficulty: newDifficulty)))
     }
 }
@@ -187,9 +183,7 @@ private struct GameModeSummaryCard: View {
     let colorScheme: ColorScheme
 
     private var modeSummaryText: String {
-        difficulty == .master
-            ? "settings.gameMode.masterModeSummary".localized
-            : "settings.gameMode.singleMode".localized
+        "settings.gameMode.singleMode".localized
     }
 
     var body: some View {
@@ -254,13 +248,6 @@ private struct DifficultyRow: View {
                                 ? AppTheme.primaryTextColor(for: colorScheme)
                                 : AppTheme.secondaryTextColor(for: colorScheme)
                         )
-                    if difficulty == .master {
-                        Text(difficulty.localizedDescription)
-                            .font(.caption)
-                            .foregroundStyle(.primary.opacity(0.78))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
 
                 Spacer()
@@ -280,7 +267,6 @@ private struct DifficultyRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(difficulty.localizedName)
-        .accessibilityHint(difficulty == .master ? difficulty.localizedDescription : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -21,7 +21,24 @@ enum GameModeState: Equatable, Codable {
 
     static func from(legacyMode: GameMode, difficulty: AIDifficulty = .medium) -> GameModeState {
         _ = legacyMode
-        return .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: difficulty))
+        return .ai(
+            AIConfig(
+                whiteEnabled: false,
+                blackEnabled: true,
+                difficulty: difficulty.normalizedForCurrentRelease
+            ))
+    }
+
+    var normalizedForCurrentRelease: GameModeState {
+        switch self {
+        case .ai(let config):
+            return .ai(
+                AIConfig(
+                    whiteEnabled: config.whiteEnabled,
+                    blackEnabled: config.blackEnabled,
+                    difficulty: config.difficulty.normalizedForCurrentRelease
+                ))
+        }
     }
 }
 
@@ -29,8 +46,6 @@ struct AIConfig: Equatable, Codable {
     let whiteEnabled: Bool
     let blackEnabled: Bool
     let difficulty: AIDifficulty
-    /// Only set when a Master game continues offline. Older snapshots omit this field.
-    var nextGameDifficulty: AIDifficulty?
 
     func isAIEnabled(for color: PieceColor) -> Bool {
         switch color {

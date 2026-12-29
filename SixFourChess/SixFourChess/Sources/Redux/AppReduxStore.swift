@@ -134,6 +134,7 @@ enum ScreenshotScenario: String {
         switch self {
         case .tactics:
             let date = Date(timeIntervalSinceReferenceDate: 700_000_000)
+            // Deliberately preserve a pre-2.5 Master archive for historical replay coverage.
             return [
                 PlayedGameRecord(
                     id: "tactical-demo", startedAt: date.addingTimeInterval(-60), finishedAt: date,

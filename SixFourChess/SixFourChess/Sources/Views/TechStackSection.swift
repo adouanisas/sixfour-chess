@@ -27,7 +27,6 @@ struct TechStackView: View {
             // AI engine
             Section {
                 TechItem("tech.ai.elo".localized)
-                TechItem("tech.ai.elo.master".localized)
                 TechItem("tech.ai.nnue".localized)
                 TechItem("tech.ai.minimax".localized)
                 TechItem("tech.ai.nullmove".localized)

@@ -6,7 +6,7 @@ import Testing
 @Suite struct AccessibilityMiddlewareTests {
     private func makeStore(board: ChessBoard, spy: AccessibilitySpy) -> ReduxStore<AppState> {
         var game = GameState.initial
-        game.mode = .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .master))
+        game.mode = .ai(AIConfig(whiteEnabled: false, blackEnabled: true, difficulty: .expert))
         game.board = board
         let context = SynchronousDispatchContext(dispatcher: nil)
         let store = ReduxStore(

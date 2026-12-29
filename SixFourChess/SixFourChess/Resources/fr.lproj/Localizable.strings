@@ -11,7 +11,7 @@
 
 // MARK: - Game Modes
 "mode.playerVsBot" = "Contre un adversaire virtuel";
-"mode.playerVsBot.desc" = "Affrontez le moteur d'IA avec 5 niveaux de difficulté, dont le mode Maître (cloud)";
+"mode.playerVsBot.desc" = "Affrontez le moteur d'IA avec 4 niveaux de difficulté, tous calculés sur votre appareil";
 
 // MARK: - Difficulty Levels
 "difficulty.easy" = "Facile";
@@ -61,7 +61,6 @@
 "settings.title" = "Paramètres";
 "settings.gameMode" = "Mode de jeu";
 "settings.gameMode.singleMode" = "Partie locale contre l'IA";
-"settings.gameMode.masterModeSummary" = "Maître · Coups et aides en ligne";
 "settings.difficulty" = "Difficulté de l'adversaire";
 "settings.difficulty.locked.title" = "Partie en cours";
 "settings.difficulty.locked.message" = "La difficulté ne peut être modifiée que pour une partie non commencée.";
@@ -138,7 +137,6 @@
 
 "tech.ai" = "Moteur d'IA";
 "tech.ai.elo" = "Mode Expert : ~2100 Elo estimé";
-"tech.ai.elo.master" = "Mode Maître : ~3500+ Elo (Stockfish 18 Cloud)";
 "tech.ai.nnue" = "Évaluation NNUE (CoreML on-device)";
 "tech.ai.minimax" = "Negamax + Alpha-Beta pruning";
 "tech.ai.nullmove" = "Null-Move Pruning (R=2)";
@@ -265,7 +263,6 @@
 "ui.good.practice" = "Bon niveau pour s'entraîner, 3 coups d'avance";
 "ui.challenge.experienced" = "Challenger pour joueurs expérimentés, 4 coups d'avance";
 "ui.very.hard" = "Très difficile, calcule jusqu'à 5 coups d'avance";
-"ui.master.cloud" = "Envoie la position en ligne pour les coups de l’IA et les aides.";
 "ui.search.depth" = "Profondeur de recherche : %d";
 
 // MARK: - Labels d'Accessibilité
@@ -348,13 +345,6 @@
 "error.loading" = "Erreur de chargement";
 "error.cannotParseGame" = "Impossible de parser les coups de cette partie";
 
-// Cloud Stockfish (mode Maître)
-"cloud.error.title" = "Service Maître indisponible";
-"cloud.error.network" = "Vérifiez votre connexion internet";
-"cloud.error.api" = "Le service Stockfish est temporairement indisponible";
-"cloud.error.local" = "Jouer cette partie hors ligne en Expert";
-"settings.difficulty.offline" = "La prochaine partie commencera en mode Maître.";
-"cloud.error.retry" = "Réessayer";
 
 "loading.game" = "Chargement de la partie...";
 "time.agoSeconds" = "Il y a %ds";
@@ -374,7 +364,7 @@
 
 // Bannière de consentement
 "consent.banner.headline.simple" = "Vos choix de confidentialité";
-"consent.banner.message.simple" = "Choisissez si vous souhaitez activer les statistiques locales. Le niveau Maître se choisit séparément dans les réglages. À ce niveau, SixFour envoie la position en ligne pour calculer les coups de l’IA et les aides.";
+"consent.banner.message.simple" = "Choisissez si vous souhaitez activer les statistiques locales. Les parties et les calculs de l’IA restent sur cet appareil, quel que soit le niveau de difficulté.";
 "consent.banner.accept" = "Tout Accepter";
 "consent.banner.refuse" = "Tout Refuser";
 "consent.banner.continue" = "Continuer sans accepter";
@@ -421,11 +411,10 @@
 
 // Privacy Policy - Summary View
 "privacy.policy.summary.title" = "Résumé";
-"privacy.policy.summary.content" = "Vous pouvez jouer hors ligne ou choisir le niveau Maître pour une analyse en ligne. Le choix du niveau est indépendant du réglage des statistiques locales.";
+"privacy.policy.summary.content" = "Toutes les parties et tous les calculs de l’IA sont réalisés sur votre appareil. Le choix du niveau est indépendant du réglage des statistiques locales.";
 
 "privacy.policy.key.points" = "Points Clés";
 "privacy.policy.point.offline" = "De Facile à Expert, SixFour calcule les coups de l’IA et les aides sur votre appareil.";
-"privacy.policy.point.cloudai" = "Au niveau Maître, SixFour envoie la position au format FEN à lichess.org puis, si nécessaire, à stockfish.online pour calculer les coups de l’IA et les aides.";
 "privacy.policy.point.consent" = "Seules les versions de développement enregistrent des statistiques d’utilisation, et uniquement si vous les activez. Elles restent sur votre appareil.";
 "privacy.policy.point.no.ads" = "Pas de publicité ni de tracking";
 "privacy.policy.point.localStorage" = "Vos parties, votre historique et vos préférences sont enregistrés sur cet appareil.";

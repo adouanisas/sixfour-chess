@@ -5,58 +5,29 @@ import Testing
 
 @MainActor
 @Suite struct OfflinePreferenceTests {
-    @Test func whiteAIControlsTheFirstMoveEvenWhenAwaitingRetry() {
+    @Test func whiteAIControlsTheFirstMoveAndLocksExpertDifficulty() {
         var game = GameState.initial
-        game.mode = .from(legacyMode: .playerVsAI, difficulty: .master)
+        game.mode = .from(legacyMode: .playerVsAI, difficulty: .expert)
         #expect(!game.isDifficultyLocked)
-        game.mode = .ai(AIConfig(whiteEnabled: true, blackEnabled: false, difficulty: .master))
+        game.mode = .ai(AIConfig(whiteEnabled: true, blackEnabled: false, difficulty: .expert))
         #expect(game.isDifficultyLocked)
         game.isThinking = true
         #expect(game.isDifficultyLocked)
     }
 
-    @Test(arguments: [CloudAIFailure.Operation.hint, .aiMove])
-    func expertAppliesOnlyToTheCurrentGame(operation: CloudAIFailure.Operation) throws {
+    @Test func legacyMasterPreferenceLoadsAsExpertAndIsNormalizedOnSave() throws {
         let config = AppStorageConfiguration(arguments: ["--isolated-storage"])
-        let settings = UserSettingsStorage(defaults: config.preferences)
-        settings.save(gameMode: .playerVsAI, difficulty: .master)
-        let persistence = MockPersistence()
-        let context = DispatchContext(dispatcher: nil)
-        var game = GameState.initial
-        game.mode = .from(legacyMode: .playerVsAI, difficulty: .master)
-        game.board = try ChessBoard.fromMoveHistory(operation == .hint ? ["e4", "e5"] : ["e4"])
-        let store = ReduxStore(
-            initialState: AppState(gameState: game, uiState: .initial),
-            reducer: appMutationReducer(), actionReducer: appActionReducer(),
-            middlewares: [
-                SettingsReduxMiddleware(storage: settings),
-                EffectsReduxMiddleware(dispatchContext: context, persistence: persistence),
-            ]
-        )
-        context.dispatcher = store
-        let error = CloudAIFailure(operation: operation, isNetwork: true)
-        store.dispatch(AppAction.ui(.setCloudError(error)))
-        store.dispatch(error.recoveryActions(offline: true))
-        #expect(store.state.gameState.difficulty == .expert)
-        #expect(settings.load()?.difficulty == .master)
+        let preferences = config.preferences
+        preferences.set(GameMode.playerVsAI.rawValue, forKey: "userSettings.gameMode")
+        preferences.set("master", forKey: "userSettings.difficulty")
+        let settings = UserSettingsStorage(defaults: preferences)
 
-        let snapshot = try #require(persistence.savedSnapshot)
-        let data = try JSONEncoder().encode(snapshot)
-        let restored = try JSONDecoder().decode(GameStateSnapshot.self, from: data)
-        store.dispatch(AppAction.game(.restoreSnapshot(snapshot: restored)))
-        #expect(store.state.gameState.difficulty == .expert)
-        store.dispatch(AppAction.game(.resetGame))
-        #expect(store.state.gameState.difficulty == .master)
-        #expect(store.state.gameState.mode.aiConfig?.nextGameDifficulty == nil)
-        #expect(persistence.savedSnapshot?.mode.aiConfig?.difficulty == .master)
+        let loaded = try #require(settings.load())
+        #expect(loaded.gameMode == .playerVsAI)
+        #expect(loaded.difficulty == .expert)
+        #expect(preferences.object(forKey: "userSettings.difficulty") as? String == "master")
 
-        // An explicit choice in Settings still changes the following games.
-        store.dispatch(AppAction.game(.restoreSnapshot(snapshot: restored)))
-        store.dispatch(AppAction.game(.endGame(result: .stalemate)))
-        #expect(!store.state.gameState.isDifficultyLocked)
-        store.dispatch(AppAction.game(.changeDifficulty(difficulty: .easy)))
-        store.dispatch(AppAction.game(.resetGame))
-        #expect(store.state.gameState.difficulty == .easy)
-        #expect(settings.load()?.difficulty == .easy)
+        settings.save(gameMode: loaded.gameMode, difficulty: loaded.difficulty)
+        #expect(preferences.object(forKey: "userSettings.difficulty") as? String == "expert")
     }
 }

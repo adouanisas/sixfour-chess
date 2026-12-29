@@ -135,6 +135,7 @@ let gameActionReducer: ReduxReducer<GameState> = { state, action in
 
     case .resetGame:
         state.board.state = ChessState()
+        state.mode = state.mode.normalizedForCurrentRelease
         state.isActive = true
         state.gameResult = nil
         state.selectedPosition = nil

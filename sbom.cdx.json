@@ -158,20 +158,5 @@
       ]
     }
   ],
-  "services": [
-    {
-      "name": "Lichess Cloud Eval",
-      "endpoints": [
-        "https://lichess.org/api/cloud-eval"
-      ],
-      "description": "Master mode position evaluation (FEN)."
-    },
-    {
-      "name": "Stockfish Online",
-      "endpoints": [
-        "https://stockfish.online/api/s/v2.php"
-      ],
-      "description": "Master mode fallback position evaluation (FEN)."
-    }
-  ]
+  "services": []
 }

@@ -1,7 +1,7 @@
 # SixFour component inventory
 
 [The CycloneDX 1.5 inventory](sbom.cdx.json) covers the app, its generated
-chess resources, remote analysis services and the direct Bundler dependency.
+chess resources and the direct Bundler dependency.
 It is a release inventory, not a full build environment or license audit.
 
 ## In the iOS app
@@ -21,14 +21,10 @@ SQLite and the UI and audio APIs are supplied by the platform.
 - The model package and compiled copy in SixFourChess/scripts/output are
   generation artifacts. Only the Resources copy is needed in the app.
 
-## External services
+## External links
 
-[Master mode](SixFourChess/SixFourChess/Sources/AI/StockfishCloudAI.swift)
-queries Lichess Cloud Eval first and Stockfish Online as a fallback. Both
-receive board positions in FEN. Neither service supplies a bundled executable.
-Review [Lichess privacy](https://lichess.org/privacy) and
-[Stockfish Online terms](https://stockfish.online/) before changing usage.
 GitHub Issues and GitHub Pages are user-opened support and policy links.
+The app does not send chess positions to external analysis services.
 
 ## Tools outside the app
 
@@ -46,7 +42,7 @@ transitive gem licenses are not individually attested by this inventory.
 
 ## Release check
 
-Compare app versions and linked products with Xcode, recheck service URLs,
+Compare app versions and linked products with Xcode, recheck support and policy URLs,
 verify resource SHA-256 values against the release bundle, and reconcile
 fastlane with the lockfile. Refresh the inventory when these inputs change
 and validate it against the CycloneDX 1.5 JSON schema.

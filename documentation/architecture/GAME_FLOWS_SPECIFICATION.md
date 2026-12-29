@@ -26,10 +26,9 @@ The AI turn is activated automatically when:
 - app is not already in thinking state
 
 1. `EffectsReduxMiddleware` dispatches `GameAction.triggerAIMove`.
-2. `AIReduxMiddleware` selects provider:
-   - Legacy `ChessAI` fallback (always available locally),
+2. `AIReduxMiddleware` selects a local provider:
    - RAG `RAGChessAI` when optional assets are present,
-   - `StockfishCloudAI` when `.master` requires remote analysis and network is available.
+   - Legacy `ChessAI` fallback (always available locally).
 3. The result is dispatched as `.aiMoveCalculated(move:)`.
 4. Game reducer applies the move and continues.
 
@@ -57,8 +56,7 @@ The AI turn is activated automatically when:
 ## 6) Errors and Recovery
 
 - Invalid move commands are ignored by rule engine logic (`makeMove` checks legality).
-- AI/hints failures:
-  - UI surfaces error state via `UIState.showCloudError`.
+- AI and hint searches are cancelled when their position or configuration becomes obsolete.
 - Optional usage events are logged locally in debug builds with consent. The app does not upload crash reports.
 
 ## 7) Replay and History

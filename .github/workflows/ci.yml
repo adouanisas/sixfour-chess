@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   swift-lint:
-    runs-on: [self-hosted, xcode-27]
+    runs-on: xcode-27
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -31,7 +31,7 @@ jobs:
         run: python3 SixFourChess/scripts/lint.py --all
 
   unit-tests:
-    runs-on: [self-hosted, xcode-27]
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout
